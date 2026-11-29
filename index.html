@@ -1,483 +1,219 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>FLOW MOVIES & ANIME</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>FLOW MOVIES &amp; ANIME</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="streaming">
-<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <!-- ORBS LIQUID GLASS -->
+  <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div></div>
 
-<!-- INTRO NETFLIX "F" -->
-<div id="intro">
-  <div class="f-stage">
-    <div class="f-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="f-wrap"><div class="f-stem"></div><div class="f-top"></div><div class="f-mid"></div><div class="f-sweep"></div><div class="f-sub">FLOW MOVIES</div></div>
+  <!-- INTRO TELA PRETA COM LOGOBG.PNG SUBINDO COM FADE -->
+  <div id="intro">
+    <div class="intro-stage">
+      <img src="logobg.png" alt="Flow Movies" class="intro-logo" id="intro-logo" onerror="this.style.display='none';document.getElementById('intro-fallback').style.display='block'">
+      <div class="intro-fallback" id="intro-fallback" style="display:none;">FLOW MOVIES</div>
+    </div>
+    <button class="skip-btn" id="skip-intro">Pular <i class="fas fa-forward"></i></button>
   </div>
-  <button class="skip-btn" id="skip-intro">Pular <i class="fas fa-forward"></i></button>
-</div>
 
-<!-- TELA DE PERFIS -->
-<div id="prof-scr">
-  <div class="p-top">
-    <div class="brand">FLOW MOVIES</div>
-    <button class="ic-btn" id="set-btn-p" title="Aparência e Idioma"><i class="fas fa-palette"></i></button>
-  </div>
-  <h1>Quem está assistindo?</h1>
-  <div class="p-grid" id="p-grid"></div>
-  <button class="btn-pill" style="margin-top:34px" id="add-p"><i class="fas fa-plus"></i> Adicionar Perfil</button>
-</div>
-
-<!-- APP PRINCIPAL -->
-<div id="app">
-  <header>
-    <div class="brand" id="logo-home">FLOW</div>
-
-    <!-- TOGGLE STREAMING / ANIME -->
-    <div class="mode-switch" id="mode-switch" role="group" aria-label="Alternar modo">
-      <button class="mode-btn active" data-mode="streaming"><i class="fas fa-film"></i><span>Streaming</span></button>
-      <button class="mode-btn" data-mode="anime"><i class="fas fa-dragon"></i><span>Anime</span></button>
-    </div>
-
-    <nav class="d-nav" id="d-nav">
-      <button class="active" data-tab="movies">Início</button>
-      <button data-tab="shows" id="nav-shows">Séries</button>
-      <button data-tab="popular">Populares</button>
-      <button data-tab="releases" id="nav-rel">Lançamentos</button>
-      <button data-tab="mylist">Minha Lista</button>
-    </nav>
-
-    <div class="s-bar">
-      <i class="fas fa-search s-ico"></i>
-      <input id="s-in" placeholder="Buscar filmes ou séries..." autocomplete="off">
-      <button class="s-clr" id="s-clr"><i class="fas fa-times"></i></button>
-    </div>
-
-    <button class="ic-btn" id="set-btn" title="Aparência e Idioma"><i class="fas fa-sliders-h"></i></button>
-    <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil">
-  </header>
-
-  <section id="hero-slot"></section>
-  <main id="main"></main>
-
-  <nav class="b-nav" id="b-nav">
-    <button class="active" data-tab="movies"><i class="fas fa-home"></i><span>Início</span></button>
-    <button data-tab="shows" id="bnav-shows"><i class="fas fa-tv"></i><span>Séries</span></button>
-    <button data-tab="popular"><i class="fas fa-fire"></i><span>Populares</span></button>
-    <button data-tab="releases" id="bnav-rel"><i class="fas fa-star"></i><span>Lançamentos</span></button>
-    <button data-tab="mylist"><i class="fas fa-bookmark"></i><span>Lista</span></button>
-  </nav>
-</div>
-
-<!-- MODAL DETALHES & PLAYER -->
-<div class="modal" id="d-mod"><div class="d-box" id="d-box"></div></div>
-
-<!-- MODAL CONFIGURAÇÕES -->
-<div class="modal" id="set-mod">
-  <div class="s-box">
-    <button class="x-btn" id="x-set">&times;</button>
-    <h3><i class="fas fa-palette" style="color:var(--acc)"></i> Aparência & Idioma</h3>
-    <div class="t-grid">
-      <button class="t-opt" data-th="dark"><div class="t-prev" style="background:#141418"></div><b>Modo Noturno</b><div style="font-size:.73rem;color:var(--mut)">Clássico Netflix</div></button>
-      <button class="t-opt" data-th="light"><div class="t-prev" style="background:#f2f4f8"></div><b>Modo Claro</b><div style="font-size:.73rem;color:var(--mut)">Visual diurno</div></button>
-      <button class="t-opt" data-th="oled"><div class="t-prev" style="background:#000"></div><b>OLED Escuro</b><div style="font-size:.73rem;color:var(--mut)">Preto puro #000</div></button>
-      <button class="t-opt" data-th="glass"><div class="t-prev" style="background:linear-gradient(135deg,#e5091488,#4f46e588)"></div><b>Liquid Glass</b><div style="font-size:.73rem;color:var(--mut)">Vidro translúcido</div></button>
-    </div>
-    <b style="font-size:.8rem;color:var(--mut)">COR DE DESTAQUE</b>
-    <div class="swatches">
-      <button class="sw" data-ac="#e50914" style="background:#e50914"></button>
-      <button class="sw" data-ac="#2979ff" style="background:#2979ff"></button>
-      <button class="sw" data-ac="#9d4edd" style="background:#9d4edd"></button>
-      <button class="sw" data-ac="#10b981" style="background:#10b981"></button>
-      <button class="sw" data-ac="#f59e0b" style="background:#f59e0b"></button>
-    </div>
-    <div class="sw-row">
-      <span>Idioma Padrão do Player</span>
-      <select id="def-lang" class="sel-inp">
-        <option value="dub">🇧🇷 Dublado (PT-BR)</option>
-        <option value="es">🇪🇸 Español / Latino</option>
-        <option value="leg">📝 Legendado (PT-BR)</option>
-        <option value="orig">🇺🇸 Áudio Original</option>
-      </select>
-    </div>
-    <div class="sw-row"><span>Animação de entrada ("F")</span><input type="checkbox" class="tgl" id="tgl-intro" checked></div>
-  </div>
-</div>
-
-<!-- MODAL PERFIL -->
-<div class="modal" id="pe-mod">
-  <div class="s-box" style="max-width:410px">
-    <button class="x-btn" id="x-pe">&times;</button>
-    <h3 id="pe-tit">Novo Perfil</h3>
-    <label class="f-lbl">Nome</label><input class="f-in" id="pe-name" maxlength="20" placeholder="Ex: João">
-    <label class="f-lbl">Avatar</label><div class="pre-avs" id="pre-avs"></div>
-    <label class="f-lbl">URL da Foto</label><input class="f-in" id="pe-url" placeholder="https://...">
-    <label class="f-lbl">Ou imagem do dispositivo</label><input class="f-in" type="file" id="pe-file" accept="image/*">
-    <div class="ed-acts">
-      <button id="pe-save" style="background:var(--acc);color:#fff">Salvar</button>
-      <button id="pe-del" style="background:#ef444426;color:#ef4444;display:none">Excluir</button>
-      <button id="pe-can" style="background:var(--surf);color:var(--txt);border:1px solid var(--bdr)">Cancelar</button>
-    </div>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-const TRAKT_ID='-KuK7V0AKxGKrQga25LIor3r52njL40Voi5remeeFsI',TRAKT='https://api.trakt.tv',CINE='https://v3-cinemeta.strem.io',ANILIST='https://graphql.anilist.co',JIKAN='https://api.jikan.moe/v4',PH='https://placehold.co/300x450/18181f/888?text=Sem+Capa';
-const BR_SUPERFLIX='https://superflixapi.monster',BR_WAREZ='https://embed.warezcdn.site';
-const AVS=[
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowRed&backgroundColor=e50914',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowBlue&backgroundColor=2563eb',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowPurp&backgroundColor=7c3aed',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGold&backgroundColor=d97706'
-];
-
-/* SERVIDORES STREAMING (PT-BR, ESPANHOL & INTERNACIONAL) */
-const SRVS=[
-  {n:'🇧🇷 MyEmbed',grp:'dub',u:(i,s,e)=>i.type==='series'?`https://myembed.biz/serie/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://myembed.biz/filme/${i.imdbId||i.tmdbId}`},
-  {n:'🇧🇷 SuperFlix',grp:'dub',u:(i,s,e)=>i.type==='series'?`${BR_SUPERFLIX}/serie/${i.imdbId||i.tmdbId}/${s}/${e}`:`${BR_SUPERFLIX}/filme/${i.imdbId||i.tmdbId}`},
-  {n:'🇧🇷 WarezCDN',grp:'dub',u:(i,s,e)=>i.type==='series'?`${BR_WAREZ}/serie/${i.imdbId||i.tmdbId}/${s}/${e}`:`${BR_WAREZ}/filme/${i.imdbId||i.tmdbId}`},
-  {n:'🇧🇷 EmbedMaster',grp:'dub',u:(i,s,e)=>i.type==='series'?`https://embedmaster.link/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://embedmaster.link/movie/${i.imdbId||i.tmdbId}`},
-  {n:'🇪🇸 TukiPlay (ES)',grp:'es',u:(i,s,e)=>i.type==='series'?`https://tukiplay.com/embed/tv/${i.tmdbId||i.imdbId}/${s}/${e}`:`https://tukiplay.com/embed/movie/${i.tmdbId||i.imdbId}`},
-  {n:'🇪🇸 VidSrc CC (ES)',grp:'es',u:(i,s,e)=>i.type==='series'?`https://vidsrc.cc/v2/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}?ds_lang=es`:`https://vidsrc.cc/v2/embed/movie/${i.imdbId||i.tmdbId}?ds_lang=es`},
-  {n:'🇪🇸 VidSrc TO (ES)',grp:'es',u:(i,s,e)=>i.type==='series'?`https://vidsrc.to/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}?ds_lang=es`:`https://vidsrc.to/embed/movie/${i.imdbId||i.tmdbId}?ds_lang=es`},
-  {n:'VidSrc CC',grp:'leg',u:(i,s,e,l)=>(i.type==='series'?`https://vidsrc.cc/v2/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://vidsrc.cc/v2/embed/movie/${i.imdbId||i.tmdbId}`)+(l==='leg'?'?ds_lang=pt':'')},
-  {n:'VidSrc TO',grp:'leg',u:(i,s,e,l)=>(i.type==='series'?`https://vidsrc.to/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://vidsrc.to/embed/movie/${i.imdbId||i.tmdbId}`)+(l==='leg'?'?ds_lang=pt':'')},
-  {n:'Embed.su',grp:'leg',u:(i,s,e)=>i.type==='series'?`https://embed.su/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://embed.su/embed/movie/${i.imdbId||i.tmdbId}`},
-  {n:'AutoEmbed',grp:'leg',u:(i,s,e)=>i.type==='series'?`https://player.autoembed.cc/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://player.autoembed.cc/embed/movie/${i.imdbId||i.tmdbId}`},
-  {n:'MultiEmbed',grp:'leg',u:(i,s,e)=>{const t=i.imdbId?'':'&tmdb=1',id=i.imdbId||i.tmdbId;return i.type==='series'?`https://multiembed.mov/?video_id=${id}${t}&s=${s}&e=${e}`:`https://multiembed.mov/?video_id=${id}${t}`}},
-  {n:'VidLink',grp:'leg',u:(i,s,e)=>i.tmdbId?(i.type==='series'?`https://vidlink.pro/tv/${i.tmdbId}/${s}/${e}`:`https://vidlink.pro/movie/${i.tmdbId}`):(i.type==='series'?`https://vidsrc.pm/embed/tv?imdb=${i.imdbId}&season=${s}&episode=${e}`:`https://vidsrc.pm/embed/movie?imdb=${i.imdbId}`)}
-];
-
-/* SERVIDORES DEDICADOS DE ANIME (ANILIST / MAL + PT-BR/ES SE MAPEADO) */
-const ANIME_SRVS=[
-  {n:'⛩️ MegaPlay (AniList)',grp:'ani',u:(i,ep,lg)=>i.anilistId?`https://megaplay.buzz/ani/${i.anilistId}/${ep}/${lg==='orig'||lg==='leg'?'sub':'dub'}`:null},
-  {n:'⛩️ MegaPlay (MAL)',grp:'ani',u:(i,ep,lg)=>i.malId?`https://megaplay.buzz/stream/mal/${i.malId}/${ep}/${lg==='orig'||lg==='leg'?'sub':'dub'}`:null},
-  {n:'⛩️ JustPlay',grp:'ani',u:(i,ep,lg)=>(i.anilistId||i.malId)?`https://justplay.boo/embed/?${i.anilistId?'ani='+i.anilistId:'mal='+i.malId}&ep=${ep}&lang=${lg==='orig'||lg==='leg'?'sub':'dub'}&accent=e50914`:null},
-  {n:'⛩️ Animepapa',grp:'ani',u:(i,ep,lg)=>i.malId?`https://www.animepapa.cyou/embed/mal/${i.malId}/${ep}/${lg==='orig'||lg==='leg'?'sub':'dub'}`:null},
-  {n:'⛩️ AniWixi',grp:'ani',u:(i,ep,lg)=>i.anilistId?`https://aniwixi.xyz/${i.anilistId}/${ep}/${lg==='orig'||lg==='leg'?'sub':'dub'}`:null},
-  {n:'🇧🇷 MyEmbed (PT-BR)',grp:'dub',u:(i,ep)=>{const id=i.imdbId||i.tmdbId;return id?(i.format==='MOVIE'?`https://myembed.biz/filme/${id}`:`https://myembed.biz/serie/${id}/1/${ep}`):null}},
-  {n:'🇧🇷 SuperFlix (PT-BR)',grp:'dub',u:(i,ep)=>{const id=i.imdbId||i.tmdbId;return id?(i.format==='MOVIE'?`${BR_SUPERFLIX}/filme/${id}`:`${BR_SUPERFLIX}/serie/${id}/1/${ep}`):null}},
-  {n:'🇧🇷 WarezCDN (PT-BR)',grp:'dub',u:(i,ep)=>{const id=i.imdbId||i.tmdbId;return id?(i.format==='MOVIE'?`${BR_WAREZ}/filme/${id}`:`${BR_WAREZ}/serie/${id}/1/${ep}`):null}},
-  {n:'🇪🇸 TukiPlay (ES)',grp:'es',u:(i,ep)=>{const id=i.tmdbId||i.imdbId;return id?(i.format==='MOVIE'?`https://tukiplay.com/embed/movie/${id}`:`https://tukiplay.com/embed/tv/${id}/1/${ep}`):null}}
-];
-
-let profiles=[],curPid=null,editPid=null,curTab='movies',appMode=localStorage.getItem('flow_mode')||'streaming',sTm=null,lastQ='',hTm=null,hItems=[],hIdx=0,pTm=null,prefLang=localStorage.getItem('flow_lang')||'dub';
-const cache=new Map(),aniMapCache=new Map(),$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const uid=i=>i.uid||(i.anilistId?`ani-${i.anilistId}`:null)||i.imdbId||(i.tmdbId?`tmdb-${i.tmdbId}`:null);
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500)}
-
-/* TEMAS, MODO & IDIOMA */
-function setTheme(t,n=1){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('flow_th',t);$$('.t-opt').forEach(b=>b.classList.toggle('active',b.dataset.th===t));if(n)toast('Tema atualizado!')}
-function setAccent(c,n=1){const s=document.documentElement.style;s.setProperty('--acc',c);s.setProperty('--glow',c+'73');localStorage.setItem('flow_ac',c);$$('.sw').forEach(b=>b.classList.toggle('active',b.dataset.ac===c));if(n)toast('Cor atualizada!')}
-function orderStreamSrvs(lang){return[...SRVS.filter(s=>s.grp===lang),...SRVS.filter(s=>s.grp!==lang)]}
-function orderAnimeSrvs(item,ep,lang){
-  const avail=ANIME_SRVS.filter(s=>s.u(item,ep,lang)!==null);
-  if(lang==='dub')return[...avail.filter(s=>s.grp==='dub'),...avail.filter(s=>s.grp==='ani'),...avail.filter(s=>s.grp==='es')];
-  if(lang==='es')return[...avail.filter(s=>s.grp==='es'),...avail.filter(s=>s.grp==='ani'),...avail.filter(s=>s.grp==='dub')];
-  return[...avail.filter(s=>s.grp==='ani'),...avail.filter(s=>s.grp!=='ani')];
-}
-
-function applyMode(mode,reload=true){
-  appMode=mode;localStorage.setItem('flow_mode',mode);
-  document.body.dataset.mode=mode;
-  $$('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-  const isA=mode==='anime';
-  $('#nav-shows').textContent=isA?'Em Exibição':'Séries';
-  $('#nav-rel').textContent=isA?'Filmes Anime':'Lançamentos';
-  $('#bnav-shows span').textContent=isA?'Lançando':'Séries';
-  $('#bnav-rel span').textContent=isA?'Filmes':'Lançamentos';
-  $('#s-in').placeholder=isA?'Buscar animes (ex: Naruto, Bleach)...':'Buscar filmes ou séries...';
-  if(reload&&$('#app').classList.contains('active'))switchTab('movies');
-}
-
-/* PERFIS */
-function loadP(){profiles=JSON.parse(localStorage.getItem('flow_movies_profiles')||'[]');profiles.forEach(p=>{p.favorites=p.favorites||[];p.watchlist=p.watchlist||[];p.continueWatching=p.continueWatching||[]})}
-const saveP=()=>localStorage.setItem('flow_movies_profiles',JSON.stringify(profiles));
-const curP=()=>profiles.find(p=>p.id===curPid)||null;
-const inList=(l,i)=>l.some(e=>typeof e==='object'&&e?uid(e)===uid(i)||(i.imdbId&&e.imdbId===i.imdbId)||(i.anilistId&&e.anilistId===i.anilistId):i.tmdbId&&e===i.tmdbId);
-function togList(k,i){const p=curP();if(!p)return 0;const on=inList(p[k],i);if(on)p[k]=p[k].filter(e=>typeof e==='object'&&e?uid(e)!==uid(i):e!==i.tmdbId);else p[k].unshift({uid:uid(i),imdbId:i.imdbId||null,tmdbId:i.tmdbId||null,anilistId:i.anilistId||null,malId:i.malId||null,type:i.type||'movie',format:i.format||'',episodes:i.episodes||null,title:i.title,year:i.year||'',poster:i.poster||PH,backdrop:i.backdrop||'',rating:i.rating||'',overview:i.overview||''});saveP();return!on}
-function addCW(i,ex={}){const p=curP();if(!p)return;p.continueWatching=p.continueWatching.filter(e=>uid(e)!==uid(i));p.continueWatching.unshift({uid:uid(i),imdbId:i.imdbId||null,tmdbId:i.tmdbId||null,anilistId:i.anilistId||null,malId:i.malId||null,type:i.type||'movie',format:i.format||'',episodes:i.episodes||null,title:i.title,year:i.year||'',poster:i.poster||PH,backdrop:i.backdrop||'',rating:i.rating||'',overview:i.overview||'',...ex});if(p.continueWatching.length>18)p.continueWatching.pop();saveP()}
-
-function renderP(){
-  const g=$('#p-grid');g.innerHTML='';
-  if(!profiles.length){profiles.push({id:'p_'+Date.now(),name:'Visitante',photo:AVS[0],favorites:[],watchlist:[],continueWatching:[]});saveP()}
-  profiles.forEach(p=>{
-    const d=document.createElement('div');d.className='p-card';
-    d.innerHTML=`<div class="p-av-w"><img src="${esc(p.photo||AVS[0])}"></div><div class="p-name">${esc(p.name)}</div><button class="p-edit">Editar</button>`;
-    d.querySelector('img').onerror=e=>e.target.src=AVS[0];
-    d.querySelector('.p-av-w').onclick=d.querySelector('.p-name').onclick=()=>{curPid=p.id;$('#prof-scr').style.display='none';$('#app').classList.add('active');$('#cur-av').src=p.photo||AVS[0];applyMode(appMode,false);switchTab('movies')};
-    d.querySelector('.p-edit').onclick=e=>{e.stopPropagation();openPE(p.id)};
-    g.appendChild(d);
-  });
-}
-function openPE(id){
-  editPid=id;$('#pe-file').value='';const p=id?profiles.find(x=>x.id===id):null;
-  $('#pe-tit').textContent=p?'Editar Perfil':'Novo Perfil';$('#pe-name').value=p?p.name:'';
-  $('#pe-url').value=p?(p.photo&&!p.photo.startsWith('data:')?p.photo:''):AVS[0];
-  $('#pe-del').style.display=p&&profiles.length>1?'block':'none';
-  const w=$('#pre-avs');w.innerHTML='';
-  AVS.forEach(u=>{const b=document.createElement('button');b.innerHTML=`<img src="${u}">`;if($('#pe-url').value===u)b.classList.add('sel');b.onclick=()=>{$$('.pre-avs button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('#pe-url').value=u};w.appendChild(b)});
-  $('#pe-mod').classList.add('open');
-}
-
-/* APIs STREAMING (TRAKT + CINEMETA) */
-const normT=(r,tp='movie')=>{const o=r.movie||r.show||r,im=o.ids?.imdb||null,tm=o.ids?.tmdb||null;return{uid:im||(tm?`tmdb-${tm}`:`tk-${o.ids?.trakt}`),imdbId:im,tmdbId:tm,type:r.show?'series':tp,title:o.title||'Sem Título',year:o.year||'',overview:o.overview||'',rating:o.rating?Number(o.rating).toFixed(1):'',genres:o.genres||[],poster:null,backdrop:null}};
-const normC=(m,tp='movie')=>{const t=m.type==='series'?'series':tp,im=m.imdb_id||(String(m.id).startsWith('tt')?m.id:null);return{uid:im||m.id,imdbId:im,tmdbId:null,type:t,title:m.name||'Sem Título',year:m.releaseInfo?String(m.releaseInfo).split('–')[0]:'',overview:m.description||'',rating:m.imdbRating||'',genres:m.genres||[],poster:m.poster||null,backdrop:m.background||null,cast:m.cast||[],director:m.director||[],runtime:m.runtime||'',videos:m.videos||[]}};
-async function fTrakt(p){const c=new AbortController(),t=setTimeout(()=>c.abort(),4500);try{const r=await fetch(TRAKT+p,{signal:c.signal,headers:{'Content-Type':'application/json','trakt-api-version':'2','trakt-api-key':TRAKT_ID}});clearTimeout(t);if(!r.ok)throw 0;return r.json()}catch(e){clearTimeout(t);throw e}}
-async function fCineCat(tp,cat='top',q=null){const u=q?`${CINE}/catalog/${tp}/${cat}/search=${encodeURIComponent(q)}.json`:`${CINE}/catalog/${tp}/${cat}.json`;const r=await fetch(u);const d=await r.json();return(d.metas||[]).slice(0,24).map(m=>normC(m,tp))}
-async function fMeta(im,tp='movie'){if(!im)return null;const k=tp+':'+im;if(cache.has(k))return cache.get(k);try{const r=await fetch(`${CINE}/meta/${tp}/${im}.json`);const d=await r.json();if(d?.meta){const n=normC(d.meta,tp);cache.set(k,n);return n}}catch(_){}return null}
-async function smartCat(tpPath,tp,cTp,cCat){try{const r=await fTrakt(tpPath);if(Array.isArray(r)&&r.length)return r.slice(0,24).map(x=>normT(x,tp))}catch(_){}return fCineCat(cTp,cCat)}
-
-/* APIs DE ANIME (ANILIST GRAPHQL + JIKAN FALLBACK + ANI.ZIP MAPPING) */
-const ANI_Q=`query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$search:String){Page(page:1,perPage:24){media(type:ANIME,isAdult:false,sort:$sort,status:$status,format:$format,search:$search){id idMal format episodes seasonYear averageScore bannerImage description(asHtml:false) genres title{romaji english} coverImage{extraLarge large} nextAiringEpisode{episode} studios(isMain:true){nodes{name}}}}}`;
-function normAni(m){
-  const eps=m.episodes||(m.nextAiringEpisode?Math.max(1,m.nextAiringEpisode.episode-1):(m.format==='MOVIE'?1:12));
-  return{uid:`ani-${m.id}`,anilistId:m.id,malId:m.idMal||null,type:'anime',format:m.format||'TV',episodes:eps,title:m.title?.english||m.title?.romaji||'Sem Título',year:m.seasonYear||'',overview:(m.description||'').replace(/<[^>]+>/g,''),rating:m.averageScore?(m.averageScore/10).toFixed(1):'',genres:m.genres||[],studio:m.studios?.nodes?.[0]?.name||'',poster:m.coverImage?.extraLarge||m.coverImage?.large||PH,backdrop:m.bannerImage||m.coverImage?.extraLarge||PH};
-}
-async function fetchAniList(vars={}){
-  try{
-    const r=await fetch(ANILIST,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:ANI_Q,variables:vars})});
-    if(!r.ok)throw 0;const d=await r.json();return(d.data?.Page?.media||[]).map(normAni);
-  }catch(_){
-    const u=vars.search?`${JIKAN}/anime?q=${encodeURIComponent(vars.search)}&sfw=true&limit=24`:`${JIKAN}/top/anime?sfw=true&limit=24`;
-    const r=await fetch(u);const d=await r.json();
-    return(d.data||[]).map(x=>({uid:`mal-${x.mal_id}`,anilistId:null,malId:x.mal_id,type:'anime',format:(x.type||'TV').toUpperCase(),episodes:x.episodes||12,title:x.title_english||x.title,year:x.year||'',overview:x.synopsis||'',rating:x.score?String(x.score):'',genres:(x.genres||[]).map(g=>g.name),poster:x.images?.jpg?.large_image_url||PH,backdrop:x.images?.jpg?.large_image_url||PH}));
-  }
-}
-async function resolveAniMap(item){
-  if(!item.anilistId||item.imdbId||item.tmdbId)return item;
-  if(aniMapCache.has(item.anilistId))return{...item,...aniMapCache.get(item.anilistId)};
-  try{
-    const r=await fetch(`https://api.ani.zip/mappings?anilist_id=${item.anilistId}`);
-    if(r.ok){const d=await r.json(),m=d.mappings||{};const mp={imdbId:m.imdb_id||null,tmdbId:m.themoviedb_id||null,malId:item.malId||m.mal_id||null};aniMapCache.set(item.anilistId,mp);return{...item,...mp}}
-  }catch(_){}
-  return item;
-}
-
-/* HERO BANNER */
-async function renderHero(items){
-  clearInterval(hTm);const sl=$('#hero-slot');if(!items?.length){sl.innerHTML='';return}
-  hItems=await Promise.all(items.slice(0,5).map(async i=>i.type!=='anime'&&i.imdbId&&(!i.backdrop||!i.overview)?{...i,...(await fMeta(i.imdbId,i.type)||{}),tmdbId:i.tmdbId}:i));
-  hIdx=0;paintHero(hItems[0],0);
-  if(hItems.length>1)hTm=setInterval(()=>{hIdx=(hIdx+1)%hItems.length;paintHero(hItems[hIdx],hIdx)},7500);
-}
-function paintHero(i,idx){
-  const sl=$('#hero-slot'),inL=curP()?inList(curP().watchlist,i):0;
-  const tag=i.type==='anime'?'Anime em Destaque':i.type==='series'?'Série em Destaque':'Filme em Destaque';
-  sl.innerHTML=`<div class="hero"><img class="h-bg" src="${esc(i.backdrop||i.poster||PH)}"><div class="hero-scrim"></div><div class="hero-in"><div class="h-badge"><b>TOP ${idx+1}</b><span>${tag}</span></div><h1 class="h-title">${esc(i.title)}</h1><div class="h-meta">${i.rating?`<span style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(i.rating)}</span>`:''}<span>${esc(i.year)}</span><span>${esc((i.genres||[]).slice(0,3).join(' • '))}</span></div><p class="h-ov">${esc(i.overview||'Assista agora em HD no Flow Movies.')}</p><div class="h-btns"><button class="btn-hp" id="hp"><i class="fas fa-play"></i> Assistir</button><button class="btn-hs" id="hd"><i class="fas fa-info-circle"></i> Detalhes</button><button class="btn-hs" id="hl"><i class="fas ${inL?'fa-check':'fa-plus'}"></i> Minha Lista</button></div></div><div class="h-dots">${hItems.map((_,n)=>`<button class="${n===idx?'active':''}" data-i="${n}"></button>`).join('')}</div></div>`;
-  sl.querySelector('#hp').onclick=()=>openDet(i,1);sl.querySelector('#hd').onclick=()=>openDet(i,0);
-  sl.querySelector('#hl').onclick=e=>{const a=togList('watchlist',i);e.currentTarget.innerHTML=`<i class="fas ${a?'fa-check':'fa-plus'}"></i> Minha Lista`;toast(a?'Salvo na lista!':'Removido da lista.')};
-  sl.querySelectorAll('.h-dots button').forEach(b=>b.onclick=()=>{hIdx=+b.dataset.i;paintHero(hItems[hIdx],hIdx)});
-}
-
-/* ABAS E CATÁLOGOS */
-function switchTab(t){curTab=t;$$('.b-nav button,.d-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if($('#s-in').value){$('#s-in').value='';$('#s-clr').classList.remove('show');lastQ=''}loadTab(t);scrollTo({top:0,behavior:'smooth'})}
-function skel(el){el.innerHTML=`<div class="grid" style="margin-top:20px">${'<div class="skel"></div>'.repeat(10)}</div>`}
-
-async function loadTab(t){
-  const m=$('#main'),hs=$('#hero-slot');
-  if(t==='mylist'){hs.innerHTML='';clearInterval(hTm);return renderMyList()}
-  skel(m);
-  try{
-    if(appMode==='anime'){
-      if(t==='movies'){
-        const[tr,air,pop,mov]=await Promise.all([fetchAniList({sort:['TRENDING_DESC']}),fetchAniList({sort:['POPULARITY_DESC'],status:'RELEASING'}),fetchAniList({sort:['SCORE_DESC']}),fetchAniList({sort:['POPULARITY_DESC'],format:'MOVIE'})]);
-        renderHero(tr);m.innerHTML='';
-        const cw=(curP()?.continueWatching||[]).filter(x=>x.type==='anime');if(cw.length)addRow(m,'Continuar Assistindo (Anime)','fa-history',cw);
-        addRow(m,'Top 10 Animes Agora','fa-trophy',tr.slice(0,10),1);
-        addRow(m,'Animes em Lançamento','fa-bolt',air);
-        addRow(m,'Melhores Avaliados','fa-star',pop);
-        addRow(m,'Filmes de Anime','fa-film',mov);
-      }else{
-        const map={shows:[{sort:['TRENDING_DESC'],status:'RELEASING'},'Animes em Exibição','fa-bolt'],popular:[{sort:['POPULARITY_DESC']},'Animes Mais Populares','fa-fire'],releases:[{sort:['TRENDING_DESC'],format:'MOVIE'},'Filmes de Anime','fa-film']}[t];
-        const its=await fetchAniList(map[0]);renderHero(its);renderGrid(its,m,map[1],map[2]);
-      }
-      return;
-    }
-    if(t==='movies'){
-      const[mv,pop,rel,sh]=await Promise.all([smartCat('/movies/trending','movie','movie','top'),smartCat('/movies/watched/weekly','movie','movie','imdbRating'),smartCat('/movies/anticipated','movie','movie','year'),smartCat('/shows/trending','series','series','top')]);
-      renderHero(mv);m.innerHTML='';
-      const cw=(curP()?.continueWatching||[]).filter(x=>x.type!=='anime');if(cw.length)addRow(m,'Continuar Assistindo','fa-history',cw);
-      addRow(m,'Top 10 Hoje','fa-trophy',mv.slice(0,10),1);addRow(m,'Filmes em Alta','fa-film',mv);addRow(m,'Séries em Destaque','fa-tv',sh);addRow(m,'Mais Aclamados','fa-star',pop);addRow(m,'Lançamentos','fa-rocket',rel);
-    }else{
-      const cfg={shows:['/shows/trending','series','series','top','Séries em Alta','fa-tv'],popular:['/movies/watched/weekly','movie','movie','imdbRating','Mais Populares','fa-fire'],releases:['/movies/anticipated','movie','movie','year','Lançamentos','fa-star']}[t];
-      const its=await smartCat(cfg[0],cfg[1],cfg[2],cfg[3]);renderHero(its);renderGrid(its,m,cfg[4],cfg[5]);
-    }
-  }catch(_){hs.innerHTML='';m.innerHTML='<div class="empty">Erro ao carregar catálogo. Tente novamente.</div>'}
-}
-
-function addRow(c,tit,ico,its,t10=0){
-  if(!its.length)return;const s=document.createElement('section');
-  s.innerHTML=`<h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="c-wrap"><button class="c-arr prev"><i class="fas fa-chevron-left"></i></button><div class="c-row"></div><button class="c-arr next"><i class="fas fa-chevron-right"></i></button></div>`;
-  const r=s.querySelector('.c-row');
-  its.forEach((it,idx)=>{const cd=mkCard(it);if(t10){const w=document.createElement('div');w.className='t10';w.innerHTML=`<span class="t10-n">${idx+1}</span>`;w.appendChild(cd);r.appendChild(w)}else r.appendChild(cd)});
-  s.querySelector('.prev').onclick=()=>r.scrollBy({left:-r.clientWidth*.8,behavior:'smooth'});
-  s.querySelector('.next').onclick=()=>r.scrollBy({left:r.clientWidth*.8,behavior:'smooth'});
-  c.appendChild(s);
-}
-function renderGrid(its,c,tit,ico='fa-film'){
-  c.innerHTML=`<h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="grid"></div>`;
-  const g=c.querySelector('.grid');if(!its.length){g.innerHTML='<div class="empty">Nenhum título encontrado.</div>';return}
-  its.forEach(i=>g.appendChild(mkCard(i)));
-}
-function renderMyList(){
-  const m=$('#main'),p=curP(),wl=(p?.watchlist||[]).filter(x=>typeof x==='object'),fv=(p?.favorites||[]).filter(x=>typeof x==='object');
-  m.innerHTML='';if(!wl.length&&!fv.length){m.innerHTML='<h2 class="sec-t"><i class="fas fa-bookmark"></i> Minha Lista</h2><div class="empty">Sua lista está vazia. Salve filmes, séries ou animes para assistir depois!</div>';return}
-  if(wl.length){const d=document.createElement('div');renderGrid(wl,d,'Salvos na Lista','fa-bookmark');m.appendChild(d)}
-  if(fv.length){const d=document.createElement('div');renderGrid(fv,d,'Favoritos','fa-heart');m.appendChild(d)}
-}
-function mkCard(i){
-  const c=document.createElement('div');c.className='card';const fav=curP()?inList(curP().favorites,i):0;
-  const badge=i.type==='anime'?'Anime':i.type==='series'?'Série':'Filme';
-  c.innerHTML=`<img src="${esc(i.poster||PH)}" loading="lazy"><span class="c-badge ${i.type==='anime'?'ani':''}">${badge}</span><button class="fav-b ${fav?'active':''}"><i class="fas fa-heart"></i></button><div class="c-play"><span><i class="fas fa-play"></i></span></div><div class="c-ov"><div class="c-tit">${esc(i.title)}</div><div class="c-sub"><span>${esc(i.year)}</span>${i.rating?`<span style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(i.rating)}</span>`:''}</div></div>`;
-  const im=c.querySelector('img');im.onerror=()=>im.src=PH;
-  if(i.type!=='anime'&&i.imdbId&&(!i.poster||!i.overview))fMeta(i.imdbId,i.type).then(m=>{if(!m)return;if(m.poster){im.src=m.poster;i.poster=m.poster}if(m.backdrop)i.backdrop=m.backdrop;if(m.overview)i.overview=m.overview;if(m.rating&&!i.rating)i.rating=m.rating});
-  c.onclick=e=>{if(!e.target.closest('.fav-b'))openDet(i,0)};
-  c.querySelector('.fav-b').onclick=e=>{e.stopPropagation();const a=togList('favorites',i);e.currentTarget.classList.toggle('active',a);toast(a?'Favoritado!':'Removido.');if(curTab==='mylist')renderMyList()};
-  return c;
-}
-
-/* MODAL DETALHES + PLAYER (STREAMING & ANIME) */
-async function openDet(item,auto=0){
-  const mod=$('#d-mod'),box=$('#d-box');mod.classList.add('open');
-  box.innerHTML=`<button class="x-btn" id="x-d">&times;</button><div style="padding:70px 20px;text-align:center"><div class="rings" style="margin:0 auto 14px"><div class="r1"></div><div class="r2"></div><div class="r-f">F</div></div><p style="color:var(--mut)">Carregando ${esc(item.title)}...</p></div>`;
-  box.querySelector('#x-d').onclick=closeDet;
-
-  let fi={...item};
-  if(fi.type==='anime'){fi=await resolveAniMap(fi)}
-  else if(fi.imdbId){const m=await fMeta(fi.imdbId,fi.type);if(m)fi={...fi,...m,tmdbId:fi.tmdbId||m.tmdbId}}
-
-  const isA=fi.type==='anime',isS=fi.type==='series',eps=fi.videos||[],sMap=new Map();
-  if(isS)eps.forEach(e=>{const s=e.season??1;if(s===0)return;if(!sMap.has(s))sMap.set(s,[]);sMap.get(s).push(e)});
-  const sNums=[...sMap.keys()].sort((a,b)=>a-b),fav=curP()?inList(curP().favorites,fi):0,sav=curP()?inList(curP().watchlist,fi):0;
-  const aniTotal=isA?Math.min(fi.episodes||12,200):0;
-
-  box.innerHTML=`
-    <button class="x-btn" id="x-d">&times;</button>
-    <div class="d-hero"><img src="${esc(fi.backdrop||fi.poster||PH)}" onerror="this.style.display='none'"><div class="d-scrim"></div></div>
-    <div class="d-head"><img class="d-post" src="${esc(fi.poster||PH)}" onerror="this.src='${PH}'"><div><h2 class="d-title">${esc(fi.title)}</h2><div class="d-meta">${fi.year?`<span>${esc(fi.year)}</span>`:''}${fi.rating?`<span style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(fi.rating)}</span>`:''}${fi.studio?`<span class="pill">${esc(fi.studio)}</span>`:''}${isA?`<span class="pill">${aniTotal} Ep.</span>`:''}${(fi.genres||[]).slice(0,3).map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div></div></div>
-    <div class="d-body">
-      <p class="d-plot">${esc(fi.overview||'Sinopse indisponível.')}</p>
-      <div class="d-acts">
-        <button class="btn-go" id="p-go"><i class="fas fa-play"></i> ${isA?(fi.format==='MOVIE'?'Assistir Filme Anime':'Assistir Episódio 1'):isS?'Assistir T1 : E1':'Assistir Filme'}</button>
-        <button class="btn-ic ${fav?'active':''}" id="d-fav" title="Favoritar"><i class="fas fa-heart"></i></button>
-        <button class="btn-ic ${sav?'active':''}" id="d-sav" title="Minha Lista"><i class="fas fa-bookmark"></i></button>
+  <!-- TELA DE PERFIS -->
+  <div id="prof-scr">
+    <div class="p-top">
+      <div class="brand-wrap">
+        <img src="logobg.png" alt="Flow Movies" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
+        <span class="brand" style="display:none;">FLOW MOVIES</span>
       </div>
-      <div class="p-sec" id="p-sec">
-        <div class="lang-bar">
-          <span style="font-size:.78rem;font-weight:700;color:var(--mut)"><i class="fas fa-language" style="color:var(--acc)"></i> IDIOMA:</span>
-          <div class="lang-pills">
-            <button class="lang-btn ${prefLang==='dub'?'active':''}" data-lg="dub">🇧🇷 Dublado (PT-BR)</button>
-            <button class="lang-btn ${prefLang==='es'?'active':''}" data-lg="es">🇪🇸 Español</button>
-            <button class="lang-btn ${prefLang==='leg'?'active':''}" data-lg="leg">📝 Legendado</button>
-            <button class="lang-btn ${prefLang==='orig'?'active':''}" data-lg="orig">🇯🇵/🇺🇸 Original</button>
+      <button class="ic-btn" id="set-btn-p" title="Aparência e Idioma"><i class="fas fa-palette"></i></button>
+    </div>
+    <h1>Quem está assistindo?</h1>
+    <div class="p-grid" id="p-grid"></div>
+    <button class="btn-pill" style="margin-top:34px" id="add-p"><i class="fas fa-plus"></i> Adicionar Perfil</button>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="app">
+    <header>
+      <div class="brand-wrap" id="logo-home" title="Voltar ao Início">
+        <img src="logobg.png" alt="Flow Movies" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
+        <span class="brand" style="display:none;">FLOW</span>
+      </div>
+
+      <!-- TOGGLE STREAMING / ANIME -->
+      <div class="mode-switch" id="mode-switch" role="group" aria-label="Alternar modo">
+        <button class="mode-btn active" data-mode="streaming"><i class="fas fa-film"></i><span>Streaming</span></button>
+        <button class="mode-btn" data-mode="anime"><i class="fas fa-dragon"></i><span>Anime</span></button>
+      </div>
+
+      <nav class="d-nav" id="d-nav">
+        <button class="active" data-tab="movies">Início</button>
+        <button data-tab="shows" id="nav-shows">Séries</button>
+        <button data-tab="popular">Populares</button>
+        <button data-tab="releases" id="nav-rel">Lançamentos</button>
+        <button data-tab="mylist">Minha Lista</button>
+      </nav>
+
+      <div class="s-bar">
+        <i class="fas fa-search s-ico"></i>
+        <input id="s-in" placeholder="Buscar filmes ou séries..." autocomplete="off">
+        <button class="s-clr" id="s-clr" title="Limpar"><i class="fas fa-times"></i></button>
+      </div>
+
+      <button class="ic-btn" id="set-btn" title="Aparência e Idioma"><i class="fas fa-sliders-h"></i></button>
+      <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil">
+    </header>
+
+    <!-- MODO CATÁLOGO -->
+    <div id="browse-view">
+      <section id="hero-slot"></section>
+      <main id="main"></main>
+    </div>
+
+    <!-- NOVA TELA INTEIRA DO FILME / SÉRIE / ANIME -->
+    <section id="watch-view" class="watch-view" style="display:none;">
+      <div class="watch-topbar">
+        <button class="btn-pill" id="watch-back-btn"><i class="fas fa-arrow-left"></i> Voltar ao Catálogo</button>
+        <div class="watch-crumb" id="watch-crumb">Carregando...</div>
+        <div class="watch-top-acts">
+          <button class="btn-ic" id="watch-fav-btn" title="Favoritar"><i class="fas fa-heart"></i></button>
+          <button class="btn-ic" id="watch-save-btn" title="Minha Lista"><i class="fas fa-bookmark"></i></button>
+        </div>
+      </div>
+
+      <!-- RETÂNGULO DO PLAYER NO TOPO -->
+      <div class="player-shell" id="player-shell">
+        <div class="p-box" id="player-box">
+          <div class="p-load" id="player-loader">
+            <div class="rings"><div class="r1"></div><div class="r2"></div><img src="logobg.png" class="r-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="r-f" style="display:none;">F</div></div>
+            <div class="eq"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="loader-st" id="loader-status">Conectando ao servidor...</div>
+            <div class="loader-sub" id="loader-sub">Preparando reprodução em HD</div>
+          </div>
+          <iframe id="player-iframe" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe>
+        </div>
+
+        <!-- BARRA DE CONTROLES PADRONIZADA -->
+        <div class="unified-controls" id="unified-controls">
+          <div class="uc-left">
+            <button class="uc-btn" id="ctrl-prev-ep" title="Episódio Anterior" style="display:none;"><i class="fas fa-step-backward"></i><span>Anterior</span></button>
+            <button class="uc-btn uc-play" id="ctrl-reload" title="Recarregar Player"><i class="fas fa-redo"></i><span>Recarregar</span></button>
+            <button class="uc-btn" id="ctrl-next-ep" title="Próximo Episódio" style="display:none;"><span>Próximo</span><i class="fas fa-step-forward"></i></button>
+          </div>
+
+          <div class="uc-center">
+            <span class="uc-badge" id="ctrl-srv-badge">Pronto</span>
+            <div class="uc-track" title="Timeline e controles de áudio internos pertencem ao player selecionado"><div class="uc-track-fill" id="ctrl-track-fill"></div></div>
+            <span class="uc-hint" title="Volume e linha do tempo são controlados dentro do vídeo do provedor"><i class="fas fa-volume-up"></i> Player Externo</span>
+          </div>
+
+          <div class="uc-right">
+            <button class="uc-btn" id="ctrl-cinema" title="Modo Cinema (Largura Total)"><i class="fas fa-film"></i><span>Cinema</span></button>
+            <button class="uc-btn" id="ctrl-ext" title="Abrir fonte em nova guia"><i class="fas fa-external-link-alt"></i></button>
+            <button class="uc-btn uc-fs" id="ctrl-fs" title="Tela Cheia"><i class="fas fa-expand"></i><span>Tela Cheia</span></button>
           </div>
         </div>
-        <div class="srv-bar"><div class="srv-list" id="srv-list"></div><div style="display:flex;gap:6px"><button class="tool-btn" id="p-rel"><i class="fas fa-sync-alt"></i></button><button class="tool-btn" id="p-cin"><i class="fas fa-film"></i></button><button class="tool-btn" id="p-fs"><i class="fas fa-expand"></i> Tela Cheia</button></div></div>
-        <div class="p-box" id="p-box">
-          <div class="p-load" id="p-load"><div class="rings"><div class="r1"></div><div class="r2"></div><div class="r-f">F</div></div><div class="eq"><span></span><span></span><span></span><span></span></div><div id="p-st" style="color:#fff;font-weight:600;font-size:.9rem">Conectando...</div></div>
-          <iframe id="p-ifr" allowfullscreen webkitallowfullscreen allow="autoplay;encrypted-media;fullscreen" referrerpolicy="no-referrer"></iframe>
-        </div>
-        <div class="p-tip"><span id="p-lbl">Pronto</span><span>${isA?'Servidores ⛩️ usam SUB/DUB do AniList; 🇧🇷/🇪🇸 aparecem quando mapeados.':'Use 🇧🇷 para PT-BR, 🇪🇸 para Espanhol ou troque de servidor acima.'}</span></div>
       </div>
-      ${isA&&aniTotal>1?`<div class="ep-sec"><div class="ep-top"><h3>Episódios (${aniTotal})</h3></div><div class="ep-list" id="ep-list"></div></div>`:''}
-      ${isS&&sNums.length?`<div class="ep-sec"><div class="ep-top"><h3>Episódios</h3><select id="s-sel">${sNums.map(s=>`<option value="${s}">Temporada ${s}</option>`).join('')}</select></div><div class="ep-list" id="ep-list"></div></div>`:''}
-    </div>`;
-  box.querySelector('#x-d').onclick=closeDet;
-  box.querySelector('#d-fav').onclick=e=>{const a=togList('favorites',fi);e.currentTarget.classList.toggle('active',a);toast(a?'Favoritado!':'Removido.');if(curTab==='mylist')renderMyList()};
-  box.querySelector('#d-sav').onclick=e=>{const a=togList('watchlist',fi);e.currentTarget.classList.toggle('active',a);toast(a?'Salvo na lista!':'Removido.');if(curTab==='mylist')renderMyList()};
 
-  let cLang=prefLang,sIdx=0,cS=1,cE=1;
-  const pSec=box.querySelector('#p-sec'),pBox=box.querySelector('#p-box'),ifr=box.querySelector('#p-ifr'),ld=box.querySelector('#p-load');
+      <!-- TÍTULO + METADADOS + SINOPSE ABAIXO DO PLAYER -->
+      <div class="watch-info-card" id="watch-info-card">
+        <img class="watch-poster" id="watch-poster" src="" alt="">
+        <div class="watch-info-body">
+          <h1 class="watch-title" id="watch-title">Título</h1>
+          <div class="watch-meta" id="watch-meta"></div>
+          <p class="watch-plot" id="watch-plot">Sinopse...</p>
+          <div class="watch-credits" id="watch-credits"></div>
+        </div>
+      </div>
 
-  function play(s=1,e=1){
-    cS=s;cE=e;
-    if(!isA&&!fi.imdbId&&!fi.tmdbId)return toast('ID de vídeo indisponível.');
-    if(isA&&!fi.anilistId&&!fi.malId&&!fi.imdbId)return toast('ID de anime indisponível.');
-    addCW(fi,isA?{episode:e}:isS?{season:s,episode:e}:{});pSec.classList.add('active');
-    const list=isA?orderAnimeSrvs(fi,e,cLang):orderStreamSrvs(cLang);
-    if(!list.length)return toast('Nenhum servidor disponível.');
-    if(sIdx>=list.length)sIdx=0;
-    const sl=box.querySelector('#srv-list');sl.innerHTML='';
-    list.forEach((sv,idx)=>{const b=document.createElement('button');b.className=`srv-btn ${sv.grp}${idx===sIdx?' active':''}`;b.textContent=sv.n;b.onclick=()=>{sIdx=idx;play(cS,cE)};sl.appendChild(b)});
-    ld.classList.remove('hide');box.querySelector('#p-st').textContent=`Conectando a ${list[sIdx].n}...`;
-    box.querySelector('#p-lbl').textContent=isA?`${fi.title} • Ep ${e}`:isS?`${fi.title} • T${s} E${e}`:fi.title;
-    clearTimeout(pTm);ifr.onload=()=>{clearTimeout(pTm);setTimeout(()=>ld.classList.add('hide'),400)};
-    pTm=setTimeout(()=>ld.classList.add('hide'),3600);
-    ifr.src=isA?list[sIdx].u(fi,e,cLang):list[sIdx].u(fi,s,e,cLang);
-    pSec.scrollIntoView({behavior:'smooth',block:'center'});
-  }
+      <!-- SELETOR DE TEMPORADAS E EPISÓDIOS (SÉRIES & ANIMES) -->
+      <div class="watch-episodes-card" id="watch-episodes-card" style="display:none;">
+        <div class="ep-top">
+          <h3><i class="fas fa-list-ol" style="color:var(--acc)"></i> Temporadas &amp; Episódios</h3>
+          <div class="season-controls">
+            <div class="season-tabs" id="watch-season-tabs"></div>
+            <select id="watch-season-select" class="sel-inp"></select>
+          </div>
+        </div>
+        <div class="ep-list" id="watch-ep-grid"></div>
+      </div>
 
-  box.querySelectorAll('.lang-btn').forEach(b=>b.onclick=()=>{
-    cLang=b.dataset.lg;prefLang=cLang;localStorage.setItem('flow_lang',cLang);$('#def-lang').value=cLang;
-    box.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active',x.dataset.lg===cLang));
-    sIdx=0;play(cS,cE);
-  });
-  box.querySelector('#p-go').onclick=()=>play(cS,cE);
-  box.querySelector('#p-rel').onclick=()=>play(cS,cE);
-  box.querySelector('#p-cin').onclick=()=>pBox.classList.toggle('wide');
-  box.querySelector('#p-fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else(pBox.requestFullscreen||pBox.webkitRequestFullscreen||ifr.requestFullscreen).call(pBox)};
+      <!-- FONTES SEPARADAS POR CATEGORIAS DE IDIOMAS LÁ EMBAIXO -->
+      <div class="watch-sources-card" id="watch-sources-card">
+        <div class="sources-head">
+          <h3><i class="fas fa-globe-americas" style="color:var(--acc)"></i> Fontes de Reprodução por Idioma</h3>
+          <span class="sources-tip">Se uma fonte não abrir ou estiver offline, clique em outra fonte abaixo.</span>
+        </div>
+        <div class="source-categories" id="source-categories"></div>
+      </div>
+    </section>
 
-  if(isA&&aniTotal>1){
-    const el=box.querySelector('#ep-list');
-    for(let n=1;n<=aniTotal;n++){
-      const d=document.createElement('div');d.className='ep'+(cE===n?' playing':'');
-      d.innerHTML=`<img src="${esc(fi.poster||PH)}"><div class="ep-i"><div class="ep-n">Episódio ${n}</div><div class="ep-t">${esc(fi.title)} • Ep ${n}</div></div><i class="fas fa-play-circle" style="color:var(--acc)"></i>`;
-      d.onclick=()=>{el.querySelectorAll('.ep').forEach(x=>x.classList.remove('playing'));d.classList.add('playing');play(1,n)};
-      el.appendChild(d);
-    }
-  }else if(isS&&sNums.length){
-    const drawEps=s=>{const el=box.querySelector('#ep-list');el.innerHTML='';(sMap.get(+s)||[]).sort((a,b)=>(a.episode||0)-(b.episode||0)).forEach((ep,i)=>{const n=ep.episode??ep.number??i+1,d=document.createElement('div');d.className='ep'+(cS===+s&&cE===n?' playing':'');d.innerHTML=`<img src="${esc(ep.thumbnail||fi.backdrop||fi.poster||PH)}"><div class="ep-i"><div class="ep-n">T${s} • Ep ${n}</div><div class="ep-t">${esc(ep.title||ep.name||`Episódio ${n}`)}</div></div><i class="fas fa-play-circle" style="color:var(--acc)"></i>`;d.onclick=()=>{el.querySelectorAll('.ep').forEach(x=>x.classList.remove('playing'));d.classList.add('playing');play(+s,n)};el.appendChild(d)})};
-    drawEps(sNums[0]);box.querySelector('#s-sel').onchange=e=>drawEps(e.target.value);
-  }
-  if(auto)play(1,1);
-}
-function closeDet(){$('#d-mod').classList.remove('open');clearTimeout(pTm);const i=$('#p-ifr');if(i)i.src='about:blank'}
+    <!-- BARRA INFERIOR MOBILE -->
+    <nav class="b-nav" id="b-nav">
+      <button class="active" data-tab="movies"><i class="fas fa-home"></i><span>Início</span></button>
+      <button data-tab="shows" id="bnav-shows"><i class="fas fa-tv"></i><span>Séries</span></button>
+      <button data-tab="popular"><i class="fas fa-fire"></i><span>Populares</span></button>
+      <button data-tab="releases" id="bnav-rel"><i class="fas fa-star"></i><span>Lançamentos</span></button>
+      <button data-tab="mylist"><i class="fas fa-bookmark"></i><span>Lista</span></button>
+    </nav>
+  </div>
 
-/* BUSCA */
-async function doSearch(q){
-  lastQ=q;$('#hero-slot').innerHTML='';clearInterval(hTm);const m=$('#main');skel(m);
-  try{
-    if(appMode==='anime'){const res=await fetchAniList({search:q,sort:['POPULARITY_DESC']});return renderGrid(res,m,`Animes: "${q}"`,'fa-search')}
-    let res=[];try{const[a,b]=await Promise.all([fTrakt('/search/movie?query='+encodeURIComponent(q)),fTrakt('/search/show?query='+encodeURIComponent(q))]);res=[...a.map(x=>normT(x,'movie')),...b.map(x=>normT(x,'series'))]}catch(_){const[a,b]=await Promise.all([fCineCat('movie','top',q).catch(()=>[]),fCineCat('series','top',q).catch(()=>[])]);res=[...a,...b]}
-    renderGrid(res,m,`Resultados: "${q}"`,'fa-search');
-  }catch(_){m.innerHTML='<div class="empty">Erro na busca.</div>'}
-}
+  <!-- MODAL CONFIGURAÇÕES DE APARÊNCIA -->
+  <div class="modal" id="set-mod">
+    <div class="s-box">
+      <button class="x-btn" id="x-set">&times;</button>
+      <h3><i class="fas fa-palette" style="color:var(--acc)"></i> Aparência &amp; Idioma</h3>
+      <div class="t-grid">
+        <button class="t-opt" data-th="dark"><div class="t-prev" style="background:#141418"></div><b>Modo Noturno</b><div style="font-size:.73rem;color:var(--mut)">Clássico Netflix</div></button>
+        <button class="t-opt" data-th="light"><div class="t-prev" style="background:#f2f4f8"></div><b>Modo Claro</b><div style="font-size:.73rem;color:var(--mut)">Visual diurno</div></button>
+        <button class="t-opt" data-th="oled"><div class="t-prev" style="background:#000"></div><b>OLED Escuro</b><div style="font-size:.73rem;color:var(--mut)">Preto puro #000</div></button>
+        <button class="t-opt" data-th="glass"><div class="t-prev" style="background:linear-gradient(135deg,#e5091488,#4f46e588)"></div><b>Liquid Glass</b><div style="font-size:.73rem;color:var(--mut)">Vidro translúcido</div></button>
+      </div>
+      <b style="font-size:.8rem;color:var(--mut)">COR DE DESTAQUE</b>
+      <div class="swatches">
+        <button class="sw" data-ac="#e50914" style="background:#e50914"></button>
+        <button class="sw" data-ac="#2979ff" style="background:#2979ff"></button>
+        <button class="sw" data-ac="#9d4edd" style="background:#9d4edd"></button>
+        <button class="sw" data-ac="#10b981" style="background:#10b981"></button>
+        <button class="sw" data-ac="#f59e0b" style="background:#f59e0b"></button>
+      </div>
+      <div class="sw-row">
+        <span>Idioma Padrão ao Abrir</span>
+        <select id="def-lang" class="sel-inp">
+          <option value="dub">🇧🇷 Dublado (PT-BR)</option>
+          <option value="es">🇪🇸 Español / Latino</option>
+          <option value="leg">📝 Legendado (PT-BR)</option>
+          <option value="orig">🇺🇸 / 🇯🇵 Original</option>
+        </select>
+      </div>
+      <div class="sw-row"><span>Animação de entrada (Logo)</span><input type="checkbox" class="tgl" id="tgl-intro" checked></div>
+    </div>
+  </div>
 
-/* INIT */
-setTheme(localStorage.getItem('flow_th')||'dark',0);
-setAccent(localStorage.getItem('flow_ac')||'#e50914',0);
-$('#def-lang').value=prefLang;
-$('#def-lang').onchange=e=>{prefLang=e.target.value;localStorage.setItem('flow_lang',prefLang);toast('Idioma padrão salvo!')};
-const showIn=localStorage.getItem('flow_in')!=='0';$('#tgl-intro').checked=showIn;
-loadP();renderP();applyMode(appMode,false);
-if(showIn){const t=setTimeout(()=>$('#intro').classList.add('hide'),2550);$('#skip-intro').onclick=()=>{clearTimeout(t);$('#intro').classList.add('hide')}}else $('#intro').style.display='none';
+  <!-- MODAL CRIAR / EDITAR PERFIL -->
+  <div class="modal" id="pe-mod">
+    <div class="s-box" style="max-width:410px">
+      <button class="x-btn" id="x-pe">&times;</button>
+      <h3 id="pe-tit">Novo Perfil</h3>
+      <label class="f-lbl">Nome</label><input class="f-in" id="pe-name" maxlength="20" placeholder="Ex: João">
+      <label class="f-lbl">Avatar</label><div class="pre-avs" id="pre-avs"></div>
+      <label class="f-lbl">URL da Foto</label><input class="f-in" id="pe-url" placeholder="https://...">
+      <label class="f-lbl">Ou imagem do dispositivo</label><input class="f-in" type="file" id="pe-file" accept="image/*">
+      <div class="ed-acts">
+        <button id="pe-save" style="background:var(--acc);color:#fff">Salvar</button>
+        <button id="pe-del" style="background:#ef444426;color:#ef4444;display:none">Excluir</button>
+        <button id="pe-can" style="background:var(--surf);color:var(--txt);border:1px solid var(--bdr)">Cancelar</button>
+      </div>
+    </div>
+  </div>
 
-$$('.mode-btn').forEach(b=>b.onclick=()=>{if(appMode!==b.dataset.mode){applyMode(b.dataset.mode,true);toast(b.dataset.mode==='anime'?'Modo Anime ativado!':'Modo Streaming ativado!')}});
-$('#add-p').onclick=()=>openPE(null);$('#x-pe').onclick=$('#pe-can').onclick=()=>$('#pe-mod').classList.remove('open');
-$('#pe-save').onclick=async()=>{
-  const nm=$('#pe-name').value.trim()||'Visitante',f=$('#pe-file').files[0];let ph=$('#pe-url').value.trim()||AVS[0];
-  if(f)ph=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)});
-  if(editPid){const p=profiles.find(x=>x.id===editPid);if(p){p.name=nm;p.photo=ph}}else profiles.push({id:'p_'+Date.now(),name:nm,photo:ph,favorites:[],watchlist:[],continueWatching:[]});
-  saveP();renderP();$('#pe-mod').classList.remove('open');toast('Perfil salvo!');
-};
-$('#pe-del').onclick=()=>{profiles=profiles.filter(x=>x.id!==editPid);saveP();renderP();$('#pe-mod').classList.remove('open');toast('Perfil excluído.')};
-$('#cur-av').onclick=()=>{clearInterval(hTm);$('#app').classList.remove('active');$('#prof-scr').style.display='flex';renderP()};
-$$('.b-nav button,.d-nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-$('#logo-home').onclick=()=>switchTab('movies');
-$('#set-btn').onclick=$('#set-btn-p').onclick=()=>$('#set-mod').classList.add('open');
-$('#x-set').onclick=()=>$('#set-mod').classList.remove('open');
-$$('.t-opt').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
-$$('.sw').forEach(b=>b.onclick=()=>setAccent(b.dataset.ac));
-$('#tgl-intro').onchange=e=>localStorage.setItem('flow_in',e.target.checked?'1':'0');
-$('#s-in').oninput=e=>{clearTimeout(sTm);const q=e.target.value.trim();$('#s-clr').classList.toggle('show',q.length>0);if(q.length<2){if(lastQ){lastQ='';loadTab(curTab)}return}sTm=setTimeout(()=>doSearch(q),420)};
-$('#s-clr').onclick=()=>{$('#s-in').value='';$('#s-clr').classList.remove('show');lastQ='';loadTab(curTab)};
-['d-mod','set-mod','pe-mod'].forEach(id=>$('#'+id).onclick=e=>{if(e.target.id===id)id==='d-mod'?closeDet():e.target.classList.remove('open')});
-document.onkeydown=e=>{if(e.key==='Escape'){closeDet();$('#set-mod').classList.remove('open');$('#pe-mod').classList.remove('open')}};
-</script>
+  <div class="toast" id="toast"></div>
+
+  <script src="main.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
