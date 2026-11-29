@@ -126,7 +126,7 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
 .b-nav button i{font-size:1.18rem}
 .b-nav button.active{color:var(--acc)}
 
-/* MODAIS + PLAYER + LOADING ANIMADO */
+/* MODAIS + PLAYER + IDIOMA + LOADING */
 .modal{display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);overflow-y:auto;padding:16px}
 .modal.open{display:flex;align-items:flex-start;justify-content:center}
 .d-box{width:100%;max-width:920px;background:var(--bg2);border-radius:16px;overflow:hidden;position:relative;margin:20px auto 40px;border:1px solid var(--bdr);box-shadow:var(--shd)}
@@ -140,20 +140,27 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
 .pill{background:var(--surf);border:1px solid var(--bdr);padding:2px 9px;border-radius:99px;font-size:.75rem;color:var(--txt2)}
 .d-body{padding:20px 24px 26px}
 .d-plot{font-size:.94rem;line-height:1.6;color:var(--txt2);margin-bottom:16px}
-.d-acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.d-acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .btn-go{flex:1;min-width:170px;background:var(--acc);color:#fff;border:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px var(--glow)}
 .btn-ic{width:44px;height:44px;border-radius:50%;background:var(--surf);color:var(--txt);border:1px solid var(--bdr);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .btn-ic.active{background:var(--acc);color:#fff;border-color:var(--acc)}
 .x-btn{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.22);font-size:1.3rem;cursor:pointer;z-index:15}
 .x-btn:hover{background:var(--acc)}
 
-/* PLAYER */
+/* BARRA DE IDIOMA + PLAYER */
+.lang-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--bg2);border-bottom:1px solid var(--bdr)}
+.lang-pills{display:flex;gap:6px;flex-wrap:wrap}
+.lang-btn{background:var(--surf);color:var(--mut);border:1px solid var(--bdr);padding:6px 12px;border-radius:99px;font-size:.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+.lang-btn.active{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 3px 12px var(--glow)}
+.lang-btn:hover{border-color:var(--acc);color:var(--txt)}
 .p-sec{display:none;margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--bdr);background:#000}
 .p-sec.active{display:block}
 .srv-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surf);border-bottom:1px solid var(--bdr)}
 .srv-list{display:flex;flex-wrap:wrap;gap:6px}
 .srv-btn,.tool-btn{background:var(--bg);color:var(--mut);border:1px solid var(--bdr);padding:6px 10px;border-radius:7px;font-size:.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .srv-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.srv-btn.br{border-color:rgba(16,185,129,.45);color:#34d399}
+.srv-btn.br.active{background:#059669;border-color:#10b981;color:#fff}
 .tool-btn{color:var(--txt)}
 .tool-btn:hover,.srv-btn:hover{border-color:var(--acc)}
 .p-box{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
@@ -185,14 +192,14 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
 
 /* CONFIGURAÇÕES & EDITOR DE PERFIL */
 .s-box{width:100%;max-width:500px;background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;padding:24px;position:relative;margin:8vh auto 30px;box-shadow:var(--shd)}
-.t-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 18px}
+.t-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 16px}
 .t-opt{background:var(--surf);border:2px solid var(--bdr);border-radius:10px;padding:10px;cursor:pointer;text-align:left;color:var(--txt)}
 .t-opt.active{border-color:var(--acc);box-shadow:0 0 0 2px var(--glow)}
-.t-prev{height:34px;border-radius:6px;margin-bottom:6px;border:1px solid rgba(128,128,128,.25)}
-.swatches{display:flex;gap:10px;margin:10px 0 16px}
+.t-prev{height:32px;border-radius:6px;margin-bottom:6px;border:1px solid rgba(128,128,128,.25)}
+.swatches{display:flex;gap:10px;margin:10px 0 14px}
 .sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .sw.active{border-color:var(--txt);transform:scale(1.1)}
-.sw-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surf);border:1px solid var(--bdr);border-radius:10px}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--surf);border:1px solid var(--bdr);border-radius:10px;margin-top:10px}
 .tgl{width:42px;height:24px;appearance:none;background:#555;border-radius:99px;position:relative;cursor:pointer}
 .tgl:checked{background:var(--acc)}
 .tgl::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
@@ -224,7 +231,7 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
 </div>
 
 <div id="prof-scr">
-  <div class="p-top"><div class="brand">FLOW MOVIES</div><button class="ic-btn" id="set-btn-p" title="Aparência"><i class="fas fa-palette"></i></button></div>
+  <div class="p-top"><div class="brand">FLOW MOVIES</div><button class="ic-btn" id="set-btn-p" title="Aparência e Idioma"><i class="fas fa-palette"></i></button></div>
   <h1>Quem está assistindo?</h1>
   <div class="p-grid" id="p-grid"></div>
   <button class="btn-pill" style="margin-top:34px" id="add-p"><i class="fas fa-plus"></i> Adicionar Perfil</button>
@@ -245,7 +252,7 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
       <input id="s-in" placeholder="Buscar filmes ou séries..." autocomplete="off">
       <button class="s-clr" id="s-clr"><i class="fas fa-times"></i></button>
     </div>
-    <button class="ic-btn" id="set-btn" title="Aparência"><i class="fas fa-sliders-h"></i></button>
+    <button class="ic-btn" id="set-btn" title="Aparência e Idioma"><i class="fas fa-sliders-h"></i></button>
     <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil">
   </header>
   <section id="hero-slot"></section>
@@ -264,7 +271,7 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
 <div class="modal" id="set-mod">
   <div class="s-box">
     <button class="x-btn" id="x-set">&times;</button>
-    <h3><i class="fas fa-palette" style="color:var(--acc)"></i> Aparência do App</h3>
+    <h3><i class="fas fa-palette" style="color:var(--acc)"></i> Aparência & Idioma</h3>
     <div class="t-grid">
       <button class="t-opt" data-th="dark"><div class="t-prev" style="background:#141418"></div><b>Modo Noturno</b><div style="font-size:.73rem;color:var(--mut)">Clássico Netflix</div></button>
       <button class="t-opt" data-th="light"><div class="t-prev" style="background:#f2f4f8"></div><b>Modo Claro</b><div style="font-size:.73rem;color:var(--mut)">Visual diurno</div></button>
@@ -278,6 +285,14 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
       <button class="sw" data-ac="#9d4edd" style="background:#9d4edd"></button>
       <button class="sw" data-ac="#10b981" style="background:#10b981"></button>
       <button class="sw" data-ac="#f59e0b" style="background:#f59e0b"></button>
+    </div>
+    <div class="sw-row">
+      <span>Idioma Padrão do Player</span>
+      <select id="def-lang" style="background:var(--bg);color:var(--txt);border:1px solid var(--bdr);padding:6px 10px;border-radius:8px;font-weight:600">
+        <option value="dub">🇧🇷 Dublado (PT-BR)</option>
+        <option value="leg">📝 Legendado (PT-BR)</option>
+        <option value="orig">🇺🇸 Áudio Original</option>
+      </select>
     </div>
     <div class="sw-row"><span>Animação de entrada ("F")</span><input type="checkbox" class="tgl" id="tgl-intro" checked></div>
   </div>
@@ -302,24 +317,27 @@ html[data-theme="light"] .hero-scrim{background:linear-gradient(to top,var(--bg)
 
 <script>
 const TRAKT_ID='-KuK7V0AKxGKrQga25LIor3r52njL40Voi5remeeFsI',TRAKT='https://api.trakt.tv',CINE='https://v3-cinemeta.strem.io',PH='https://placehold.co/300x450/18181f/888?text=Sem+Capa';
+const BR_SUPERFLIX='https://superflixapi.monster'; // Se trocar de domínio, edite aqui
 const AVS=['https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowRed&backgroundColor=e50914','https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowBlue&backgroundColor=2563eb','https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowPurp&backgroundColor=7c3aed','https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGold&backgroundColor=d97706'];
 const SRVS=[
-  {n:'VidSrc CC',u:(i,s,e)=>i.type==='series'?`https://vidsrc.cc/v2/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://vidsrc.cc/v2/embed/movie/${i.imdbId||i.tmdbId}`},
-  {n:'VidSrc TO',u:(i,s,e)=>i.type==='series'?`https://vidsrc.to/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://vidsrc.to/embed/movie/${i.imdbId||i.tmdbId}`},
-  {n:'Embed.su',u:(i,s,e)=>i.type==='series'?`https://embed.su/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://embed.su/embed/movie/${i.imdbId||i.tmdbId}`},
-  {n:'AutoEmbed',u:(i,s,e)=>i.type==='series'?`https://player.autoembed.cc/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://player.autoembed.cc/embed/movie/${i.imdbId||i.tmdbId}`},
-  {n:'MultiEmbed',u:(i,s,e)=>{const t=i.imdbId?'':'&tmdb=1',id=i.imdbId||i.tmdbId;return i.type==='series'?`https://multiembed.mov/?video_id=${id}${t}&s=${s}&e=${e}`:`https://multiembed.mov/?video_id=${id}${t}`}},
-  {n:'VidLink',u:(i,s,e)=>i.tmdbId?(i.type==='series'?`https://vidlink.pro/tv/${i.tmdbId}/${s}/${e}`:`https://vidlink.pro/movie/${i.tmdbId}`):(i.type==='series'?`https://vidsrc.pm/embed/tv?imdb=${i.imdbId}&season=${s}&episode=${e}`:`https://vidsrc.pm/embed/movie?imdb=${i.imdbId}`)}
+  {n:'🇧🇷 MyEmbed (PT-BR)',br:1,u:(i,s,e)=>i.type==='series'?`https://myembed.biz/serie/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://myembed.biz/filme/${i.imdbId||i.tmdbId}`},
+  {n:'🇧🇷 SuperFlix (PT-BR)',br:1,u:(i,s,e)=>i.type==='series'?`${BR_SUPERFLIX}/serie/${i.imdbId||i.tmdbId}/${s}/${e}`:`${BR_SUPERFLIX}/filme/${i.imdbId||i.tmdbId}`},
+  {n:'VidSrc CC',br:0,u:(i,s,e,l)=>(i.type==='series'?`https://vidsrc.cc/v2/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://vidsrc.cc/v2/embed/movie/${i.imdbId||i.tmdbId}`)+(l==='leg'?'?ds_lang=pt':'')},
+  {n:'VidSrc TO',br:0,u:(i,s,e,l)=>(i.type==='series'?`https://vidsrc.to/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://vidsrc.to/embed/movie/${i.imdbId||i.tmdbId}`)+(l==='leg'?'?ds_lang=pt':'')},
+  {n:'Embed.su',br:0,u:(i,s,e)=>i.type==='series'?`https://embed.su/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://embed.su/embed/movie/${i.imdbId||i.tmdbId}`},
+  {n:'AutoEmbed',br:0,u:(i,s,e)=>i.type==='series'?`https://player.autoembed.cc/embed/tv/${i.imdbId||i.tmdbId}/${s}/${e}`:`https://player.autoembed.cc/embed/movie/${i.imdbId||i.tmdbId}`},
+  {n:'MultiEmbed',br:0,u:(i,s,e)=>{const t=i.imdbId?'':'&tmdb=1',id=i.imdbId||i.tmdbId;return i.type==='series'?`https://multiembed.mov/?video_id=${id}${t}&s=${s}&e=${e}`:`https://multiembed.mov/?video_id=${id}${t}`}}
 ];
-let profiles=[],curPid=null,editPid=null,curTab='movies',sTm=null,lastQ='',hTm=null,hItems=[],hIdx=0,pTm=null;
+let profiles=[],curPid=null,editPid=null,curTab='movies',sTm=null,lastQ='',hTm=null,hItems=[],hIdx=0,pTm=null,prefLang=localStorage.getItem('flow_lang')||'dub';
 const cache=new Map(),$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const uid=i=>i.uid||i.imdbId||(i.tmdbId?`tmdb-${i.tmdbId}`:null);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)}
 
-/* TEMAS */
+/* TEMAS & IDIOMA */
 function setTheme(t,n=1){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('flow_th',t);$$('.t-opt').forEach(b=>b.classList.toggle('active',b.dataset.th===t));if(n)toast('Tema atualizado!')}
 function setAccent(c,n=1){const s=document.documentElement.style;s.setProperty('--acc',c);s.setProperty('--glow',c+'73');localStorage.setItem('flow_ac',c);$$('.sw').forEach(b=>b.classList.toggle('active',b.dataset.ac===c));if(n)toast('Cor atualizada!')}
+function getOrderedServers(lang){return lang==='dub'?SRVS:[...SRVS.filter(x=>!x.br),...SRVS.filter(x=>x.br)]}
 
 /* PERFIS */
 function loadP(){profiles=JSON.parse(localStorage.getItem('flow_movies_profiles')||'[]');profiles.forEach(p=>{p.favorites=p.favorites||[];p.watchlist=p.watchlist||[];p.continueWatching=p.continueWatching||[]})}
@@ -423,7 +441,7 @@ function mkCard(i){
   return c;
 }
 
-/* DETALHES & PLAYER */
+/* DETALHES & PLAYER COM OPÇÃO DE IDIOMA (DUBLADO PT-BR / LEGENDADO / ORIGINAL) */
 async function openDet(item,auto=0){
   const mod=$('#d-mod'),box=$('#d-box');mod.classList.add('open');
   box.innerHTML=`<button class="x-btn" id="x-d">&times;</button><div style="padding:70px 20px;text-align:center"><div class="rings" style="margin:0 auto 14px"><div class="r1"></div><div class="r2"></div><div class="r-f">F</div></div><p style="color:var(--mut)">Carregando ${esc(item.title)}...</p></div>`;
@@ -444,12 +462,20 @@ async function openDet(item,auto=0){
         <button class="btn-ic ${sav?'active':''}" id="d-sav" title="Minha Lista"><i class="fas fa-bookmark"></i></button>
       </div>
       <div class="p-sec" id="p-sec">
+        <div class="lang-bar">
+          <span style="font-size:.78rem;font-weight:700;color:var(--mut)"><i class="fas fa-language" style="color:var(--acc)"></i> IDIOMA:</span>
+          <div class="lang-pills" id="lang-pills">
+            <button class="lang-btn ${prefLang==='dub'?'active':''}" data-lg="dub">🇧🇷 Dublado (PT-BR)</button>
+            <button class="lang-btn ${prefLang==='leg'?'active':''}" data-lg="leg">📝 Legendado (PT-BR)</button>
+            <button class="lang-btn ${prefLang==='orig'?'active':''}" data-lg="orig">🇺🇸 Original</button>
+          </div>
+        </div>
         <div class="srv-bar"><div class="srv-list" id="srv-list"></div><div style="display:flex;gap:6px"><button class="tool-btn" id="p-rel"><i class="fas fa-sync-alt"></i></button><button class="tool-btn" id="p-cin"><i class="fas fa-film"></i></button><button class="tool-btn" id="p-fs"><i class="fas fa-expand"></i> Tela Cheia</button></div></div>
         <div class="p-box" id="p-box">
           <div class="p-load" id="p-load"><div class="rings"><div class="r1"></div><div class="r2"></div><div class="r-f">F</div></div><div class="eq"><span></span><span></span><span></span><span></span></div><div id="p-st" style="color:#fff;font-weight:600;font-size:.9rem">Conectando...</div></div>
           <iframe id="p-ifr" allowfullscreen webkitallowfullscreen allow="autoplay;encrypted-media;fullscreen" referrerpolicy="no-referrer"></iframe>
         </div>
-        <div class="p-tip"><span id="p-lbl">Pronto</span><span>Se não carregar, troque de servidor acima.</span></div>
+        <div class="p-tip"><span id="p-lbl">Pronto</span><span>Para áudio dublado use servidores <b>🇧🇷 PT-BR</b>. Se falhar, troque acima.</span></div>
       </div>
       ${isS&&sNums.length?`<div class="ep-sec"><div class="ep-top"><h3>Episódios</h3><select id="s-sel">${sNums.map(s=>`<option value="${s}">Temporada ${s}</option>`).join('')}</select></div><div class="ep-list" id="ep-list"></div></div>`:''}
     </div>`;
@@ -457,18 +483,27 @@ async function openDet(item,auto=0){
   box.querySelector('#d-fav').onclick=e=>{const a=togList('favorites',fi);e.currentTarget.classList.toggle('active',a);toast(a?'Favoritado!':'Removido.');if(curTab==='mylist')renderMyList()};
   box.querySelector('#d-sav').onclick=e=>{const a=togList('watchlist',fi);e.currentTarget.classList.toggle('active',a);toast(a?'Salvo na lista!':'Removido.');if(curTab==='mylist')renderMyList()};
 
-  let sIdx=0,cS=1,cE=1;const pSec=box.querySelector('#p-sec'),pBox=box.querySelector('#p-box'),ifr=box.querySelector('#p-ifr'),ld=box.querySelector('#p-load');
+  let cLang=prefLang,sIdx=0,cS=1,cE=1;
+  const pSec=box.querySelector('#p-sec'),pBox=box.querySelector('#p-box'),ifr=box.querySelector('#p-ifr'),ld=box.querySelector('#p-load');
+
   function play(s=1,e=1){
     cS=s;cE=e;if(!fi.imdbId&&!fi.tmdbId)return toast('ID de vídeo indisponível.');
     addCW(fi,isS?{season:s,episode:e}:{});pSec.classList.add('active');
+    const list=getOrderedServers(cLang);if(sIdx>=list.length)sIdx=0;
     const sl=box.querySelector('#srv-list');sl.innerHTML='';
-    SRVS.forEach((sv,idx)=>{const b=document.createElement('button');b.className='srv-btn'+(idx===sIdx?' active':'');b.textContent=sv.n;b.onclick=()=>{sIdx=idx;play(cS,cE)};sl.appendChild(b)});
-    ld.classList.remove('hide');box.querySelector('#p-st').textContent=`Conectando a ${SRVS[sIdx].n}...`;
-    box.querySelector('#p-lbl').textContent=isS?`${fi.title} • T${s} E${e}`:fi.title;
+    list.forEach((sv,idx)=>{const b=document.createElement('button');b.className='srv-btn'+(sv.br?' br':'')+(idx===sIdx?' active':'');b.textContent=sv.n;b.onclick=()=>{sIdx=idx;play(cS,cE)};sl.appendChild(b)});
+    ld.classList.remove('hide');box.querySelector('#p-st').textContent=`Conectando a ${list[sIdx].n}...`;
+    box.querySelector('#p-lbl').textContent=(isS?`${fi.title} • T${s} E${e}`:fi.title)+(cLang==='dub'?' [PT-BR]':cLang==='leg'?' [LEG PT-BR]':'');
     clearTimeout(pTm);ifr.onload=()=>{clearTimeout(pTm);setTimeout(()=>ld.classList.add('hide'),400)};
     pTm=setTimeout(()=>ld.classList.add('hide'),3600);
-    ifr.src=SRVS[sIdx].u(fi,s,e);pSec.scrollIntoView({behavior:'smooth',block:'center'});
+    ifr.src=list[sIdx].u(fi,s,e,cLang);pSec.scrollIntoView({behavior:'smooth',block:'center'});
   }
+
+  box.querySelectorAll('.lang-btn').forEach(b=>b.onclick=()=>{
+    cLang=b.dataset.lg;prefLang=cLang;localStorage.setItem('flow_lang',cLang);$('#def-lang').value=cLang;
+    box.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active',x.dataset.lg===cLang));
+    sIdx=0;play(cS,cE);toast(cLang==='dub'?'Priorizando servidores Dublados PT-BR!':cLang==='leg'?'Priorizando Legendas PT-BR!':'Áudio Original selecionado.');
+  });
   box.querySelector('#p-go').onclick=()=>play(cS,cE);
   box.querySelector('#p-rel').onclick=()=>play(cS,cE);
   box.querySelector('#p-cin').onclick=()=>pBox.classList.toggle('wide');
@@ -491,6 +526,8 @@ async function doSearch(q){
 /* INIT */
 setTheme(localStorage.getItem('flow_th')||'dark',0);
 setAccent(localStorage.getItem('flow_ac')||'#e50914',0);
+$('#def-lang').value=prefLang;
+$('#def-lang').onchange=e=>{prefLang=e.target.value;localStorage.setItem('flow_lang',prefLang);toast('Idioma padrão salvo!')};
 const showIn=localStorage.getItem('flow_in')!=='0';$('#tgl-intro').checked=showIn;
 loadP();renderP();
 if(showIn){const t=setTimeout(()=>$('#intro').classList.add('hide'),2550);$('#skip-intro').onclick=()=>{clearTimeout(t);$('#intro').classList.add('hide')}}else $('#intro').style.display='none';
