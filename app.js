@@ -1,9 +1,11 @@
 /* =========================================================
    FLOW MOVIES & ANIME — app.js
-   Tela do Player, Fontes por Idioma (PT-BR, ES, LEG, ANIME)
+   Player Dedicado, Cadeado de Tela, 10 Fontes PT-BR 1080p
 ========================================================= */
 
 const BR_DOMAINS = {
+  redemuvi: 'https://embed.redemuvi.lat',
+  megaembed: 'https://megaembedapi.site',
   superflixPro: 'https://superflixapi.pro',
   superflixCv: 'https://superflixapi.cv',
   playerflix: 'https://playerflixapi.com',
@@ -15,22 +17,36 @@ const BR_DOMAINS = {
 const STREAM_CATEGORIES = [
   {
     id: 'dub',
-    title: '🇧🇷 Dublado (PT-BR)',
+    title: 'PT-BR Dublado — Fontes 1080p',
+    icon: 'fa-closed-captioning',
     cls: 'dub',
     sources: [
+      {
+        n: 'RedeMuvi 1080p',
+        u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `${BR_DOMAINS.redemuvi}/tv/${i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.redemuvi}/movie/${i.tmdbId}`)
+      },
+      {
+        n: 'MegaEmbed 1080p',
+        u: (i, s, e) => {
+          const p = i.imdbId ? `imdb=${i.imdbId}` : i.tmdbId ? `tmdb=${i.tmdbId}` : null;
+          if (!p) return null;
+          return i.type === 'series' ? `${BR_DOMAINS.megaembed}/embed/series?${p}&sea=${s}&epi=${e}` : `${BR_DOMAINS.megaembed}/embed/movie?${p}`;
+        }
+      },
       { n: 'MyEmbed PT-BR', u: (i, s, e) => (i.type === 'series' ? `https://myembed.biz/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.imdbId || i.tmdbId}`) },
-      { n: 'SuperFlix Pro', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.superflixPro}/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.superflixPro}/filme/${i.imdbId || i.tmdbId}`) },
+      { n: 'SuperFlix Pro 1080p', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.superflixPro}/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.superflixPro}/filme/${i.imdbId || i.tmdbId}`) },
       { n: 'SuperFlix CV', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.superflixCv}/serie/${i.imdbId || i.tmdbId}/${s}/${e}#noEpList` : `${BR_DOMAINS.superflixCv}/filme/${i.imdbId || i.tmdbId}`) },
-      { n: 'PlayerFlix', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.playerflix}/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.playerflix}/filme/${i.imdbId || i.tmdbId}`) },
+      { n: 'PlayerFlix 1080p', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.playerflix}/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.playerflix}/filme/${i.imdbId || i.tmdbId}`) },
       { n: 'FSHD Brasil', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.fshd}/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.fshd}/filme/${i.imdbId || i.tmdbId}`) },
-      { n: 'WarezCDN', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.warez}/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.warez}/filme/${i.imdbId || i.tmdbId}`) },
+      { n: 'WarezCDN PT-BR', u: (i, s, e) => (i.type === 'series' ? `${BR_DOMAINS.warez}/serie/${i.imdbId || i.tmdbId}/${s}/${e}` : `${BR_DOMAINS.warez}/filme/${i.imdbId || i.tmdbId}`) },
       { n: 'EmbedMaster', u: (i, s, e) => (i.type === 'series' ? `https://embedmaster.link/tv/${i.imdbId || i.tmdbId}/${s}/${e}` : `https://embedmaster.link/movie/${i.imdbId || i.tmdbId}`) },
       { n: 'Embedder PT', u: (i, s, e) => (!i.imdbId ? null : i.type === 'series' ? `https://embedder.net/e/series?imdb=${i.imdbId}&sea=${s}&epi=${e}` : `https://embedder.net/e/movie?imdb=${i.imdbId}`) }
     ]
   },
   {
     id: 'es',
-    title: '🇪🇸 Español / Latino',
+    title: 'Espanhol / Latino',
+    icon: 'fa-globe-americas',
     cls: 'es',
     sources: [
       { n: 'TukiPlay (Lat/ES)', u: (i, s, e) => (i.type === 'series' ? `https://tukiplay.com/embed/tv/${i.tmdbId || i.imdbId}/${s}/${e}` : `https://tukiplay.com/embed/movie/${i.tmdbId || i.imdbId}`) },
@@ -41,7 +57,8 @@ const STREAM_CATEGORIES = [
   },
   {
     id: 'leg',
-    title: '📝 Legendado (PT-BR)',
+    title: 'Legendado (PT-BR)',
+    icon: 'fa-language',
     cls: 'leg',
     sources: [
       { n: 'VidSrc CC (Leg PT)', u: (i, s, e) => (i.type === 'series' ? `https://vidsrc.cc/v2/embed/tv/${i.imdbId || i.tmdbId}/${s}/${e}?ds_lang=pt` : `https://vidsrc.cc/v2/embed/movie/${i.imdbId || i.tmdbId}?ds_lang=pt`) },
@@ -52,7 +69,8 @@ const STREAM_CATEGORIES = [
   },
   {
     id: 'orig',
-    title: '🇺🇸 Áudio Original / Global',
+    title: 'Audio Original / Global',
+    icon: 'fa-film',
     cls: 'orig',
     sources: [
       { n: 'MultiEmbed', u: (i, s, e) => { const t = i.imdbId ? '' : '&tmdb=1'; const id = i.imdbId || i.tmdbId; return i.type === 'series' ? `https://multiembed.mov/?video_id=${id}${t}&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}${t}`; } },
@@ -62,13 +80,16 @@ const STREAM_CATEGORIES = [
   }
 ];
 
-/* CATEGORIAS DE FONTES — ANIME */
+/* CATEGORIAS DE FONTES — MODO ANIME */
 const ANIME_CATEGORIES = [
   {
     id: 'dub',
-    title: '🇧🇷 PT-BR (Animes Mapeados)',
+    title: 'PT-BR (Animes Mapeados 1080p)',
+    icon: 'fa-closed-captioning',
     cls: 'dub',
     sources: [
+      { n: 'RedeMuvi 1080p', u: (i, ep) => (!i.tmdbId ? null : i.format === 'MOVIE' ? `${BR_DOMAINS.redemuvi}/movie/${i.tmdbId}` : `${BR_DOMAINS.redemuvi}/tv/${i.tmdbId}/1/${ep}`) },
+      { n: 'MegaEmbed PT-BR', u: (i, ep) => { const p = i.imdbId ? `imdb=${i.imdbId}` : i.tmdbId ? `tmdb=${i.tmdbId}` : null; return !p ? null : i.format === 'MOVIE' ? `${BR_DOMAINS.megaembed}/embed/movie?${p}` : `${BR_DOMAINS.megaembed}/embed/series?${p}&sea=1&epi=${ep}`; } },
       { n: 'MyEmbed PT-BR', u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://myembed.biz/filme/${id}` : `https://myembed.biz/serie/${id}/1/${ep}`) : null; } },
       { n: 'SuperFlix Pro', u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `${BR_DOMAINS.superflixPro}/filme/${id}` : `${BR_DOMAINS.superflixPro}/serie/${id}/1/${ep}`) : null; } },
       { n: 'PlayerFlix PT-BR', u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `${BR_DOMAINS.playerflix}/filme/${id}` : `${BR_DOMAINS.playerflix}/serie/${id}/1/${ep}`) : null; } },
@@ -77,7 +98,8 @@ const ANIME_CATEGORIES = [
   },
   {
     id: 'ani-dub',
-    title: '🎧 Anime Dublado (Multi / EN DUB)',
+    title: 'Anime Dublado (Multi / EN DUB)',
+    icon: 'fa-headphones',
     cls: 'ani',
     sources: [
       { n: 'MegaPlay (AniList DUB)', u: (i, ep) => (i.anilistId ? `https://megaplay.buzz/ani/${i.anilistId}/${ep}/dub` : null) },
@@ -89,7 +111,8 @@ const ANIME_CATEGORIES = [
   },
   {
     id: 'leg',
-    title: '🇯🇵 Anime Legendado (SUB)',
+    title: 'Anime Legendado (SUB)',
+    icon: 'fa-bolt',
     cls: 'ani',
     sources: [
       { n: 'MegaPlay (AniList SUB)', u: (i, ep) => (i.anilistId ? `https://megaplay.buzz/ani/${i.anilistId}/${ep}/sub` : null) },
@@ -101,7 +124,8 @@ const ANIME_CATEGORIES = [
   },
   {
     id: 'es',
-    title: '🇪🇸 Español (Mapeado)',
+    title: 'Espanhol (Mapeado)',
+    icon: 'fa-globe-americas',
     cls: 'es',
     sources: [
       { n: 'TukiPlay (ES)', u: (i, ep) => { const id = i.tmdbId || i.imdbId; return id ? (i.format === 'MOVIE' ? `https://tukiplay.com/embed/movie/${id}` : `https://tukiplay.com/embed/tv/${id}/1/${ep}`) : null; } }
@@ -110,6 +134,7 @@ const ANIME_CATEGORIES = [
 ];
 
 let pTm = null;
+let lockHintTm = null;
 let watchState = {
   item: null,
   season: 1,
@@ -118,28 +143,75 @@ let watchState = {
   seasonNumbers: [],
   activeCatId: null,
   activeSrcName: null,
-  currentUrl: ''
+  currentUrl: '',
+  isLocked: false
 };
 
+/* Enriquecimento de TMDB ID via Trakt caso o catálogo tenha vindo do Cinemeta */
+async function enrichTmdbId(item) {
+  if (item.tmdbId || !item.imdbId) return item;
+  try {
+    const res = await fTrakt(`/search/imdb/${item.imdbId}?type=${item.type === 'series' ? 'show' : 'movie'}`);
+    if (Array.isArray(res) && res[0]) {
+      const obj = res[0].movie || res[0].show;
+      if (obj?.ids?.tmdb) item.tmdbId = obj.ids.tmdb;
+    }
+  } catch (_) {}
+  return item;
+}
+
 /* =========================================================
-   TELA INTEIRA DO PLAYER (#watch-view)
+   BLOQUEIO DE TELA POR CIMA DO PLAYER (CADEADO)
+========================================================= */
+function setScreenLocked(locked) {
+  watchState.isLocked = locked;
+  const shield = $('#touch-lock-shield');
+  const btn = $('#screen-lock-btn');
+  const icon = $('#screen-lock-icon');
+  const txt = $('#screen-lock-txt');
+  const mini = $('#ctrl-lock-mini');
+
+  if (shield) shield.classList.toggle('locked', locked);
+  if (btn) btn.classList.toggle('locked', locked);
+  if (icon) icon.className = locked ? 'fas fa-lock' : 'fas fa-unlock';
+  if (txt) txt.textContent = locked ? 'Bloqueado' : 'Bloquear';
+  if (mini) {
+    mini.classList.toggle('is-locked', locked);
+    mini.innerHTML = locked
+      ? '<i class="fas fa-unlock"></i><span>Desbloquear</span>'
+      : '<i class="fas fa-lock"></i><span>Bloquear</span>';
+  }
+  if (!locked && $('#lock-hint-pill')) $('#lock-hint-pill').classList.remove('show-hint');
+}
+
+function flashLockHint() {
+  const pill = $('#lock-hint-pill');
+  if (!pill) return;
+  pill.classList.add('show-hint');
+  clearTimeout(lockHintTm);
+  lockHintTm = setTimeout(() => pill.classList.remove('show-hint'), 2200);
+}
+
+/* =========================================================
+   TELA DEDICADA DO PLAYER (#watch-view)
 ========================================================= */
 async function openWatchView(item, autoPlay = true) {
   clearInterval(hTm);
+  setScreenLocked(false);
+  $('#screen-lock-btn').style.display = 'none';
   $('#browse-view').style.display = 'none';
-  const wv = $('#watch-view');
-  wv.style.display = 'flex';
+  $('#watch-view').style.display = 'flex';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // Estado inicial de carregamento
   $('#watch-crumb').textContent = `Carregando ${item.title}...`;
+  $('#watch-quality-pill').textContent = item.type === 'anime' ? 'ANIME HD' : 'FULL HD 1080P';
   $('#watch-title').textContent = item.title || 'Carregando...';
   $('#watch-poster').src = item.poster || PH;
-  $('#watch-plot').textContent = item.overview || 'Buscando informações completas...';
+  $('#watch-plot').textContent = item.overview || 'Buscando detalhes completos...';
   $('#watch-meta').innerHTML = '';
   $('#watch-credits').innerHTML = '';
   $('#watch-episodes-card').style.display = 'none';
-  $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes...</div>';
+  $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes 1080p...</div>';
   $('#player-loader').classList.remove('hide');
   $('#loader-status').textContent = 'Carregando detalhes e fontes...';
   $('#loader-sub').textContent = item.title;
@@ -147,9 +219,12 @@ async function openWatchView(item, autoPlay = true) {
   let fi = { ...item };
   if (fi.type === 'anime') {
     fi = await resolveAniMap(fi);
-  } else if (fi.imdbId) {
-    const meta = await fMeta(fi.imdbId, fi.type);
-    if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId };
+  } else {
+    if (fi.imdbId) {
+      const meta = await fMeta(fi.imdbId, fi.type);
+      if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId };
+    }
+    if (!fi.tmdbId && fi.imdbId) fi = await enrichTmdbId(fi);
   }
 
   watchState.item = fi;
@@ -184,7 +259,6 @@ async function openWatchView(item, autoPlay = true) {
     }
   }
 
-  // Preenche detalhes abaixo do player
   $('#watch-poster').src = fi.poster || PH;
   $('#watch-poster').onerror = () => { $('#watch-poster').src = PH; };
   $('#watch-title').textContent = fi.title;
@@ -203,29 +277,26 @@ async function openWatchView(item, autoPlay = true) {
   if (Array.isArray(fi.cast) && fi.cast.length) credBits.push(`<strong>Elenco:</strong> ${esc(fi.cast.slice(0, 6).join(', '))}`);
   $('#watch-credits').innerHTML = credBits.join(' &nbsp;•&nbsp; ');
 
-  // Favorito & Minha Lista no topo
-  const syncWatchFavSave = () => {
+  const syncFavSave = () => {
     const p = curP();
     $('#watch-fav-btn').classList.toggle('active', p ? inList(p.favorites, fi) : false);
     $('#watch-save-btn').classList.toggle('active', p ? inList(p.watchlist, fi) : false);
   };
-  syncWatchFavSave();
+  syncFavSave();
 
   $('#watch-fav-btn').onclick = () => {
     const a = togList('favorites', fi);
-    syncWatchFavSave();
+    syncFavSave();
     toast(a ? 'Adicionado aos Favoritos!' : 'Removido dos Favoritos.');
   };
   $('#watch-save-btn').onclick = () => {
     const a = togList('watchlist', fi);
-    syncWatchFavSave();
+    syncFavSave();
     toast(a ? 'Salvo na Minha Lista!' : 'Removido da Minha Lista.');
   };
 
-  // Seletor de Temporadas e Episódios
   setupSeasonAndEpisodes();
 
-  // Seleciona a primeira fonte compatível de acordo com prefLang
   const initialSrc = pickDefaultSource(fi, watchState.season, watchState.episode);
   if (autoPlay && initialSrc) {
     startSourcePlayback(initialSrc.catId, initialSrc.src);
@@ -239,6 +310,8 @@ function closeWatchView() {
   const wv = $('#watch-view');
   if (!wv || wv.style.display === 'none') return;
   clearTimeout(pTm);
+  setScreenLocked(false);
+  $('#screen-lock-btn').style.display = 'none';
   const ifr = $('#player-iframe');
   if (ifr) ifr.src = 'about:blank';
   $('#player-shell').classList.remove('cinema-mode');
@@ -252,7 +325,7 @@ function closeWatchView() {
 ========================================================= */
 function setupSeasonAndEpisodes() {
   const card = $('#watch-episodes-card');
-  const { item, seasonNumbers, seasonsMap } = watchState;
+  const { item, seasonNumbers } = watchState;
   const isEpisodic = seasonNumbers.length > 0;
 
   $('#ctrl-prev-ep').style.display = isEpisodic ? 'inline-flex' : 'none';
@@ -368,7 +441,7 @@ function stepEpisode(delta) {
 }
 
 /* =========================================================
-   FONTES POR CATEGORIA DE IDIOMA & PLAYER UNIFICADO
+   FONTES POR CATEGORIA DE IDIOMA & PLAYER
 ========================================================= */
 function getCategoriesForItem(item) {
   return item.type === 'anime' ? ANIME_CATEGORIES : STREAM_CATEGORIES;
@@ -376,22 +449,17 @@ function getCategoriesForItem(item) {
 
 function pickDefaultSource(item, season, episode) {
   const cats = getCategoriesForItem(item);
-  // Mapeia prefLang para a categoria correspondente
   const targetCatId =
     item.type === 'anime'
-      ? prefLang === 'dub'
-        ? 'dub'
-        : prefLang === 'es'
-          ? 'es'
-          : 'leg'
+      ? prefLang === 'dub' ? 'dub' : prefLang === 'es' ? 'es' : 'leg'
       : prefLang;
 
-  const orderedCats = [
+  const ordered = [
     ...cats.filter((c) => c.id === targetCatId),
     ...cats.filter((c) => c.id !== targetCatId)
   ];
 
-  for (const cat of orderedCats) {
+  for (const cat of ordered) {
     for (const src of cat.sources) {
       const url = src.u(item, item.type === 'anime' ? episode : season, episode);
       if (url) return { catId: cat.id, src };
@@ -422,20 +490,20 @@ function renderSourceCategories() {
   container.innerHTML = '';
 
   cats.forEach((cat) => {
-    const validSources = cat.sources
+    const valid = cat.sources
       .map((src) => ({ src, url: src.u(item, item.type === 'anime' ? episode : season, episode) }))
       .filter((x) => x.url !== null);
 
-    if (!validSources.length) return;
+    if (!valid.length) return;
 
     const block = document.createElement('div');
     block.className = 'src-cat-block';
     block.innerHTML = `
-      <div class="src-cat-title">${cat.title}</div>
+      <div class="src-cat-title"><i class="fas ${cat.icon}"></i> ${cat.title}</div>
       <div class="src-cat-grid"></div>`;
     const grid = block.querySelector('.src-cat-grid');
 
-    validSources.forEach(({ src }) => {
+    valid.forEach(({ src }) => {
       const isAct = activeCatId === cat.id && activeSrcName === src.n;
       const btn = document.createElement('button');
       btn.className = `src-btn ${cat.cls}${isAct ? ' active' : ''}`;
@@ -458,7 +526,7 @@ function startSourcePlayback(catId, src) {
 
   const url = src.u(item, item.type === 'anime' ? episode : season, episode);
   if (!url) {
-    toast('Esta fonte não possui ID compatível para este título.');
+    toast('Esta fonte não possui identificador compatível para este título.');
     return;
   }
 
@@ -466,12 +534,14 @@ function startSourcePlayback(catId, src) {
   watchState.activeSrcName = src.n;
   watchState.currentUrl = url;
 
+  // Mostra o botão do cadeado por cima do vídeo assim que inicia o filme/episódio
+  $('#screen-lock-btn').style.display = 'inline-flex';
+
   addCW(
     item,
     item.type === 'anime' ? { episode } : item.type === 'series' ? { season, episode } : {}
   );
 
-  // Atualiza barra superior, timeline visual e botões de fontes
   const epBadge =
     item.type === 'anime'
       ? ` • Episódio ${episode}`
@@ -487,12 +557,11 @@ function startSourcePlayback(catId, src) {
 
   renderSourceCategories();
 
-  // Loading animado enquanto o player carrega
   const loader = $('#player-loader');
   const ifr = $('#player-iframe');
   loader.classList.remove('hide');
   $('#loader-status').textContent = `Conectando a ${src.n}...`;
-  $('#loader-sub').textContent = `${item.title}${epBadge}`;
+  $('#loader-sub').textContent = `${item.title}${epBadge} • 1080p`;
 
   clearTimeout(pTm);
   ifr.onload = () => {
@@ -506,12 +575,28 @@ function startSourcePlayback(catId, src) {
 }
 
 /* =========================================================
-   CONTROLES PADRONIZADOS & INICIALIZAÇÃO
+   CONTROLES DO PLAYER, CADEADO & INICIALIZAÇÃO
 ========================================================= */
 function setupWatchControls() {
   $('#watch-back-btn').onclick = closeWatchView;
   $('#ctrl-prev-ep').onclick = () => stepEpisode(-1);
   $('#ctrl-next-ep').onclick = () => stepEpisode(1);
+
+  const toggleLock = () => {
+    const next = !watchState.isLocked;
+    setScreenLocked(next);
+    toast(next ? 'Tela bloqueada para toques acidentais.' : 'Tela desbloqueada!');
+  };
+
+  $('#screen-lock-btn').onclick = (e) => {
+    e.stopPropagation();
+    toggleLock();
+  };
+  $('#ctrl-lock-mini').onclick = toggleLock;
+  $('#touch-lock-shield').onclick = (e) => {
+    e.stopPropagation();
+    flashLockHint();
+  };
 
   $('#ctrl-reload').onclick = () => {
     const active = findActiveSource();
@@ -546,24 +631,32 @@ function setupWatchControls() {
 }
 
 function initApp() {
+  // Carrega personalização salva
   setTheme(localStorage.getItem('flow_th') || 'dark', false);
   setAccent(localStorage.getItem('flow_ac') || '#e50914', false);
-  $('#def-lang').value = prefLang;
-  $('#def-lang').onchange = (e) => {
-    prefLang = e.target.value;
-    localStorage.setItem('flow_lang', prefLang);
-    toast('Idioma padrão salvo!');
-  };
+  setDensity(localStorage.getItem('flow_dens') || 'normal', false);
+  setRadius(localStorage.getItem('flow_rad') || 'smooth', false);
 
+  const badgesOn = localStorage.getItem('flow_badges') !== '0';
+  const ambientOn = localStorage.getItem('flow_ambient') !== '0';
+  const heroAutoOn = localStorage.getItem('flow_hero_auto') !== '0';
   const showIn = localStorage.getItem('flow_in') !== '0';
+
+  setBadgesVisible(badgesOn);
+  setAmbientVisible(ambientOn);
+
+  $('#def-lang').value = prefLang;
   $('#tgl-intro').checked = showIn;
+  $('#tgl-hero-auto').checked = heroAutoOn;
+  $('#tgl-badges').checked = badgesOn;
+  $('#tgl-ambient').checked = ambientOn;
 
   loadP();
   renderP();
   applyMode(appMode, false);
   setupWatchControls();
 
-  // Intro Tela Preta (logobg.png subindo com fade)
+  // Intro Tela Preta (logobg.png)
   const introEl = $('#intro');
   if (showIn) {
     const t = setTimeout(() => introEl.classList.add('hide'), 2650);
@@ -640,12 +733,27 @@ function initApp() {
   });
   $('#logo-home').onclick = () => switchTab('movies');
 
-  // Configurações
+  // Personalização no Modal
   $('#set-btn').onclick = $('#set-btn-p').onclick = () => $('#set-mod').classList.add('open');
   $('#x-set').onclick = () => $('#set-mod').classList.remove('open');
   $$('.t-opt').forEach((b) => { b.onclick = () => setTheme(b.dataset.th); });
   $$('.sw').forEach((b) => { b.onclick = () => setAccent(b.dataset.ac); });
+
+  $('#opt-card-size').onchange = (e) => setDensity(e.target.value);
+  $('#opt-card-radius').onchange = (e) => setRadius(e.target.value);
+  $('#def-lang').onchange = (e) => {
+    prefLang = e.target.value;
+    localStorage.setItem('flow_lang', prefLang);
+    toast('Idioma padrão atualizado!');
+  };
   $('#tgl-intro').onchange = (e) => localStorage.setItem('flow_in', e.target.checked ? '1' : '0');
+  $('#tgl-hero-auto').onchange = (e) => {
+    localStorage.setItem('flow_hero_auto', e.target.checked ? '1' : '0');
+    if (!e.target.checked) clearInterval(hTm);
+    toast(e.target.checked ? 'Rotação do banner ativada.' : 'Rotação do banner pausada.');
+  };
+  $('#tgl-badges').onchange = (e) => setBadgesVisible(e.target.checked);
+  $('#tgl-ambient').onchange = (e) => setAmbientVisible(e.target.checked);
 
   // Busca
   $('#s-in').oninput = (e) => {
@@ -669,7 +777,7 @@ function initApp() {
     loadTab(curTab);
   };
 
-  // Fechar modais ao clicar fora ou ESC
+  // Fechar modais
   ['set-mod', 'pe-mod'].forEach((id) => {
     $('#' + id).onclick = (e) => {
       if (e.target.id === id) e.target.classList.remove('open');

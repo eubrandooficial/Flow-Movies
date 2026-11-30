@@ -1,6 +1,6 @@
 /* =========================================================
    FLOW MOVIES & ANIME — main.js
-   Perfis, Temas, Catálogo (Trakt/Cinemeta & AniList/Jikan)
+   Temas, Personalização, Perfis, Catálogo (Streaming & Anime)
 ========================================================= */
 
 const TRAKT_ID = '-KuK7V0AKxGKrQga25LIor3r52njL40Voi5remeeFsI';
@@ -8,13 +8,13 @@ const TRAKT = 'https://api.trakt.tv';
 const CINE = 'https://v3-cinemeta.strem.io';
 const ANILIST = 'https://graphql.anilist.co';
 const JIKAN = 'https://api.jikan.moe/v4';
-const PH = 'https://placehold.co/300x450/18181f/888?text=Sem+Capa';
+const PH = 'https://placehold.co/300x450/111116/888?text=Sem+Capa';
 
 const AVS = [
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowRed&backgroundColor=e50914',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGold&backgroundColor=d4af37',
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowBlue&backgroundColor=2563eb',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowPurp&backgroundColor=7c3aed',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGold&backgroundColor=d97706'
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowPurp&backgroundColor=7c3aed'
 ];
 
 let profiles = [];
@@ -52,22 +52,47 @@ function toast(msg) {
 }
 
 /* =========================================================
-   TEMAS & MODO (STREAMING / ANIME)
+   TEMAS & PERSONALIZAÇÃO VISUAL
 ========================================================= */
 function setTheme(t, notify = true) {
   document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('flow_th', t);
   $$('.t-opt').forEach((b) => b.classList.toggle('active', b.dataset.th === t));
+  if (t === 'obsidian') setAccent('#d4af37', false);
   if (notify) toast('Tema atualizado!');
 }
 
 function setAccent(c, notify = true) {
   const s = document.documentElement.style;
   s.setProperty('--acc', c);
-  s.setProperty('--glow', c + '73');
+  s.setProperty('--glow', c + '6e');
   localStorage.setItem('flow_ac', c);
   $$('.sw').forEach((b) => b.classList.toggle('active', b.dataset.ac === c));
   if (notify) toast('Cor de destaque atualizada!');
+}
+
+function setDensity(d, notify = true) {
+  document.documentElement.setAttribute('data-density', d);
+  localStorage.setItem('flow_dens', d);
+  if ($('#opt-card-size')) $('#opt-card-size').value = d;
+  if (notify) toast('Tamanho dos cartões atualizado!');
+}
+
+function setRadius(r, notify = true) {
+  document.documentElement.setAttribute('data-radius', r);
+  localStorage.setItem('flow_rad', r);
+  if ($('#opt-card-radius')) $('#opt-card-radius').value = r;
+  if (notify) toast('Formato das capas atualizado!');
+}
+
+function setBadgesVisible(on) {
+  document.documentElement.classList.toggle('hide-badges', !on);
+  localStorage.setItem('flow_badges', on ? '1' : '0');
+}
+
+function setAmbientVisible(on) {
+  document.documentElement.classList.toggle('no-ambient', !on);
+  localStorage.setItem('flow_ambient', on ? '1' : '0');
 }
 
 function applyMode(mode, reload = true) {
@@ -81,7 +106,7 @@ function applyMode(mode, reload = true) {
   $('#nav-rel').textContent = isA ? 'Filmes Anime' : 'Lançamentos';
   $('#bnav-shows span').textContent = isA ? 'Lançando' : 'Séries';
   $('#bnav-rel span').textContent = isA ? 'Filmes' : 'Lançamentos';
-  $('#s-in').placeholder = isA ? 'Buscar animes (ex: Naruto, Bleach)...' : 'Buscar filmes ou séries...';
+  $('#s-in').placeholder = isA ? 'Buscar animes (ex: Naruto, Solo Leveling)...' : 'Buscar filmes ou séries...';
 
   if (reload && $('#app').classList.contains('active')) {
     if (typeof closeWatchView === 'function') closeWatchView();
@@ -443,7 +468,8 @@ async function renderHero(items) {
   );
   hIdx = 0;
   paintHero(hItems[0], 0);
-  if (hItems.length > 1) {
+
+  if (hItems.length > 1 && localStorage.getItem('flow_hero_auto') !== '0') {
     hTm = setInterval(() => {
       hIdx = (hIdx + 1) % hItems.length;
       paintHero(hItems[hIdx], hIdx);
@@ -454,23 +480,23 @@ async function renderHero(items) {
 function paintHero(i, idx) {
   const sl = $('#hero-slot');
   const inL = curP() ? inList(curP().watchlist, i) : false;
-  const tag = i.type === 'anime' ? 'Anime em Destaque' : i.type === 'series' ? 'Série em Destaque' : 'Filme em Destaque';
+  const tag = i.type === 'anime' ? 'ANIME EM DESTAQUE' : i.type === 'series' ? 'SÉRIE EM DESTAQUE' : 'FILME EM DESTAQUE';
 
   sl.innerHTML = `
     <div class="hero">
       <img class="h-bg" src="${esc(i.backdrop || i.poster || PH)}" alt="">
       <div class="hero-scrim"></div>
       <div class="hero-in">
-        <div class="h-badge"><b>TOP ${idx + 1}</b><span>${tag}</span></div>
+        <div class="h-badge"><b>TOP ${idx + 1}</b><span>${tag} • 1080P</span></div>
         <h1 class="h-title">${esc(i.title)}</h1>
         <div class="h-meta">
           ${i.rating ? `<span style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(i.rating)}</span>` : ''}
           <span>${esc(i.year)}</span>
           <span>${esc((i.genres || []).slice(0, 3).join(' • '))}</span>
         </div>
-        <p class="h-ov">${esc(i.overview || 'Assista agora em HD no Flow Movies.')}</p>
+        <p class="h-ov">${esc(i.overview || 'Assista agora em alta definição no Flow Movies.')}</p>
         <div class="h-btns">
-          <button class="btn-hp" id="hp"><i class="fas fa-play"></i> Assistir</button>
+          <button class="btn-hp" id="hp"><i class="fas fa-play"></i> Assistir Agora</button>
           <button class="btn-hs" id="hl"><i class="fas ${inL ? 'fa-check' : 'fa-plus'}"></i> Minha Lista</button>
         </div>
       </div>
@@ -492,7 +518,7 @@ function paintHero(i, idx) {
 }
 
 /* =========================================================
-   NAVEGAÇÃO DE ABAS, CARROSSÉIS, GRIDS & BUSCA
+   NAVEGAÇÃO, CARROSSÉIS, GRIDS & BUSCA
 ========================================================= */
 function switchTab(t) {
   if (typeof closeWatchView === 'function') closeWatchView();
@@ -533,7 +559,7 @@ async function loadTab(t) {
         renderHero(tr);
         m.innerHTML = '';
         const cw = (curP()?.continueWatching || []).filter((x) => x.type === 'anime');
-        if (cw.length) addRow(m, 'Continuar Assistindo (Anime)', 'fa-history', cw);
+        if (cw.length) addRow(m, 'Continuar Assistindo', 'fa-history', cw);
         addRow(m, 'Top 10 Animes Agora', 'fa-trophy', tr.slice(0, 10), true);
         addRow(m, 'Animes em Lançamento', 'fa-bolt', air);
         addRow(m, 'Melhores Avaliados', 'fa-star', pop);
@@ -629,7 +655,7 @@ function renderMyList() {
   m.innerHTML = '';
   if (!wl.length && !fv.length) {
     m.innerHTML =
-      '<h2 class="sec-t"><i class="fas fa-bookmark"></i> Minha Lista</h2><div class="empty">Sua lista está vazia. Salve filmes, séries ou animes para assistir depois!</div>';
+      '<h2 class="sec-t"><i class="fas fa-bookmark"></i> Minha Lista</h2><div class="empty">Sua lista está vazia. Salve filmes, séries ou animes para assistir depois.</div>';
     return;
   }
   if (wl.length) {
@@ -648,7 +674,7 @@ function mkCard(i) {
   const c = document.createElement('div');
   c.className = 'card';
   const fav = curP() ? inList(curP().favorites, i) : false;
-  const badge = i.type === 'anime' ? 'Anime' : i.type === 'series' ? 'Série' : 'Filme';
+  const badge = i.type === 'anime' ? 'Anime' : i.type === 'series' ? 'Série' : '1080p';
 
   c.innerHTML = `
     <img src="${esc(i.poster || PH)}" alt="${esc(i.title)}" loading="lazy">
@@ -659,7 +685,7 @@ function mkCard(i) {
       <div class="c-tit">${esc(i.title)}</div>
       <div class="c-sub">
         <span>${esc(i.year)}</span>
-        ${i.rating ? `<span style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(i.rating)}</span>` : ''}
+        ${i.rating ? `<span class="rating-mini" style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(i.rating)}</span>` : ''}
       </div>
     </div>`;
 

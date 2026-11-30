@@ -1,19 +1,22 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="dark" data-density="normal" data-radius="smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>FLOW MOVIES &amp; ANIME</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>FLOW MOVIES — Cinema &amp; Anime</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="streaming">
   <!-- ORBS LIQUID GLASS -->
-  <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div></div>
+  <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 
-  <!-- INTRO TELA PRETA COM LOGOBG.PNG SUBINDO COM FADE -->
+  <!-- INTRO TELA PRETA COM LOGOBG.PNG -->
   <div id="intro">
     <div class="intro-stage">
       <img src="logobg.png" alt="Flow Movies" class="intro-logo" id="intro-logo" onerror="this.style.display='none';document.getElementById('intro-fallback').style.display='block'">
@@ -29,8 +32,9 @@
         <img src="logobg.png" alt="Flow Movies" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
         <span class="brand" style="display:none;">FLOW MOVIES</span>
       </div>
-      <button class="ic-btn" id="set-btn-p" title="Aparência e Idioma"><i class="fas fa-palette"></i></button>
+      <button class="ic-btn" id="set-btn-p" title="Personalizar Aparência"><i class="fas fa-sliders-h"></i></button>
     </div>
+    <div class="prof-kicker">EXPERIÊNCIA CINEMA</div>
     <h1>Quem está assistindo?</h1>
     <div class="p-grid" id="p-grid"></div>
     <button class="btn-pill" style="margin-top:34px" id="add-p"><i class="fas fa-plus"></i> Adicionar Perfil</button>
@@ -47,7 +51,7 @@
       <!-- TOGGLE STREAMING / ANIME -->
       <div class="mode-switch" id="mode-switch" role="group" aria-label="Alternar modo">
         <button class="mode-btn active" data-mode="streaming"><i class="fas fa-film"></i><span>Streaming</span></button>
-        <button class="mode-btn" data-mode="anime"><i class="fas fa-dragon"></i><span>Anime</span></button>
+        <button class="mode-btn" data-mode="anime"><i class="fas fa-bolt"></i><span>Anime</span></button>
       </div>
 
       <nav class="d-nav" id="d-nav">
@@ -64,40 +68,64 @@
         <button class="s-clr" id="s-clr" title="Limpar"><i class="fas fa-times"></i></button>
       </div>
 
-      <button class="ic-btn" id="set-btn" title="Aparência e Idioma"><i class="fas fa-sliders-h"></i></button>
+      <button class="ic-btn" id="set-btn" title="Personalização e Idioma"><i class="fas fa-sliders-h"></i></button>
       <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil">
     </header>
 
-    <!-- MODO CATÁLOGO -->
+    <!-- CATÁLOGO -->
     <div id="browse-view">
       <section id="hero-slot"></section>
       <main id="main"></main>
     </div>
 
-    <!-- NOVA TELA INTEIRA DO FILME / SÉRIE / ANIME -->
+    <!-- TELA DEDICADA DO PLAYER -->
     <section id="watch-view" class="watch-view" style="display:none;">
       <div class="watch-topbar">
         <button class="btn-pill" id="watch-back-btn"><i class="fas fa-arrow-left"></i> Voltar ao Catálogo</button>
         <div class="watch-crumb" id="watch-crumb">Carregando...</div>
         <div class="watch-top-acts">
+          <span class="quality-tag" id="watch-quality-pill">FULL HD 1080P</span>
           <button class="btn-ic" id="watch-fav-btn" title="Favoritar"><i class="fas fa-heart"></i></button>
           <button class="btn-ic" id="watch-save-btn" title="Minha Lista"><i class="fas fa-bookmark"></i></button>
         </div>
       </div>
 
-      <!-- RETÂNGULO DO PLAYER NO TOPO -->
+      <!-- RETÂNGULO DO PLAYER COM CADEADO DE BLOQUEIO POR CIMA -->
       <div class="player-shell" id="player-shell">
+        <div class="ambient-glow" id="ambient-glow"></div>
+
         <div class="p-box" id="player-box">
+          <!-- LOADING CINEMATOGRÁFICO -->
           <div class="p-load" id="player-loader">
-            <div class="rings"><div class="r1"></div><div class="r2"></div><img src="logobg.png" class="r-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="r-f" style="display:none;">F</div></div>
+            <div class="rings">
+              <div class="r1"></div>
+              <div class="r2"></div>
+              <img src="logobg.png" class="r-logo" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+              <div class="r-f" style="display:none;">F</div>
+            </div>
             <div class="eq"><span></span><span></span><span></span><span></span><span></span></div>
             <div class="loader-st" id="loader-status">Conectando ao servidor...</div>
-            <div class="loader-sub" id="loader-sub">Preparando reprodução em HD</div>
+            <div class="loader-sub" id="loader-sub">Preparando reprodução em 1080p</div>
           </div>
+
+          <!-- CAMADA PROTETORA DE TOQUES QUANDO BLOQUEADO -->
+          <div class="touch-lock-shield" id="touch-lock-shield" aria-hidden="true">
+            <div class="lock-hint-pill" id="lock-hint-pill">
+              <i class="fas fa-lock"></i>
+              <span>Tela bloqueada — Toque no cadeado à esquerda para desbloquear</span>
+            </div>
+          </div>
+
+          <!-- BOTÃO CADEADO POR CIMA DA TELA (CANTO ESQUERDO EXTREMO) -->
+          <button class="screen-lock-btn" id="screen-lock-btn" type="button" title="Bloquear toques na tela" aria-label="Bloquear tela" style="display:none;">
+            <i class="fas fa-unlock" id="screen-lock-icon"></i>
+            <span class="lock-btn-txt" id="screen-lock-txt">Bloquear</span>
+          </button>
+
           <iframe id="player-iframe" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe>
         </div>
 
-        <!-- BARRA DE CONTROLES PADRONIZADA -->
+        <!-- BARRA DE CONTROLES UNIFICADA -->
         <div class="unified-controls" id="unified-controls">
           <div class="uc-left">
             <button class="uc-btn" id="ctrl-prev-ep" title="Episódio Anterior" style="display:none;"><i class="fas fa-step-backward"></i><span>Anterior</span></button>
@@ -107,19 +135,20 @@
 
           <div class="uc-center">
             <span class="uc-badge" id="ctrl-srv-badge">Pronto</span>
-            <div class="uc-track" title="Timeline e controles de áudio internos pertencem ao player selecionado"><div class="uc-track-fill" id="ctrl-track-fill"></div></div>
-            <span class="uc-hint" title="Volume e linha do tempo são controlados dentro do vídeo do provedor"><i class="fas fa-volume-up"></i> Player Externo</span>
+            <div class="uc-track"><div class="uc-track-fill" id="ctrl-track-fill"></div></div>
+            <span class="uc-hint"><i class="fas fa-volume-up"></i> Controles internos</span>
           </div>
 
           <div class="uc-right">
-            <button class="uc-btn" id="ctrl-cinema" title="Modo Cinema (Largura Total)"><i class="fas fa-film"></i><span>Cinema</span></button>
+            <button class="uc-btn" id="ctrl-lock-mini" title="Bloquear Tela"><i class="fas fa-lock"></i><span>Bloquear</span></button>
+            <button class="uc-btn" id="ctrl-cinema" title="Modo Cinema"><i class="fas fa-film"></i><span>Cinema</span></button>
             <button class="uc-btn" id="ctrl-ext" title="Abrir fonte em nova guia"><i class="fas fa-external-link-alt"></i></button>
             <button class="uc-btn uc-fs" id="ctrl-fs" title="Tela Cheia"><i class="fas fa-expand"></i><span>Tela Cheia</span></button>
           </div>
         </div>
       </div>
 
-      <!-- TÍTULO + METADADOS + SINOPSE ABAIXO DO PLAYER -->
+      <!-- INFORMAÇÕES ABAIXO DO PLAYER -->
       <div class="watch-info-card" id="watch-info-card">
         <img class="watch-poster" id="watch-poster" src="" alt="">
         <div class="watch-info-body">
@@ -130,10 +159,10 @@
         </div>
       </div>
 
-      <!-- SELETOR DE TEMPORADAS E EPISÓDIOS (SÉRIES & ANIMES) -->
+      <!-- TEMPORADAS & EPISÓDIOS -->
       <div class="watch-episodes-card" id="watch-episodes-card" style="display:none;">
         <div class="ep-top">
-          <h3><i class="fas fa-list-ol" style="color:var(--acc)"></i> Temporadas &amp; Episódios</h3>
+          <h3><i class="fas fa-layer-group" style="color:var(--acc)"></i> Temporadas &amp; Episódios</h3>
           <div class="season-controls">
             <div class="season-tabs" id="watch-season-tabs"></div>
             <select id="watch-season-select" class="sel-inp"></select>
@@ -142,11 +171,11 @@
         <div class="ep-list" id="watch-ep-grid"></div>
       </div>
 
-      <!-- FONTES SEPARADAS POR CATEGORIAS DE IDIOMAS LÁ EMBAIXO -->
+      <!-- FONTES SEPARADAS POR CATEGORIAS DE IDIOMA -->
       <div class="watch-sources-card" id="watch-sources-card">
         <div class="sources-head">
-          <h3><i class="fas fa-globe-americas" style="color:var(--acc)"></i> Fontes de Reprodução por Idioma</h3>
-          <span class="sources-tip">Se uma fonte não abrir ou estiver offline, clique em outra fonte abaixo.</span>
+          <h3><i class="fas fa-server" style="color:var(--acc)"></i> Fontes de Reprodução por Idioma</h3>
+          <span class="sources-tip">Prioridade para servidores 1080p. Se uma fonte falhar, alterne abaixo.</span>
         </div>
         <div class="source-categories" id="source-categories"></div>
       </div>
@@ -162,41 +191,71 @@
     </nav>
   </div>
 
-  <!-- MODAL CONFIGURAÇÕES DE APARÊNCIA -->
+  <!-- MODAL DE PERSONALIZAÇÃO AVANÇADA -->
   <div class="modal" id="set-mod">
-    <div class="s-box">
+    <div class="s-box s-box-lg">
       <button class="x-btn" id="x-set">&times;</button>
-      <h3><i class="fas fa-palette" style="color:var(--acc)"></i> Aparência &amp; Idioma</h3>
-      <div class="t-grid">
-        <button class="t-opt" data-th="dark"><div class="t-prev" style="background:#141418"></div><b>Modo Noturno</b><div style="font-size:.73rem;color:var(--mut)">Clássico Netflix</div></button>
-        <button class="t-opt" data-th="light"><div class="t-prev" style="background:#f2f4f8"></div><b>Modo Claro</b><div style="font-size:.73rem;color:var(--mut)">Visual diurno</div></button>
-        <button class="t-opt" data-th="oled"><div class="t-prev" style="background:#000"></div><b>OLED Escuro</b><div style="font-size:.73rem;color:var(--mut)">Preto puro #000</div></button>
-        <button class="t-opt" data-th="glass"><div class="t-prev" style="background:linear-gradient(135deg,#e5091488,#4f46e588)"></div><b>Liquid Glass</b><div style="font-size:.73rem;color:var(--mut)">Vidro translúcido</div></button>
+      <h3><i class="fas fa-sliders-h" style="color:var(--acc)"></i> Personalização do App</h3>
+      <p class="set-sub">Ajuste o visual, o catálogo e as preferências do player.</p>
+
+      <div class="set-lbl">TEMA DO STREAMING</div>
+      <div class="t-grid t-grid-3">
+        <button class="t-opt" data-th="dark"><div class="t-prev" style="background:linear-gradient(135deg,#0c0c10,#1d1d26)"></div><b>Cinema Noturno</b><div class="t-desc">Escuro elegante</div></button>
+        <button class="t-opt" data-th="obsidian"><div class="t-prev" style="background:linear-gradient(135deg,#050505,#2a210c);border-color:#d4af3766"></div><b>Obsidian Gold</b><div class="t-desc">Preto + Ouro Luxo</div></button>
+        <button class="t-opt" data-th="oled"><div class="t-prev" style="background:#000"></div><b>OLED Puro</b><div class="t-desc">Preto absoluto #000</div></button>
+        <button class="t-opt" data-th="glass"><div class="t-prev" style="background:linear-gradient(135deg,#e5091488,#4f46e588)"></div><b>Liquid Glass</b><div class="t-desc">Vidro translúcido</div></button>
+        <button class="t-opt" data-th="sakura"><div class="t-prev" style="background:linear-gradient(135deg,#12081c,#4c1d95)"></div><b>Midnight Violet</b><div class="t-desc">Roxo cinema</div></button>
+        <button class="t-opt" data-th="light"><div class="t-prev" style="background:#f3f4f8"></div><b>Studio Claro</b><div class="t-desc">Visual diurno</div></button>
       </div>
-      <b style="font-size:.8rem;color:var(--mut)">COR DE DESTAQUE</b>
+
+      <div class="set-lbl">COR DE DESTAQUE</div>
       <div class="swatches">
-        <button class="sw" data-ac="#e50914" style="background:#e50914"></button>
-        <button class="sw" data-ac="#2979ff" style="background:#2979ff"></button>
-        <button class="sw" data-ac="#9d4edd" style="background:#9d4edd"></button>
-        <button class="sw" data-ac="#10b981" style="background:#10b981"></button>
-        <button class="sw" data-ac="#f59e0b" style="background:#f59e0b"></button>
+        <button class="sw" data-ac="#e50914" style="background:#e50914" title="Carmesim Cinema"></button>
+        <button class="sw" data-ac="#d4af37" style="background:#d4af37" title="Ouro Premium"></button>
+        <button class="sw" data-ac="#2979ff" style="background:#2979ff" title="Azul Safira"></button>
+        <button class="sw" data-ac="#9d4edd" style="background:#9d4edd" title="Violeta"></button>
+        <button class="sw" data-ac="#10b981" style="background:#10b981" title="Esmeralda"></button>
+        <button class="sw" data-ac="#ec4899" style="background:#ec4899" title="Magenta"></button>
       </div>
+
+      <div class="set-lbl">LAYOUT &amp; GRADE</div>
       <div class="sw-row">
-        <span>Idioma Padrão ao Abrir</span>
-        <select id="def-lang" class="sel-inp">
-          <option value="dub">🇧🇷 Dublado (PT-BR)</option>
-          <option value="es">🇪🇸 Español / Latino</option>
-          <option value="leg">📝 Legendado (PT-BR)</option>
-          <option value="orig">🇺🇸 / 🇯🇵 Original</option>
+        <span>Tamanho dos cartões</span>
+        <select id="opt-card-size" class="sel-inp">
+          <option value="compact">Compacto</option>
+          <option value="normal">Padrão</option>
+          <option value="large">Grande</option>
         </select>
       </div>
+      <div class="sw-row">
+        <span>Cantos das capas</span>
+        <select id="opt-card-radius" class="sel-inp">
+          <option value="sharp">Reto (Minimal)</option>
+          <option value="smooth">Suave</option>
+          <option value="round">Arredondado</option>
+        </select>
+      </div>
+      <div class="sw-row">
+        <span>Idioma padrão ao abrir</span>
+        <select id="def-lang" class="sel-inp">
+          <option value="dub">PT-BR Dublado (1080p)</option>
+          <option value="es">Espanhol / Latino</option>
+          <option value="leg">Legendado (PT-BR)</option>
+          <option value="orig">Áudio Original</option>
+        </select>
+      </div>
+
+      <div class="set-lbl">EXPERIÊNCIA</div>
       <div class="sw-row"><span>Animação de entrada (Logo)</span><input type="checkbox" class="tgl" id="tgl-intro" checked></div>
+      <div class="sw-row"><span>Rotação automática do banner</span><input type="checkbox" class="tgl" id="tgl-hero-auto" checked></div>
+      <div class="sw-row"><span>Exibir selos de qualidade e notas</span><input type="checkbox" class="tgl" id="tgl-badges" checked></div>
+      <div class="sw-row"><span>Luz ambiente atrás do player</span><input type="checkbox" class="tgl" id="tgl-ambient" checked></div>
     </div>
   </div>
 
   <!-- MODAL CRIAR / EDITAR PERFIL -->
   <div class="modal" id="pe-mod">
-    <div class="s-box" style="max-width:410px">
+    <div class="s-box" style="max-width:420px">
       <button class="x-btn" id="x-pe">&times;</button>
       <h3 id="pe-tit">Novo Perfil</h3>
       <label class="f-lbl">Nome</label><input class="f-in" id="pe-name" maxlength="20" placeholder="Ex: João">
