@@ -1,6 +1,6 @@
 /* =========================================================
    FLOW MOVIES & ANIME — main.js
-   OLED P&B, Temas, Perfis, Catálogo (Streaming & Anime)
+   Paletas Reais, Funil de Categorias, Perfis & Catálogo
 ========================================================= */
 
 const TRAKT_ID = '-KuK7V0AKxGKrQga25LIor3r52njL40Voi5remeeFsI';
@@ -12,9 +12,40 @@ const PH = 'https://placehold.co/300x450/08080a/888?text=Sem+Capa';
 
 const AVS = [
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowMono&backgroundColor=18181b',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowRed&backgroundColor=e50914',
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGold&backgroundColor=d4af37',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowBlue&backgroundColor=2563eb'
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowPurp&backgroundColor=7c3aed',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGreen&backgroundColor=10b981'
+];
+
+const STREAM_GENRES = [
+  { id: 'all', label: 'Todos', trakt: null, cine: null },
+  { id: 'Action', label: 'Ação', trakt: 'action', cine: 'Action' },
+  { id: 'Adventure', label: 'Aventura', trakt: 'adventure', cine: 'Adventure' },
+  { id: 'Animation', label: 'Animação', trakt: 'animation', cine: 'Animation' },
+  { id: 'Comedy', label: 'Comédia', trakt: 'comedy', cine: 'Comedy' },
+  { id: 'Crime', label: 'Crime', trakt: 'crime', cine: 'Crime' },
+  { id: 'Drama', label: 'Drama', trakt: 'drama', cine: 'Drama' },
+  { id: 'Fantasy', label: 'Fantasia', trakt: 'fantasy', cine: 'Fantasy' },
+  { id: 'Sci-Fi', label: 'Ficção Científica', trakt: 'science-fiction', cine: 'Sci-Fi' },
+  { id: 'Horror', label: 'Terror', trakt: 'horror', cine: 'Horror' },
+  { id: 'Mystery', label: 'Mistério', trakt: 'mystery', cine: 'Mystery' },
+  { id: 'Romance', label: 'Romance', trakt: 'romance', cine: 'Romance' },
+  { id: 'Thriller', label: 'Suspense', trakt: 'thriller', cine: 'Thriller' }
+];
+
+const ANIME_GENRES = [
+  { id: 'all', label: 'Todos', ani: null },
+  { id: 'Action', label: 'Ação', ani: 'Action' },
+  { id: 'Adventure', label: 'Aventura', ani: 'Adventure' },
+  { id: 'Comedy', label: 'Comédia', ani: 'Comedy' },
+  { id: 'Drama', label: 'Drama', ani: 'Drama' },
+  { id: 'Fantasy', label: 'Fantasia', ani: 'Fantasy' },
+  { id: 'Horror', label: 'Terror', ani: 'Horror' },
+  { id: 'Mystery', label: 'Mistério', ani: 'Mystery' },
+  { id: 'Romance', label: 'Romance', ani: 'Romance' },
+  { id: 'Sci-Fi', label: 'Ficção', ani: 'Sci-Fi' },
+  { id: 'Sports', label: 'Esportes', ani: 'Sports' },
+  { id: 'Supernatural', label: 'Sobrenatural', ani: 'Supernatural' }
 ];
 
 let profiles = [];
@@ -23,6 +54,8 @@ let editPid = null;
 let curTab = 'movies';
 let appMode = localStorage.getItem('flow_mode') || 'streaming';
 let prefLang = localStorage.getItem('flow_lang') || 'dub';
+let catalogLoader = localStorage.getItem('flow_cat_loader') || 'skeleton';
+let selectedGenre = 'all';
 let sTm = null;
 let lastQ = '';
 let hTm = null;
@@ -52,33 +85,27 @@ function toast(msg) {
 }
 
 /* =========================================================
-   TEMAS & PERSONALIZAÇÃO VISUAL
+   TEMAS, PALETAS REAIS & PERSONALIZAÇÃO
 ========================================================= */
 function setTheme(t, notify = true) {
   document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('flow_th', t);
   $$('.t-opt').forEach((b) => b.classList.toggle('active', b.dataset.th === t));
-
-  if (notify) {
-    if (t === 'oled') setAccent('#ffffff', false);
-    else if (t === 'dark') setAccent('#e50914', false);
-    else if (t === 'obsidian') setAccent('#d4af37', false);
-    else if (t === 'light' && (localStorage.getItem('flow_ac') || '#ffffff') === '#ffffff') setAccent('#e50914', false);
-    toast('Tema atualizado!');
-  } else if (t === 'light' && (localStorage.getItem('flow_ac') || '#ffffff') === '#ffffff') {
-    setAccent('#e50914', false);
-  }
+  if (notify) toast('Tema base atualizado!');
 }
 
-function setAccent(c, notify = true) {
-  const s = document.documentElement.style;
-  const isWhite = c.toLowerCase() === '#ffffff';
-  s.setProperty('--acc', c);
-  s.setProperty('--acc-txt', isWhite ? '#000000' : '#ffffff');
-  s.setProperty('--glow', isWhite ? 'rgba(255,255,255,0.28)' : c + '6e');
-  localStorage.setItem('flow_ac', c);
-  $$('.sw').forEach((b) => b.classList.toggle('active', b.dataset.ac === c));
-  if (notify) toast('Cor de destaque atualizada!');
+function setPalette(pal, notify = true) {
+  document.documentElement.setAttribute('data-palette', pal);
+  localStorage.setItem('flow_pal', pal);
+  $$('.pal-btn').forEach((b) => b.classList.toggle('active', b.dataset.pal === pal));
+  if (notify) toast('Paleta aplicada em todo o app!');
+}
+
+function setCatalogLoader(mode, notify = true) {
+  catalogLoader = mode;
+  localStorage.setItem('flow_cat_loader', mode);
+  if ($('#opt-catalog-loader')) $('#opt-catalog-loader').value = mode;
+  if (notify) toast(mode === 'fade' ? 'Carregamento por Fade de Títulos ativado!' : 'Carregamento por Esqueleto ativado!');
 }
 
 function setDensity(d, notify = true) {
@@ -92,7 +119,7 @@ function setRadius(r, notify = true) {
   document.documentElement.setAttribute('data-radius', r);
   localStorage.setItem('flow_rad', r);
   if ($('#opt-card-radius')) $('#opt-card-radius').value = r;
-  if (notify) toast('Formato das capas atualizado!');
+  if (notify) toast('Cantos das capas atualizados!');
 }
 
 function setBadgesVisible(on) {
@@ -107,6 +134,7 @@ function setAmbientVisible(on) {
 
 function applyMode(mode, reload = true) {
   appMode = mode;
+  selectedGenre = 'all';
   localStorage.setItem('flow_mode', mode);
   document.body.dataset.mode = mode;
   $$('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
@@ -118,6 +146,7 @@ function applyMode(mode, reload = true) {
   $('#bnav-rel span').textContent = isA ? 'Filmes' : 'Lançamentos';
   $('#s-in').placeholder = isA ? 'Buscar animes (ex: Naruto, Solo Leveling)...' : 'Buscar filmes ou séries...';
 
+  renderFunnelPills();
   if (reload && $('#app').classList.contains('active')) {
     if (typeof closeWatchView === 'function') closeWatchView();
     switchTab('movies');
@@ -125,7 +154,34 @@ function applyMode(mode, reload = true) {
 }
 
 /* =========================================================
-   PERFIS & LISTAS
+   FUNIL DE CATEGORIAS (GÊNEROS)
+========================================================= */
+function renderFunnelPills() {
+  const wrap = $('#genre-pills');
+  if (!wrap) return;
+  const list = appMode === 'anime' ? ANIME_GENRES : STREAM_GENRES;
+  wrap.innerHTML = '';
+
+  list.forEach((g) => {
+    const b = document.createElement('button');
+    b.className = 'genre-pill' + (selectedGenre === g.id ? ' active' : '');
+    b.textContent = g.label;
+    b.onclick = () => selectGenre(g.id);
+    wrap.appendChild(b);
+  });
+  $('#funnel-btn')?.classList.toggle('active', selectedGenre !== 'all');
+}
+
+function selectGenre(genreId) {
+  selectedGenre = genreId;
+  renderFunnelPills();
+  if (typeof closeWatchView === 'function') closeWatchView();
+  if (curTab === 'mylist') curTab = 'movies';
+  loadTab(curTab);
+}
+
+/* =========================================================
+   PERFIS, LISTAS & CHECKPOINT ("ONDE PAREI")
 ========================================================= */
 function loadP() {
   profiles = JSON.parse(localStorage.getItem('flow_movies_profiles') || '[]');
@@ -178,9 +234,16 @@ function togList(key, item) {
   return !exists;
 }
 
+function getCWEntry(item) {
+  const p = curP();
+  if (!p) return null;
+  return p.continueWatching.find((e) => uid(e) === uid(item)) || null;
+}
+
 function addCW(item, extra = {}) {
   const p = curP();
   if (!p) return;
+  const prev = getCWEntry(item) || {};
   p.continueWatching = p.continueWatching.filter((e) => uid(e) !== uid(item));
   p.continueWatching.unshift({
     uid: uid(item),
@@ -197,10 +260,20 @@ function addCW(item, extra = {}) {
     backdrop: item.backdrop || '',
     rating: item.rating || '',
     overview: item.overview || '',
+    resumeTime: prev.resumeTime || '',
+    resumeNote: prev.resumeNote || '',
     ...extra
   });
   if (p.continueWatching.length > 18) p.continueWatching.pop();
   saveP();
+}
+
+function updateResumePoint(item, timeStr, noteStr, extra = {}) {
+  addCW(item, {
+    ...extra,
+    resumeTime: timeStr,
+    resumeNote: noteStr
+  });
 }
 
 function renderP() {
@@ -337,10 +410,10 @@ async function fTrakt(path) {
   }
 }
 
-async function fCineCat(tp, cat = 'top', q = null) {
-  const u = q
-    ? `${CINE}/catalog/${tp}/${cat}/search=${encodeURIComponent(q)}.json`
-    : `${CINE}/catalog/${tp}/${cat}.json`;
+async function fCineCat(tp, cat = 'top', q = null, genre = null) {
+  let u = `${CINE}/catalog/${tp}/${cat}.json`;
+  if (q) u = `${CINE}/catalog/${tp}/${cat}/search=${encodeURIComponent(q)}.json`;
+  else if (genre) u = `${CINE}/catalog/${tp}/${cat}/genre=${encodeURIComponent(genre)}.json`;
   const r = await fetch(u);
   const d = await r.json();
   return (d.metas || []).slice(0, 24).map((m) => normC(m, tp));
@@ -362,20 +435,23 @@ async function fMeta(im, tp = 'movie') {
   return null;
 }
 
-async function smartCat(tpPath, tp, cTp, cCat) {
+async function smartCat(tpPath, tp, cTp, cCat, genreObj = null) {
+  const gTrakt = genreObj?.trakt;
+  const gCine = genreObj?.cine;
+  const path = gTrakt ? `${tpPath}${tpPath.includes('?') ? '&' : '?'}genres=${gTrakt}` : tpPath;
   try {
-    const r = await fTrakt(tpPath);
+    const r = await fTrakt(path);
     if (Array.isArray(r) && r.length) return r.slice(0, 24).map((x) => normT(x, tp));
   } catch (_) {}
-  return fCineCat(cTp, cCat);
+  return fCineCat(cTp, cCat, null, gCine);
 }
 
 /* =========================================================
    APIs DE ANIME (ANILIST + PERSONAGENS + JIKAN + ANI.ZIP)
 ========================================================= */
-const ANI_Q = `query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$search:String){
+const ANI_Q = `query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$search:String,$genres:[String]){
   Page(page:1,perPage:24){
-    media(type:ANIME,isAdult:false,sort:$sort,status:$status,format:$format,search:$search){
+    media(type:ANIME,isAdult:false,sort:$sort,status:$status,format:$format,search:$search,genre_in:$genres){
       id idMal format episodes seasonYear averageScore bannerImage description(asHtml:false) genres
       title{romaji english} coverImage{extraLarge large}
       nextAiringEpisode{episode} studios(isMain:true){nodes{name}}
@@ -538,7 +614,7 @@ function paintHero(i, idx) {
 }
 
 /* =========================================================
-   NAVEGAÇÃO, CARROSSÉIS, GRIDS & BUSCA
+   NAVEGAÇÃO, LOADERS DO CATÁLOGO, CARROSSÉIS & BUSCA
 ========================================================= */
 function switchTab(t) {
   if (typeof closeWatchView === 'function') closeWatchView();
@@ -553,8 +629,16 @@ function switchTab(t) {
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function skel(el) {
-  el.innerHTML = `<div class="grid" style="margin-top:20px">${'<div class="skel"></div>'.repeat(10)}</div>`;
+function showCatalogLoading(el, label = 'Carregando títulos...') {
+  if (catalogLoader === 'fade') {
+    el.innerHTML = `
+      <div class="title-fade-loader">
+        <div class="tfl-word">${esc(label)}</div>
+        <div class="tfl-sub">Preparando catálogo em alta definição...</div>
+      </div>`;
+  } else {
+    el.innerHTML = `<div class="grid" style="margin-top:20px">${'<div class="skel"></div>'.repeat(10)}</div>`;
+  }
 }
 
 async function loadTab(t) {
@@ -565,10 +649,20 @@ async function loadTab(t) {
     clearInterval(hTm);
     return renderMyList();
   }
-  skel(m);
+
+  const gList = appMode === 'anime' ? ANIME_GENRES : STREAM_GENRES;
+  const gObj = selectedGenre !== 'all' ? gList.find((x) => x.id === selectedGenre) : null;
+  showCatalogLoading(m, gObj ? `Filtrando: ${gObj.label}` : 'Flow Movies');
 
   try {
     if (appMode === 'anime') {
+      const gVars = gObj?.ani ? { genres: [gObj.ani] } : {};
+      if (gObj) {
+        const its = await fetchAniList({ sort: ['POPULARITY_DESC'], ...gVars });
+        renderHero(its);
+        renderGrid(its, m, `Animes: ${gObj.label}`, 'fa-filter');
+        return;
+      }
       if (t === 'movies') {
         const [tr, air, pop, mov] = await Promise.all([
           fetchAniList({ sort: ['TRENDING_DESC'] }),
@@ -594,6 +688,20 @@ async function loadTab(t) {
         renderHero(its);
         renderGrid(its, m, map[1], map[2]);
       }
+      return;
+    }
+
+    if (gObj) {
+      const isShowTab = t === 'shows';
+      const its = await smartCat(
+        isShowTab ? '/shows/popular' : '/movies/popular',
+        isShowTab ? 'series' : 'movie',
+        isShowTab ? 'series' : 'movie',
+        'top',
+        gObj
+      );
+      renderHero(its);
+      renderGrid(its, m, `${isShowTab ? 'Séries' : 'Filmes'}: ${gObj.label}`, 'fa-filter');
       return;
     }
 
@@ -636,12 +744,13 @@ function addRow(c, tit, ico, its, t10 = false) {
     <h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2>
     <div class="c-wrap">
       <button class="c-arr prev"><i class="fas fa-chevron-left"></i></button>
-      <div class="c-row"></div>
+      <div class="c-row${catalogLoader === 'fade' ? ' fade-stagger' : ''}"></div>
       <button class="c-arr next"><i class="fas fa-chevron-right"></i></button>
     </div>`;
   const r = s.querySelector('.c-row');
   its.forEach((it, idx) => {
     const cd = mkCard(it);
+    if (catalogLoader === 'fade') cd.style.animationDelay = `${Math.min(idx * 45, 420)}ms`;
     if (t10) {
       const w = document.createElement('div');
       w.className = 't10';
@@ -658,13 +767,17 @@ function addRow(c, tit, ico, its, t10 = false) {
 }
 
 function renderGrid(its, c, tit, ico = 'fa-film') {
-  c.innerHTML = `<h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="grid fade-in"></div>`;
+  c.innerHTML = `<h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="grid ${catalogLoader === 'fade' ? 'fade-stagger' : 'fade-in'}"></div>`;
   const g = c.querySelector('.grid');
   if (!its.length) {
     g.innerHTML = '<div class="empty">Nenhum título encontrado.</div>';
     return;
   }
-  its.forEach((i) => g.appendChild(mkCard(i)));
+  its.forEach((i, idx) => {
+    const cd = mkCard(i);
+    if (catalogLoader === 'fade') cd.style.animationDelay = `${Math.min(idx * 38, 450)}ms`;
+    g.appendChild(cd);
+  });
 }
 
 function renderMyList() {
@@ -695,11 +808,19 @@ function mkCard(i) {
   c.className = 'card';
   const fav = curP() ? inList(curP().favorites, i) : false;
   const badge = i.type === 'anime' ? 'Anime' : i.type === 'series' ? 'Série' : '1080p';
+  const resumeLabel = i.resumeTime
+    ? `Parou em ${i.resumeTime}`
+    : i.season && i.episode
+      ? `T${i.season} • Ep ${i.episode}`
+      : i.episode
+        ? `Ep ${i.episode}`
+        : '';
 
   c.innerHTML = `
     <img src="${esc(i.poster || PH)}" alt="${esc(i.title)}" loading="lazy">
     <span class="c-badge ${i.type === 'anime' ? 'ani' : ''}">${badge}</span>
     <button class="fav-b ${fav ? 'active' : ''}" title="Favoritar"><i class="fas fa-heart"></i></button>
+    ${resumeLabel ? `<div class="resume-chip">${esc(resumeLabel)}</div>` : ''}
     <div class="c-play"><span><i class="fas fa-play"></i></span></div>
     <div class="c-ov">
       <div class="c-tit">${esc(i.title)}</div>
@@ -741,7 +862,7 @@ async function doSearch(q) {
   $('#hero-slot').innerHTML = '';
   clearInterval(hTm);
   const m = $('#main');
-  skel(m);
+  showCatalogLoading(m, `Buscando: "${q}"`);
 
   try {
     if (appMode === 'anime') {

@@ -1,9 +1,8 @@
 /* =========================================================
    FLOW MOVIES & ANIME — app.js
-   Fontes Limpas (1080p / 720p), Elenco Wikipedia (?), Cadeado
+   Fontes Limpas, Wikipedia Precisa + Modal Ator, 5 Loadings
 ========================================================= */
 
-/* FONTES STREAMING (APENAS ABERTAS & SEM TRAVA DE DOMÍNIO) */
 const STREAM_CATEGORIES = [
   {
     id: 'dub',
@@ -20,50 +19,32 @@ const STREAM_CATEGORIES = [
         }
       },
       {
-        n: 'FSHD Brasil',
+        n: 'JvEmbed PT-BR',
         q: '1080p',
         u: (i, s, e) => {
-          const id = i.imdbId || i.tmdbId;
-          if (!id) return null;
-          return i.type === 'series' ? `https://fshd.link/serie/${id}/${s}/${e}` : `https://fshd.link/filme/${id}`;
-        }
-      },
-      {
-        n: 'EmbedMaster',
-        q: '1080p',
-        u: (i, s, e) => {
-          const id = i.imdbId || i.tmdbId;
-          if (!id) return null;
-          return i.type === 'series' ? `https://embedmaster.link/tv/${id}/${s}/${e}` : `https://embedmaster.link/movie/${id}`;
+          if (!i.tmdbId) return null;
+          return i.type === 'series'
+            ? `https://jvembed.digitalweb.host/watch/tv/${i.tmdbId}/${s}/${e}`
+            : `https://jvembed.digitalweb.host/watch/movie/${i.tmdbId}`;
         }
       }
     ]
   },
   {
     id: 'dub-720',
-    title: 'PT-BR Alternativos — 720p HD (Via TMDB)',
+    title: 'PT-BR Espelho — 720p HD',
     icon: 'fa-bolt',
     sources: [
       {
-        n: 'MyEmbed Espelho',
+        n: 'MyEmbed Espelho (TMDB)',
         q: '720p',
         u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.tmdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.tmdbId}`)
-      },
-      {
-        n: 'FSHD Espelho',
-        q: '720p',
-        u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://fshd.link/serie/${i.tmdbId}/${s}/${e}` : `https://fshd.link/filme/${i.tmdbId}`)
-      },
-      {
-        n: 'EmbedMaster Espelho',
-        q: '720p',
-        u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://embedmaster.link/tv/${i.tmdbId}/${s}/${e}` : `https://embedmaster.link/movie/${i.tmdbId}`)
       }
     ]
   },
   {
     id: 'leg',
-    title: 'Legendado PT-BR — 1080p Full HD (Fontes Abertas)',
+    title: 'Legendado PT-BR — 1080p Full HD',
     icon: 'fa-language',
     sources: [
       {
@@ -111,9 +92,18 @@ const STREAM_CATEGORIES = [
   },
   {
     id: 'orig',
-    title: 'Original / Global — 720p HD (Fontes Abertas)',
+    title: 'Global / Multi — 720p HD',
     icon: 'fa-film',
     sources: [
+      {
+        n: 'EmbedMaster',
+        q: '720p',
+        u: (i, s, e) => {
+          const id = i.imdbId || i.tmdbId;
+          if (!id) return null;
+          return i.type === 'series' ? `https://embedmaster.link/tv/${id}/${s}/${e}` : `https://embedmaster.link/movie/${id}`;
+        }
+      },
       {
         n: 'AutoEmbed',
         q: '720p',
@@ -162,7 +152,6 @@ const STREAM_CATEGORIES = [
   }
 ];
 
-/* FONTES MODO ANIME */
 const ANIME_CATEGORIES = [
   {
     id: 'dub',
@@ -170,8 +159,7 @@ const ANIME_CATEGORIES = [
     icon: 'fa-closed-captioning',
     sources: [
       { n: 'MyEmbed PT-BR', q: '1080p', u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://myembed.biz/filme/${id}` : `https://myembed.biz/serie/${id}/1/${ep}`) : null; } },
-      { n: 'FSHD Brasil', q: '1080p', u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://fshd.link/filme/${id}` : `https://fshd.link/serie/${id}/1/${ep}`) : null; } },
-      { n: 'EmbedMaster', q: '1080p', u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://embedmaster.link/movie/${id}` : `https://embedmaster.link/tv/${id}/1/${ep}`) : null; } }
+      { n: 'JvEmbed PT-BR', q: '1080p', u: (i, ep) => (!i.tmdbId ? null : i.format === 'MOVIE' ? `https://jvembed.digitalweb.host/watch/movie/${i.tmdbId}` : `https://jvembed.digitalweb.host/watch/tv/${i.tmdbId}/1/${ep}`) }
     ]
   },
   {
@@ -210,7 +198,8 @@ const ANIME_CATEGORIES = [
 
 let pTm = null;
 let lockHintTm = null;
-const wikiPhotoCache = new Map();
+let playerLoaderStyle = localStorage.getItem('flow_ldr') || 'rings';
+const wikiActorCache = new Map();
 
 let watchState = {
   item: null,
@@ -224,7 +213,39 @@ let watchState = {
   isLocked: false
 };
 
-/* Enriquecimento de TMDB ID e Elenco via Trakt caso faltem no Cinemeta */
+/* =========================================================
+   5 ANIMAÇÕES DE CARREGAMENTO DO PLAYER
+========================================================= */
+function getLoaderMarkup(style) {
+  if (style === 'pulse') {
+    return '<div class="radar-wrap"><div class="radar-wave"></div><div class="radar-wave w2"></div><div class="radar-core"></div></div>';
+  }
+  if (style === 'bars') {
+    return '<div class="eq-lg"><span></span><span></span><span></span><span></span><span></span><span></span></div>';
+  }
+  if (style === 'orbit') {
+    return '<div class="orbit-wrap"><div class="orbit-dot d1"></div><div class="orbit-dot d2"></div><div class="orbit-dot d3"></div></div>';
+  }
+  if (style === 'bar') {
+    return '<div class="prog-bar-wrap"><div class="prog-bar-track"><div class="prog-bar-sweep"></div></div></div>';
+  }
+  return '<div class="rings"><div class="r1"></div><div class="r2"></div><div class="r-f">F</div></div>';
+}
+
+function setPlayerLoaderStyle(style, notify = true) {
+  playerLoaderStyle = style;
+  localStorage.setItem('flow_ldr', style);
+  const stage = $('#loader-anim-stage');
+  const prev = $('#loader-preview-box');
+  if (stage) stage.innerHTML = getLoaderMarkup(style);
+  if (prev) prev.innerHTML = getLoaderMarkup(style);
+  $$('.l-choice').forEach((b) => b.classList.toggle('active', b.dataset.ldr === style));
+  if (notify) toast('Animação de carregamento atualizada!');
+}
+
+/* =========================================================
+   ENRIQUECIMENTO VIA TRAKT + WIKIPEDIA PRECISA (NOME COMPLETO)
+========================================================= */
 async function enrichFromTrakt(item) {
   if (!item.imdbId) return item;
   try {
@@ -246,53 +267,102 @@ async function enrichFromTrakt(item) {
   return item;
 }
 
-/* =========================================================
-   ELENCO COM FOTOS DA WIKIPEDIA (FALLBACK ?)
-========================================================= */
+const ACTOR_GOOD_RE = /\b(actor|actress|ator|atriz|filmmaker|director|producer|screenwriter|comedian|voice|cinema|film|television|televisão|stunt|cantor|cantora|singer|rapper|artista|dublador)\b/i;
+const ACTOR_BAD_RE = /\b(disambiguation|desambiguação|footballer|soccer|basketball|baseball|cricketer|politician|bishop|boxer|cyclist|golfer|swimmer|rugby|futebolista|político|bispo)\b/i;
+
+function isLikelyActorPage(pg) {
+  if (!pg || pg.missing) return false;
+  const txt = `${pg.description || ''} ${pg.extract || ''}`;
+  if (ACTOR_BAD_RE.test(txt) && !ACTOR_GOOD_RE.test(txt)) return false;
+  if (/disambiguation|desambiguação/i.test(pg.description || '')) return false;
+  return true;
+}
+
 async function queryWikiBatch(lang, names) {
-  const result = {};
-  if (!names.length) return result;
+  const out = {};
+  if (!names.length) return out;
   try {
-    const titles = names.join('|');
-    const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=pageimages&piprop=thumbnail&pithumbsize=220&redirects=1&format=json&formatversion=2&origin=*`;
+    const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(names.join('|'))}&prop=pageimages|description|extracts&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=240&redirects=1&format=json&formatversion=2&origin=*`;
     const r = await fetch(url);
-    if (!r.ok) return result;
+    if (!r.ok) return out;
     const d = await r.json();
     const q = d.query || {};
-
-    const normMap = new Map();
-    (q.normalized || []).forEach((n) => normMap.set(n.from, n.to));
-    const redirMap = new Map();
-    (q.redirects || []).forEach((rd) => redirMap.set(rd.from, rd.to));
-    const pageMap = new Map();
-    (q.pages || []).forEach((pg) => {
-      if (!pg.missing && pg.thumbnail?.source) pageMap.set(pg.title, pg.thumbnail.source);
-    });
+    const normMap = new Map((q.normalized || []).map((n) => [n.from, n.to]));
+    const redirMap = new Map((q.redirects || []).map((rd) => [rd.from, rd.to]));
+    const pageMap = new Map((q.pages || []).map((pg) => [pg.title, pg]));
 
     names.forEach((orig) => {
       let cur = normMap.get(orig) || orig;
       cur = redirMap.get(cur) || cur;
-      if (pageMap.has(cur)) result[orig] = pageMap.get(cur);
+      const pg = pageMap.get(cur);
+      if (isLikelyActorPage(pg) && (pg.thumbnail?.source || pg.extract)) {
+        out[orig] = {
+          photo: pg.thumbnail?.source || null,
+          bio: pg.extract || '',
+          desc: pg.description || '',
+          lang
+        };
+      }
     });
   } catch (_) {}
-  return result;
+  return out;
+}
+
+async function searchWikiExactActor(lang, fullName) {
+  try {
+    const kw = lang === 'pt' ? 'ator OR atriz' : 'actor OR actress';
+    const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`"${fullName}" (${kw})`)}&srlimit=3&format=json&origin=*`;
+    const sr = await fetch(searchUrl);
+    const sd = await sr.json();
+    const hits = sd.query?.search || [];
+    for (const h of hits) {
+      if (!h.title.toLowerCase().includes(fullName.split(' ')[0].toLowerCase())) continue;
+      const res = await queryWikiBatch(lang, [h.title]);
+      if (res[h.title]) return res[h.title];
+    }
+  } catch (_) {}
+  return null;
 }
 
 async function fetchWikiCastPhotos(names) {
   const unique = [...new Set(names.filter(Boolean))].slice(0, 12);
-  const toFetch = unique.filter((n) => !wikiPhotoCache.has(n));
+  const toFetch = unique.filter((n) => !wikiActorCache.has(n));
 
   if (toFetch.length) {
-    const enRes = await queryWikiBatch('en', toFetch);
-    const missingForPt = toFetch.filter((n) => !enRes[n]);
-    const ptRes = missingForPt.length ? await queryWikiBatch('pt', missingForPt) : {};
+    const enDirect = await queryWikiBatch('en', toFetch);
+    const ptDirect = await queryWikiBatch('pt', toFetch);
 
-    toFetch.forEach((n) => {
-      wikiPhotoCache.set(n, enRes[n] || ptRes[n] || null);
-    });
+    await Promise.all(
+      toFetch.map(async (name) => {
+        let info = ptDirect[name] || enDirect[name] || null;
+        // Se falhou por homônimo ou desambiguação, busca pelo nome completo + ator/atriz
+        if (!info || !info.photo) {
+          const disambigEn = await searchWikiExactActor('en', name);
+          const disambigPt = await searchWikiExactActor('pt', name);
+          const best = disambigPt || disambigEn;
+          if (best) {
+            info = {
+              photo: best.photo || info?.photo || null,
+              bio: (ptDirect[name]?.bio || disambigPt?.bio || best.bio || info?.bio || ''),
+              desc: (ptDirect[name]?.desc || disambigPt?.desc || best.desc || info?.desc || '')
+            };
+          }
+        } else if (ptDirect[name]?.bio) {
+          info = {
+            photo: enDirect[name]?.photo || ptDirect[name]?.photo || null,
+            bio: ptDirect[name].bio,
+            desc: ptDirect[name].desc || enDirect[name]?.desc || ''
+          };
+        }
+        wikiActorCache.set(name, info || { photo: null, bio: '', desc: '' });
+      })
+    );
   }
 
-  return unique.map((n) => ({ name: n, role: '', photo: wikiPhotoCache.get(n) || null }));
+  return unique.map((n) => {
+    const cached = wikiActorCache.get(n) || {};
+    return { name: n, role: '', photo: cached.photo || null, bio: cached.bio || '', desc: cached.desc || '' };
+  });
 }
 
 function paintCastList(castItems) {
@@ -309,6 +379,7 @@ function paintCastList(castItems) {
   castItems.forEach((person) => {
     const item = document.createElement('div');
     item.className = 'cast-item';
+    item.title = `Ver sobre ${person.name}`;
 
     const avatar = document.createElement('div');
     avatar.className = 'cast-avatar';
@@ -341,6 +412,7 @@ function paintCastList(castItems) {
       item.appendChild(roleEl);
     }
 
+    item.onclick = () => openActorModal(person);
     row.appendChild(item);
   });
 }
@@ -358,8 +430,7 @@ async function loadCastSection(fi) {
     return;
   }
 
-  // Mostra logo as bolinhas com ? enquanto carrega da Wikipedia
-  paintCastList(names.map((n) => ({ name: n, role: '', photo: wikiPhotoCache.get(n) || null })));
+  paintCastList(names.map((n) => ({ name: n, role: '', photo: wikiActorCache.get(n)?.photo || null })));
   const resolved = await fetchWikiCastPhotos(names);
   if (watchState.item && uid(watchState.item) === uid(fi)) {
     paintCastList(resolved);
@@ -367,27 +438,200 @@ async function loadCastSection(fi) {
 }
 
 /* =========================================================
-   CADEADO DE BLOQUEIO DE TELA
+   MODAL DO ATOR (BIO WIKIPEDIA + FILMOGRAFIA CLICÁVEL)
+========================================================= */
+async function fetchActorBioPtEn(fullName) {
+  const cached = wikiActorCache.get(fullName);
+  let bio = cached?.bio || '';
+  let photo = cached?.photo || null;
+  let desc = cached?.desc || '';
+
+  const ptDirect = await queryWikiBatch('pt', [fullName]);
+  if (ptDirect[fullName]?.bio) {
+    bio = ptDirect[fullName].bio;
+    desc = ptDirect[fullName].desc || desc;
+    photo = photo || ptDirect[fullName].photo;
+  } else {
+    const ptSearch = await searchWikiExactActor('pt', fullName);
+    if (ptSearch?.bio) {
+      bio = ptSearch.bio;
+      desc = ptSearch.desc || desc;
+      photo = photo || ptSearch.photo;
+    } else if (!bio) {
+      const enSearch = await searchWikiExactActor('en', fullName);
+      if (enSearch) {
+        bio = enSearch.bio || '';
+        desc = enSearch.desc || desc;
+        photo = photo || enSearch.photo;
+      }
+    }
+  }
+  return { bio, photo, desc };
+}
+
+async function fetchPersonFilmography(fullName, isAnimeMode) {
+  if (isAnimeMode) {
+    try {
+      const q = `query($s:String){Character(search:$s){description(asHtml:false) image{large} media(sort:POPULARITY_DESC,perPage:12){nodes{id idMal format episodes seasonYear averageScore bannerImage description(asHtml:false) genres title{romaji english} coverImage{extraLarge large}}}}}`;
+      const r = await fetch(ANILIST, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q, variables: { s: fullName } })
+      });
+      const d = await r.json();
+      const ch = d.data?.Character;
+      if (ch) {
+        return {
+          aniBio: (ch.description || '').replace(/<[^>]+>/g, ''),
+          aniPhoto: ch.image?.large || null,
+          credits: (ch.media?.nodes || []).map(normAni)
+        };
+      }
+    } catch (_) {}
+    return { credits: [] };
+  }
+
+  const credits = [];
+  const seen = new Set();
+
+  // 1. Trakt People Movies + Shows
+  try {
+    const sr = await fTrakt(`/search/person?query=${encodeURIComponent(fullName)}`);
+    const person = Array.isArray(sr) && sr[0]?.person;
+    if (person?.ids?.slug) {
+      const [mRes, sRes] = await Promise.all([
+        fTrakt(`/people/${person.ids.slug}/movies`).catch(() => ({})),
+        fTrakt(`/people/${person.ids.slug}/shows`).catch(() => ({}))
+      ]);
+      (mRes.cast || []).forEach((c) => {
+        if (!c.movie) return;
+        const item = normT({ movie: c.movie }, 'movie');
+        if (!seen.has(item.uid)) { seen.add(item.uid); credits.push(item); }
+      });
+      (sRes.cast || []).forEach((c) => {
+        if (!c.show) return;
+        const item = normT({ show: c.show }, 'series');
+        if (!seen.has(item.uid)) { seen.add(item.uid); credits.push(item); }
+      });
+    }
+  } catch (_) {}
+
+  // 2. Fallback aberto sem chave via TVMaze para participações em séries
+  if (!credits.length) {
+    try {
+      const pr = await fetch(`https://api.tvmaze.com/search/people?q=${encodeURIComponent(fullName)}`);
+      const pd = await pr.json();
+      const pid = pd?.[0]?.person?.id;
+      if (pid) {
+        const cr = await fetch(`https://api.tvmaze.com/people/${pid}/castcredits?embed=show`);
+        const cd = await cr.json();
+        (cd || []).forEach((entry) => {
+          const sh = entry._embedded?.show;
+          const im = sh?.externals?.imdb;
+          if (!sh || !im || seen.has(im)) return;
+          seen.add(im);
+          credits.push({
+            uid: im,
+            imdbId: im,
+            tmdbId: null,
+            type: 'series',
+            title: sh.name,
+            year: sh.premiered ? sh.premiered.slice(0, 4) : '',
+            poster: sh.image?.medium || null,
+            backdrop: sh.image?.original || null,
+            rating: sh.rating?.average ? String(sh.rating.average) : '',
+            overview: (sh.summary || '').replace(/<[^>]+>/g, '')
+          });
+        });
+      }
+    } catch (_) {}
+  }
+
+  return { credits: credits.slice(0, 16) };
+}
+
+async function openActorModal(person) {
+  const mod = $('#actor-modal');
+  const avBox = $('#actor-avatar-box');
+  const filmsGrid = $('#actor-films-grid');
+  const isAni = watchState.item?.type === 'anime';
+
+  mod.classList.add('open');
+  $('#actor-name').textContent = person.name;
+  $('#actor-sub').textContent = person.desc || (isAni ? 'Personagem' : 'Buscando informações na Wikipedia...');
+  $('#actor-bio').textContent = person.bio || 'Carregando biografia...';
+  filmsGrid.innerHTML = '<div style="color:var(--mut);font-size:0.84rem;grid-column:1/-1;">Buscando filmografia...</div>';
+
+  const setLgAvatar = (url) => {
+    if (url) {
+      avBox.innerHTML = `<img src="${esc(url)}" alt="${esc(person.name)}">`;
+      avBox.querySelector('img').onerror = () => { avBox.innerHTML = '<span class="cast-fallback">?</span>'; };
+    } else {
+      avBox.innerHTML = '<span class="cast-fallback">?</span>';
+    }
+  };
+  setLgAvatar(person.photo);
+
+  const [wikiInfo, filmo] = await Promise.all([
+    isAni ? Promise.resolve({}) : fetchActorBioPtEn(person.name),
+    fetchPersonFilmography(person.name, isAni)
+  ]);
+
+  const finalPhoto = wikiInfo.photo || filmo.aniPhoto || person.photo;
+  setLgAvatar(finalPhoto);
+  $('#actor-sub').textContent = wikiInfo.desc || (isAni ? (person.role || 'Personagem de Anime') : 'Ator / Atriz');
+  $('#actor-bio').textContent =
+    (isAni ? filmo.aniBio : wikiInfo.bio) || 'Biografia não encontrada na Wikipedia para esta pessoa.';
+
+  filmsGrid.innerHTML = '';
+  if (!filmo.credits.length) {
+    filmsGrid.innerHTML = '<div style="color:var(--mut);font-size:0.84rem;grid-column:1/-1;">Nenhuma participação encontrada no catálogo.</div>';
+    return;
+  }
+
+  filmo.credits.forEach((work) => {
+    const c = document.createElement('div');
+    c.className = 'actor-film-card';
+    c.innerHTML = `
+      <img src="${esc(work.poster || PH)}" alt="${esc(work.title)}" loading="lazy">
+      <div class="actor-film-meta">
+        <div class="actor-film-title">${esc(work.title)}</div>
+        <div class="actor-film-year">${esc(work.year || (work.type === 'series' ? 'Série' : 'Filme'))}</div>
+      </div>`;
+    const im = c.querySelector('img');
+    im.onerror = () => { im.src = PH; };
+
+    if (!work.poster && work.imdbId && work.type !== 'anime') {
+      fMeta(work.imdbId, work.type).then((m) => {
+        if (m?.poster) { im.src = m.poster; work.poster = m.poster; }
+      });
+    }
+
+    c.onclick = () => {
+      mod.classList.remove('open');
+      openWatchView(work, true);
+    };
+    filmsGrid.appendChild(c);
+  });
+}
+
+/* =========================================================
+   CADEADO DE BLOQUEIO & PONTO "ONDE PAREI"
 ========================================================= */
 function setScreenLocked(locked) {
   watchState.isLocked = locked;
-  const shield = $('#touch-lock-shield');
-  const btn = $('#screen-lock-btn');
-  const icon = $('#screen-lock-icon');
-  const txt = $('#screen-lock-txt');
+  $('#touch-lock-shield')?.classList.toggle('locked', locked);
+  $('#screen-lock-btn')?.classList.toggle('locked', locked);
+  if ($('#screen-lock-icon')) $('#screen-lock-icon').className = locked ? 'fas fa-lock' : 'fas fa-unlock';
+  if ($('#screen-lock-txt')) $('#screen-lock-txt').textContent = locked ? 'Bloqueado' : 'Bloquear';
   const mini = $('#ctrl-lock-mini');
-
-  if (shield) shield.classList.toggle('locked', locked);
-  if (btn) btn.classList.toggle('locked', locked);
-  if (icon) icon.className = locked ? 'fas fa-lock' : 'fas fa-unlock';
-  if (txt) txt.textContent = locked ? 'Bloqueado' : 'Bloquear';
   if (mini) {
     mini.classList.toggle('is-locked', locked);
     mini.innerHTML = locked
       ? '<i class="fas fa-unlock"></i><span>Desbloquear</span>'
       : '<i class="fas fa-lock"></i><span>Bloquear</span>';
   }
-  if (!locked && $('#lock-hint-pill')) $('#lock-hint-pill').classList.remove('show-hint');
+  if (!locked) $('#lock-hint-pill')?.classList.remove('show-hint');
 }
 
 function flashLockHint() {
@@ -398,8 +642,20 @@ function flashLockHint() {
   lockHintTm = setTimeout(() => pill.classList.remove('show-hint'), 2200);
 }
 
+function syncResumeBadge() {
+  const badge = $('#ctrl-resume-badge');
+  if (!badge || !watchState.item) return;
+  const entry = getCWEntry(watchState.item);
+  if (entry?.resumeTime) {
+    badge.style.display = 'inline-flex';
+    badge.textContent = `Parou em: ${entry.resumeTime}${entry.resumeNote ? ' • ' + entry.resumeNote : ''}`;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
 /* =========================================================
-   TELA DEDICADA DO PLAYER (#watch-view)
+   TELA DO PLAYER (#watch-view)
 ========================================================= */
 async function openWatchView(item, autoPlay = true) {
   clearInterval(hTm);
@@ -419,6 +675,7 @@ async function openWatchView(item, autoPlay = true) {
   $('#watch-cast-wrap').style.display = 'none';
   $('#watch-episodes-card').style.display = 'none';
   $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes...</div>';
+  $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   $('#player-loader').classList.remove('hide');
   $('#loader-status').textContent = 'Carregando detalhes e fontes...';
   $('#loader-sub').textContent = item.title;
@@ -486,8 +743,8 @@ async function openWatchView(item, autoPlay = true) {
       ? `<strong>Direção:</strong> ${esc(fi.director.join(', '))}`
       : '';
 
-  // Carrega fotos do elenco da Wikipedia (ou AniList no Modo Anime)
   loadCastSection(fi);
+  syncResumeBadge();
 
   const syncFavSave = () => {
     const p = curP();
@@ -533,7 +790,7 @@ function closeWatchView() {
 }
 
 /* =========================================================
-   SELETOR DE TEMPORADAS & EPISÓDIOS
+   TEMPORADAS & EPISÓDIOS
 ========================================================= */
 function setupSeasonAndEpisodes() {
   const card = $('#watch-episodes-card');
@@ -653,7 +910,7 @@ function stepEpisode(delta) {
 }
 
 /* =========================================================
-   FONTES POR QUALIDADE (1080p / 720p) & IDIOMA
+   FONTES POR QUALIDADE (1080p / 720p) & REPRODUÇÃO
 ========================================================= */
 function getCategoriesForItem(item) {
   return item.type === 'anime' ? ANIME_CATEGORIES : STREAM_CATEGORIES;
@@ -752,6 +1009,7 @@ function startSourcePlayback(catId, src) {
     item,
     item.type === 'anime' ? { episode } : item.type === 'series' ? { season, episode } : {}
   );
+  syncResumeBadge();
 
   const epBadge =
     item.type === 'anime'
@@ -772,6 +1030,7 @@ function startSourcePlayback(catId, src) {
 
   const loader = $('#player-loader');
   const ifr = $('#player-iframe');
+  $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   loader.classList.remove('hide');
   $('#loader-status').textContent = `Conectando a ${src.n}...`;
   $('#loader-sub').textContent = `${item.title}${epBadge} • ${qual}`;
@@ -788,7 +1047,7 @@ function startSourcePlayback(catId, src) {
 }
 
 /* =========================================================
-   CONTROLES DO PLAYER, CADEADO & INICIALIZAÇÃO
+   CONTROLES DO PLAYER, ONDE PAREI, CONTATO & INICIALIZAÇÃO
 ========================================================= */
 function setupWatchControls() {
   $('#watch-back-btn').onclick = closeWatchView;
@@ -811,41 +1070,86 @@ function setupWatchControls() {
     flashLockHint();
   };
 
+  // Onde Parei
+  $('#ctrl-bookmark-time').onclick = () => {
+    if (!watchState.item) return;
+    const entry = getCWEntry(watchState.item);
+    $('#resume-time-input').value = entry?.resumeTime || '';
+    $('#resume-note-input').value = entry?.resumeNote || '';
+    $('#resume-modal').classList.add('open');
+  };
+  $('#resume-close').onclick = () => $('#resume-modal').classList.remove('open');
+  $$('.time-preset').forEach((b) => {
+    b.onclick = () => { $('#resume-time-input').value = b.dataset.time; };
+  });
+  $('#resume-save-btn').onclick = () => {
+    if (!watchState.item) return;
+    const tm = $('#resume-time-input').value.trim();
+    const nt = $('#resume-note-input').value.trim();
+    if (!tm) return toast('Digite ou escolha um minuto!');
+    const extra =
+      watchState.item.type === 'anime'
+        ? { episode: watchState.episode }
+        : watchState.item.type === 'series'
+          ? { season: watchState.season, episode: watchState.episode }
+          : {};
+    updateResumePoint(watchState.item, tm, nt, extra);
+    syncResumeBadge();
+    $('#resume-modal').classList.remove('open');
+    toast(`Ponto salvo em ${tm}!`);
+  };
+  $('#resume-clear-btn').onclick = () => {
+    if (!watchState.item) return;
+    updateResumePoint(watchState.item, '', '');
+    syncResumeBadge();
+    $('#resume-modal').classList.remove('open');
+    toast('Marcador removido.');
+  };
+
   $('#ctrl-reload').onclick = () => {
     const active = findActiveSource();
     if (active) startSourcePlayback(active.catId, active.src);
   };
-
-  $('#ctrl-cinema').onclick = () => {
-    $('#player-shell').classList.toggle('cinema-mode');
-  };
-
+  $('#ctrl-cinema').onclick = () => $('#player-shell').classList.toggle('cinema-mode');
   $('#ctrl-ext').onclick = () => {
-    if (watchState.currentUrl) {
-      window.open(watchState.currentUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      toast('Nenhuma fonte carregada ainda.');
-    }
+    if (watchState.currentUrl) window.open(watchState.currentUrl, '_blank', 'noopener,noreferrer');
+    else toast('Nenhuma fonte carregada.');
   };
-
   $('#ctrl-fs').onclick = () => {
     const box = $('#player-box');
     const ifr = $('#player-iframe');
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else if (box.requestFullscreen) {
-      box.requestFullscreen().catch(() => toast('Tela cheia bloqueada pelo navegador.'));
-    } else if (box.webkitRequestFullscreen) {
-      box.webkitRequestFullscreen();
-    } else if (ifr.requestFullscreen) {
-      ifr.requestFullscreen();
-    }
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (box.requestFullscreen) box.requestFullscreen().catch(() => toast('Tela cheia bloqueada pelo navegador.'));
+    else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+    else if (ifr.requestFullscreen) ifr.requestFullscreen();
+  };
+}
+
+function setupContactLinks() {
+  const email = 'eubrandooficial@gmail.com';
+  const updateLinks = () => {
+    const su = encodeURIComponent($('#contact-subject').value.trim() || 'Contato via Flow Movies');
+    const body = encodeURIComponent($('#contact-message').value.trim() || '');
+    $('#contact-gmail-btn').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${su}&body=${body}`;
+    $('#contact-mailto-btn').href = `mailto:${email}?subject=${su}&body=${body}`;
+  };
+  $('#contact-subject').oninput = updateLinks;
+  $('#contact-message').oninput = updateLinks;
+  updateLinks();
+
+  $('#contact-copy-btn').onclick = () => {
+    navigator.clipboard?.writeText(email).then(
+      () => toast('E-mail copiado!'),
+      () => toast(email)
+    );
   };
 }
 
 function initApp() {
   setTheme(localStorage.getItem('flow_th') || 'oled', false);
-  setAccent(localStorage.getItem('flow_ac') || '#ffffff', false);
+  setPalette(localStorage.getItem('flow_pal') || 'mono', false);
+  setCatalogLoader(localStorage.getItem('flow_cat_loader') || 'skeleton', false);
+  setPlayerLoaderStyle(playerLoaderStyle, false);
   setDensity(localStorage.getItem('flow_dens') || 'normal', false);
   setRadius(localStorage.getItem('flow_rad') || 'smooth', false);
 
@@ -867,8 +1171,9 @@ function initApp() {
   renderP();
   applyMode(appMode, false);
   setupWatchControls();
+  setupContactLinks();
 
-  // Intro Tela Preta (logobg.png)
+  // Intro Tela Preta
   const introEl = $('#intro');
   if (showIn) {
     const t = setTimeout(() => introEl.classList.add('hide'), 2650);
@@ -890,6 +1195,15 @@ function initApp() {
     };
   });
 
+  // Funil de Categorias
+  $('#funnel-btn').onclick = () => {
+    const bar = $('#funnel-bar');
+    const open = bar.style.display === 'none';
+    bar.style.display = open ? 'block' : 'none';
+    renderFunnelPills();
+  };
+  $('#funnel-clear').onclick = () => selectGenre('all');
+
   // Perfis
   $('#add-p').onclick = () => openPE(null);
   $('#x-pe').onclick = $('#pe-can').onclick = () => $('#pe-mod').classList.remove('open');
@@ -908,14 +1222,7 @@ function initApp() {
       const p = profiles.find((x) => x.id === editPid);
       if (p) { p.name = nm; p.photo = ph; }
     } else {
-      profiles.push({
-        id: 'p_' + Date.now(),
-        name: nm,
-        photo: ph,
-        favorites: [],
-        watchlist: [],
-        continueWatching: []
-      });
+      profiles.push({ id: 'p_' + Date.now(), name: nm, photo: ph, favorites: [], watchlist: [], continueWatching: [] });
     }
     saveP();
     renderP();
@@ -945,12 +1252,23 @@ function initApp() {
   });
   $('#logo-home').onclick = () => switchTab('movies');
 
-  // Personalização no Modal
+  // Abas do Modal de Configurações
+  $$('#set-tabs .set-tab').forEach((tb) => {
+    tb.onclick = () => {
+      $$('#set-tabs .set-tab').forEach((x) => x.classList.remove('active'));
+      $$('.set-pane').forEach((p) => p.classList.remove('active'));
+      tb.classList.add('active');
+      $(`#set-tab-${tb.dataset.stab}`).classList.add('active');
+    };
+  });
+
   $('#set-btn').onclick = $('#set-btn-p').onclick = () => $('#set-mod').classList.add('open');
   $('#x-set').onclick = () => $('#set-mod').classList.remove('open');
   $$('.t-opt').forEach((b) => { b.onclick = () => setTheme(b.dataset.th); });
-  $$('.sw').forEach((b) => { b.onclick = () => setAccent(b.dataset.ac); });
+  $$('.pal-btn').forEach((b) => { b.onclick = () => setPalette(b.dataset.pal); });
+  $$('.l-choice').forEach((b) => { b.onclick = () => setPlayerLoaderStyle(b.dataset.ldr); });
 
+  $('#opt-catalog-loader').onchange = (e) => setCatalogLoader(e.target.value);
   $('#opt-card-size').onchange = (e) => setDensity(e.target.value);
   $('#opt-card-radius').onchange = (e) => setRadius(e.target.value);
   $('#def-lang').onchange = (e) => {
@@ -981,7 +1299,6 @@ function initApp() {
     }
     sTm = setTimeout(() => doSearch(q), 420);
   };
-
   $('#s-clr').onclick = () => {
     $('#s-in').value = '';
     $('#s-clr').classList.remove('show');
@@ -989,15 +1306,16 @@ function initApp() {
     loadTab(curTab);
   };
 
-  ['set-mod', 'pe-mod'].forEach((id) => {
+  // Fechar modais
+  $('#actor-close').onclick = () => $('#actor-modal').classList.remove('open');
+  ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal'].forEach((id) => {
     $('#' + id).onclick = (e) => {
       if (e.target.id === id) e.target.classList.remove('open');
     };
   });
   document.onkeydown = (e) => {
     if (e.key === 'Escape') {
-      $('#set-mod').classList.remove('open');
-      $('#pe-mod').classList.remove('open');
+      ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal'].forEach((id) => $('#' + id).classList.remove('open'));
     }
   };
 }
