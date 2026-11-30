@@ -1,6 +1,6 @@
 /* =========================================================
    FLOW MOVIES & ANIME — main.js
-   Temas, Personalização, Perfis, Catálogo (Streaming & Anime)
+   OLED P&B, Temas, Perfis, Catálogo (Streaming & Anime)
 ========================================================= */
 
 const TRAKT_ID = '-KuK7V0AKxGKrQga25LIor3r52njL40Voi5remeeFsI';
@@ -8,13 +8,13 @@ const TRAKT = 'https://api.trakt.tv';
 const CINE = 'https://v3-cinemeta.strem.io';
 const ANILIST = 'https://graphql.anilist.co';
 const JIKAN = 'https://api.jikan.moe/v4';
-const PH = 'https://placehold.co/300x450/111116/888?text=Sem+Capa';
+const PH = 'https://placehold.co/300x450/08080a/888?text=Sem+Capa';
 
 const AVS = [
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowMono&backgroundColor=18181b',
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowRed&backgroundColor=e50914',
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGold&backgroundColor=d4af37',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowBlue&backgroundColor=2563eb',
-  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowPurp&backgroundColor=7c3aed'
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowBlue&backgroundColor=2563eb'
 ];
 
 let profiles = [];
@@ -58,14 +58,24 @@ function setTheme(t, notify = true) {
   document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('flow_th', t);
   $$('.t-opt').forEach((b) => b.classList.toggle('active', b.dataset.th === t));
-  if (t === 'obsidian') setAccent('#d4af37', false);
-  if (notify) toast('Tema atualizado!');
+
+  if (notify) {
+    if (t === 'oled') setAccent('#ffffff', false);
+    else if (t === 'dark') setAccent('#e50914', false);
+    else if (t === 'obsidian') setAccent('#d4af37', false);
+    else if (t === 'light' && (localStorage.getItem('flow_ac') || '#ffffff') === '#ffffff') setAccent('#e50914', false);
+    toast('Tema atualizado!');
+  } else if (t === 'light' && (localStorage.getItem('flow_ac') || '#ffffff') === '#ffffff') {
+    setAccent('#e50914', false);
+  }
 }
 
 function setAccent(c, notify = true) {
   const s = document.documentElement.style;
+  const isWhite = c.toLowerCase() === '#ffffff';
   s.setProperty('--acc', c);
-  s.setProperty('--glow', c + '6e');
+  s.setProperty('--acc-txt', isWhite ? '#000000' : '#ffffff');
+  s.setProperty('--glow', isWhite ? 'rgba(255,255,255,0.28)' : c + '6e');
   localStorage.setItem('flow_ac', c);
   $$('.sw').forEach((b) => b.classList.toggle('active', b.dataset.ac === c));
   if (notify) toast('Cor de destaque atualizada!');
@@ -361,7 +371,7 @@ async function smartCat(tpPath, tp, cTp, cCat) {
 }
 
 /* =========================================================
-   APIs DE ANIME (ANILIST + JIKAN + ANI.ZIP)
+   APIs DE ANIME (ANILIST + PERSONAGENS + JIKAN + ANI.ZIP)
 ========================================================= */
 const ANI_Q = `query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$search:String){
   Page(page:1,perPage:24){
@@ -369,6 +379,9 @@ const ANI_Q = `query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$
       id idMal format episodes seasonYear averageScore bannerImage description(asHtml:false) genres
       title{romaji english} coverImage{extraLarge large}
       nextAiringEpisode{episode} studios(isMain:true){nodes{name}}
+      characters(sort:[ROLE,FAVOURITES_DESC],perPage:12){
+        edges{role node{name{full} image{medium}}}
+      }
     }
   }
 }`;
@@ -377,6 +390,11 @@ function normAni(m) {
   const eps =
     m.episodes ||
     (m.nextAiringEpisode ? Math.max(1, m.nextAiringEpisode.episode - 1) : m.format === 'MOVIE' ? 1 : 12);
+  const castList = (m.characters?.edges || []).map((ed) => ({
+    name: ed.node?.name?.full || 'Desconhecido',
+    role: ed.role === 'MAIN' ? 'Principal' : 'Elenco',
+    photo: ed.node?.image?.medium || null
+  }));
   return {
     uid: `ani-${m.id}`,
     anilistId: m.id,
@@ -390,6 +408,7 @@ function normAni(m) {
     rating: m.averageScore ? (m.averageScore / 10).toFixed(1) : '',
     genres: m.genres || [],
     studio: m.studios?.nodes?.[0]?.name || '',
+    castList,
     poster: m.coverImage?.extraLarge || m.coverImage?.large || PH,
     backdrop: m.bannerImage || m.coverImage?.extraLarge || PH
   };
@@ -423,6 +442,7 @@ async function fetchAniList(vars = {}) {
       overview: x.synopsis || '',
       rating: x.score ? String(x.score) : '',
       genres: (x.genres || []).map((g) => g.name),
+      castList: [],
       poster: x.images?.jpg?.large_image_url || PH,
       backdrop: x.images?.jpg?.large_image_url || PH
     }));
@@ -480,7 +500,7 @@ async function renderHero(items) {
 function paintHero(i, idx) {
   const sl = $('#hero-slot');
   const inL = curP() ? inList(curP().watchlist, i) : false;
-  const tag = i.type === 'anime' ? 'ANIME EM DESTAQUE' : i.type === 'series' ? 'SÉRIE EM DESTAQUE' : 'FILME EM DESTAQUE';
+  const tag = i.type === 'anime' ? 'ANIME' : i.type === 'series' ? 'SÉRIE' : 'FILME';
 
   sl.innerHTML = `
     <div class="hero">
@@ -638,7 +658,7 @@ function addRow(c, tit, ico, its, t10 = false) {
 }
 
 function renderGrid(its, c, tit, ico = 'fa-film') {
-  c.innerHTML = `<h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="grid"></div>`;
+  c.innerHTML = `<h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="grid fade-in"></div>`;
   const g = c.querySelector('.grid');
   if (!its.length) {
     g.innerHTML = '<div class="empty">Nenhum título encontrado.</div>';
