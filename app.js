@@ -1,12 +1,12 @@
 /* =========================================================
    FLOW MOVIES & ANIME — app.js
-   Fontes 2026, Co-op (Sync/Chat/Voz), Curtidas, Comentários,
-   Buy Me a Coffee (24h + Pix), Wikipedia & Perfis c/ PIN
+   Embed Adblocker, Modo APK (Sem CF), Sleep Timer, Trailer,
+   Wikipedia Precisa, Co-op, Curtidas, Comentários & Pix 24h
 ========================================================= */
 
 const getCustomBr = () => (localStorage.getItem('flow_br_domain') || '').trim().replace(/\/+$/, '');
 
-/* FONTES STREAMING ATUALIZADAS 2026 */
+/* FONTES STREAMING ATUALIZADAS 2026 (cf: true = protegida por Cloudflare) */
 const STREAM_CATEGORIES = [
   {
     id: 'dub',
@@ -14,33 +14,27 @@ const STREAM_CATEGORIES = [
     icon: 'fa-closed-captioning',
     sources: [
       {
-        n: 'SuperFlix (.best)',
-        q: '1080p',
-        u: (i, s, e) => {
-          const base = getCustomBr() || 'https://superflixapi.best';
-          const id = i.imdbId || i.tmdbId;
-          if (!id) return null;
-          return i.type === 'series' ? `${base}/serie/${id}/${s}/${e}` : `${base}/filme/${id}`;
-        }
-      },
-      {
-        n: 'SuperFlix (.online)',
-        q: '1080p',
-        u: (i, s, e) => {
-          const id = i.imdbId || i.tmdbId;
-          if (!id) return null;
-          return i.type === 'series' ? `https://superflixapi.online/serie/${id}/${s}/${e}` : `https://superflixapi.online/filme/${id}`;
-        }
-      },
-      {
-        n: 'MyEmbed PT-BR (IMDb)',
-        q: '1080p',
+        n: 'MyEmbed PT-BR (IMDb)', q: '1080p', cf: false,
         u: (i, s, e) => (!i.imdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.imdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.imdbId}`)
       },
       {
-        n: 'MyEmbed PT-BR (TMDB)',
-        q: '1080p',
+        n: 'MyEmbed PT-BR (TMDB)', q: '1080p', cf: false,
         u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.tmdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.tmdbId}`)
+      },
+      {
+        n: 'SuperFlix (.best)', q: '1080p', cf: true,
+        u: (i, s, e) => {
+          const base = getCustomBr() || 'https://superflixapi.best';
+          const id = i.imdbId || i.tmdbId;
+          return !id ? null : i.type === 'series' ? `${base}/serie/${id}/${s}/${e}` : `${base}/filme/${id}`;
+        }
+      },
+      {
+        n: 'SuperFlix (.online)', q: '1080p', cf: true,
+        u: (i, s, e) => {
+          const id = i.imdbId || i.tmdbId;
+          return !id ? null : i.type === 'series' ? `https://superflixapi.online/serie/${id}/${s}/${e}` : `https://superflixapi.online/filme/${id}`;
+        }
       }
     ]
   },
@@ -49,13 +43,13 @@ const STREAM_CATEGORIES = [
     title: 'Global & Legendado PT-BR — 1080p / 4K',
     icon: 'fa-language',
     sources: [
-      { n: 'VixSrc 1080p', q: '1080p', u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vixsrc.to/tv/${i.tmdbId}/${s}/${e}?lang=pt` : `https://vixsrc.to/movie/${i.tmdbId}?lang=pt`) },
-      { n: 'VidLink Pro', q: '1080p', u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidlink.pro/tv/${i.tmdbId}/${s}/${e}` : `https://vidlink.pro/movie/${i.tmdbId}`) },
-      { n: 'VidFast Pro', q: '1080p', u: (i, s, e) => { const id = i.tmdbId || i.imdbId; return !id ? null : i.type === 'series' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true`; } },
-      { n: 'VidSrcMe (.ru)', q: '1080p', u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://vidsrcme.ru/embed/tv/${id}/${s}/${e}?ds_lang=pt` : `https://vidsrcme.ru/embed/movie/${id}?ds_lang=pt`; } },
-      { n: 'VidRock 1080p', q: '1080p', u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidrock.net/tv/${i.tmdbId}/${s}/${e}` : `https://vidrock.net/movie/${i.tmdbId}`) },
-      { n: 'Vidora (.su)', q: '1080p', u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidora.su/tv/${i.tmdbId}/${s}/${e}` : `https://vidora.su/movie/${i.tmdbId}`) },
-      { n: 'RiveStream', q: '1080p', u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://rivestream.org/embed?type=tv&id=${i.tmdbId}&season=${s}&episode=${e}` : `https://rivestream.org/embed?type=movie&id=${i.tmdbId}`) }
+      { n: 'VixSrc 1080p', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vixsrc.to/tv/${i.tmdbId}/${s}/${e}?lang=pt` : `https://vixsrc.to/movie/${i.tmdbId}?lang=pt`) },
+      { n: 'VidLink Pro', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidlink.pro/tv/${i.tmdbId}/${s}/${e}` : `https://vidlink.pro/movie/${i.tmdbId}`) },
+      { n: 'VidFast Pro', q: '1080p', cf: false, u: (i, s, e) => { const id = i.tmdbId || i.imdbId; return !id ? null : i.type === 'series' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true`; } },
+      { n: 'VidSrcMe (.ru)', q: '1080p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://vidsrcme.ru/embed/tv/${id}/${s}/${e}?ds_lang=pt` : `https://vidsrcme.ru/embed/movie/${id}?ds_lang=pt`; } },
+      { n: 'VidRock 1080p', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidrock.net/tv/${i.tmdbId}/${s}/${e}` : `https://vidrock.net/movie/${i.tmdbId}`) },
+      { n: 'Vidora (.su)', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidora.su/tv/${i.tmdbId}/${s}/${e}` : `https://vidora.su/movie/${i.tmdbId}`) },
+      { n: 'RiveStream', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://rivestream.org/embed?type=tv&id=${i.tmdbId}&season=${s}&episode=${e}` : `https://rivestream.org/embed?type=movie&id=${i.tmdbId}`) }
     ]
   },
   {
@@ -63,11 +57,11 @@ const STREAM_CATEGORIES = [
     title: 'Multi / Alternativos — 720p HD',
     icon: 'fa-film',
     sources: [
-      { n: 'EmbedMaster', q: '720p', u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://embedmaster.link/tv/${id}/${s}/${e}` : `https://embedmaster.link/movie/${id}`; } },
-      { n: 'MoviesAPI', q: '720p', u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://moviesapi.club/tv/${i.tmdbId}-${s}-${e}` : `https://moviesapi.club/movie/${i.tmdbId}`) },
-      { n: '2Embed', q: '720p', u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}`; } },
-      { n: 'AutoEmbed', q: '720p', u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}` : `https://player.autoembed.cc/embed/movie/${id}`; } },
-      { n: 'MultiEmbed', q: '720p', u: (i, s, e) => { const id = i.imdbId || i.tmdbId; if (!id) return null; const t = i.imdbId ? '' : '&tmdb=1'; return i.type === 'series' ? `https://multiembed.mov/?video_id=${id}${t}&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}${t}`; } }
+      { n: 'EmbedMaster', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://embedmaster.link/tv/${id}/${s}/${e}` : `https://embedmaster.link/movie/${id}`; } },
+      { n: 'MoviesAPI', q: '720p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://moviesapi.club/tv/${i.tmdbId}-${s}-${e}` : `https://moviesapi.club/movie/${i.tmdbId}`) },
+      { n: '2Embed', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}`; } },
+      { n: 'AutoEmbed', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}` : `https://player.autoembed.cc/embed/movie/${id}`; } },
+      { n: 'MultiEmbed', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; if (!id) return null; const t = i.imdbId ? '' : '&tmdb=1'; return i.type === 'series' ? `https://multiembed.mov/?video_id=${id}${t}&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}${t}`; } }
     ]
   },
   {
@@ -75,9 +69,9 @@ const STREAM_CATEGORIES = [
     title: 'Espanhol / Latino',
     icon: 'fa-globe-americas',
     sources: [
-      { n: 'TukiPlay', q: '1080p', u: (i, s, e) => (i.type === 'series' ? `https://tukiplay.com/embed/tv/${i.tmdbId || i.imdbId}/${s}/${e}` : `https://tukiplay.com/embed/movie/${i.tmdbId || i.imdbId}`) },
-      { n: 'VixSrc (ES)', q: '1080p', u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vixsrc.to/tv/${i.tmdbId}/${s}/${e}?lang=es` : `https://vixsrc.to/movie/${i.tmdbId}?lang=es`) },
-      { n: 'VidSrcMe (ES)', q: '1080p', u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://vidsrcme.ru/embed/tv/${id}/${s}/${e}?ds_lang=es` : `https://vidsrcme.ru/embed/movie/${id}?ds_lang=es`; } }
+      { n: 'TukiPlay', q: '1080p', cf: false, u: (i, s, e) => (i.type === 'series' ? `https://tukiplay.com/embed/tv/${i.tmdbId || i.imdbId}/${s}/${e}` : `https://tukiplay.com/embed/movie/${i.tmdbId || i.imdbId}`) },
+      { n: 'VixSrc (ES)', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vixsrc.to/tv/${i.tmdbId}/${s}/${e}?lang=es` : `https://vixsrc.to/movie/${i.tmdbId}?lang=es`) },
+      { n: 'VidSrcMe (ES)', q: '1080p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://vidsrcme.ru/embed/tv/${id}/${s}/${e}?ds_lang=es` : `https://vidsrcme.ru/embed/movie/${id}?ds_lang=es`; } }
     ]
   }
 ];
@@ -88,8 +82,8 @@ const ANIME_CATEGORIES = [
     title: 'PT-BR (Animes Mapeados 1080p)',
     icon: 'fa-closed-captioning',
     sources: [
-      { n: 'SuperFlix (.best)', q: '1080p', u: (i, ep) => { const base = getCustomBr() || 'https://superflixapi.best'; const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `${base}/filme/${id}` : `${base}/serie/${id}/1/${ep}`) : null; } },
-      { n: 'MyEmbed PT-BR', q: '1080p', u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://myembed.biz/filme/${id}` : `https://myembed.biz/serie/${id}/1/${ep}`) : null; } }
+      { n: 'MyEmbed PT-BR', q: '1080p', cf: false, u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://myembed.biz/filme/${id}` : `https://myembed.biz/serie/${id}/1/${ep}`) : null; } },
+      { n: 'SuperFlix (.best)', q: '1080p', cf: true, u: (i, ep) => { const base = getCustomBr() || 'https://superflixapi.best'; const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `${base}/filme/${id}` : `${base}/serie/${id}/1/${ep}`) : null; } }
     ]
   },
   {
@@ -97,11 +91,11 @@ const ANIME_CATEGORIES = [
     title: 'Anime Dublado (Multi / EN DUB)',
     icon: 'fa-headphones',
     sources: [
-      { n: 'MegaPlay (AniList)', q: '1080p', u: (i, ep) => (i.anilistId ? `https://megaplay.buzz/ani/${i.anilistId}/${ep}/dub` : null) },
-      { n: 'MegaPlay (MAL)', q: '1080p', u: (i, ep) => (i.malId ? `https://megaplay.buzz/stream/mal/${i.malId}/${ep}/dub` : null) },
-      { n: 'JustPlay', q: '1080p', u: (i, ep) => (i.anilistId || i.malId ? `https://justplay.boo/embed/?${i.anilistId ? 'ani=' + i.anilistId : 'mal=' + i.malId}&ep=${ep}&lang=dub&accent=ffffff` : null) },
-      { n: 'Animepapa', q: '720p', u: (i, ep) => (i.malId ? `https://www.animepapa.cyou/embed/mal/${i.malId}/${ep}/dub` : null) },
-      { n: 'AniWixi', q: '720p', u: (i, ep) => (i.anilistId ? `https://aniwixi.xyz/${i.anilistId}/${ep}/dub` : null) }
+      { n: 'MegaPlay (AniList)', q: '1080p', cf: false, u: (i, ep) => (i.anilistId ? `https://megaplay.buzz/ani/${i.anilistId}/${ep}/dub` : null) },
+      { n: 'MegaPlay (MAL)', q: '1080p', cf: false, u: (i, ep) => (i.malId ? `https://megaplay.buzz/stream/mal/${i.malId}/${ep}/dub` : null) },
+      { n: 'JustPlay', q: '1080p', cf: false, u: (i, ep) => (i.anilistId || i.malId ? `https://justplay.boo/embed/?${i.anilistId ? 'ani=' + i.anilistId : 'mal=' + i.malId}&ep=${ep}&lang=dub&accent=ffffff` : null) },
+      { n: 'Animepapa', q: '720p', cf: false, u: (i, ep) => (i.malId ? `https://www.animepapa.cyou/embed/mal/${i.malId}/${ep}/dub` : null) },
+      { n: 'AniWixi', q: '720p', cf: false, u: (i, ep) => (i.anilistId ? `https://aniwixi.xyz/${i.anilistId}/${ep}/dub` : null) }
     ]
   },
   {
@@ -109,11 +103,11 @@ const ANIME_CATEGORIES = [
     title: 'Anime Legendado (SUB)',
     icon: 'fa-bolt',
     sources: [
-      { n: 'MegaPlay (AniList)', q: '1080p', u: (i, ep) => (i.anilistId ? `https://megaplay.buzz/ani/${i.anilistId}/${ep}/sub` : null) },
-      { n: 'MegaPlay (MAL)', q: '1080p', u: (i, ep) => (i.malId ? `https://megaplay.buzz/stream/mal/${i.malId}/${ep}/sub` : null) },
-      { n: 'JustPlay', q: '1080p', u: (i, ep) => (i.anilistId || i.malId ? `https://justplay.boo/embed/?${i.anilistId ? 'ani=' + i.anilistId : 'mal=' + i.malId}&ep=${ep}&lang=sub&accent=ffffff` : null) },
-      { n: 'Animepapa', q: '720p', u: (i, ep) => (i.malId ? `https://www.animepapa.cyou/embed/mal/${i.malId}/${ep}/sub` : null) },
-      { n: 'AniWixi', q: '720p', u: (i, ep) => (i.anilistId ? `https://aniwixi.xyz/${i.anilistId}/${ep}/sub` : null) }
+      { n: 'MegaPlay (AniList)', q: '1080p', cf: false, u: (i, ep) => (i.anilistId ? `https://megaplay.buzz/ani/${i.anilistId}/${ep}/sub` : null) },
+      { n: 'MegaPlay (MAL)', q: '1080p', cf: false, u: (i, ep) => (i.malId ? `https://megaplay.buzz/stream/mal/${i.malId}/${ep}/sub` : null) },
+      { n: 'JustPlay', q: '1080p', cf: false, u: (i, ep) => (i.anilistId || i.malId ? `https://justplay.boo/embed/?${i.anilistId ? 'ani=' + i.anilistId : 'mal=' + i.malId}&ep=${ep}&lang=sub&accent=ffffff` : null) },
+      { n: 'Animepapa', q: '720p', cf: false, u: (i, ep) => (i.malId ? `https://www.animepapa.cyou/embed/mal/${i.malId}/${ep}/sub` : null) },
+      { n: 'AniWixi', q: '720p', cf: false, u: (i, ep) => (i.anilistId ? `https://aniwixi.xyz/${i.anilistId}/${ep}/sub` : null) }
     ]
   },
   {
@@ -121,14 +115,18 @@ const ANIME_CATEGORIES = [
     title: 'Espanhol (Mapeado)',
     icon: 'fa-globe-americas',
     sources: [
-      { n: 'TukiPlay (ES)', q: '1080p', u: (i, ep) => { const id = i.tmdbId || i.imdbId; return id ? (i.format === 'MOVIE' ? `https://tukiplay.com/embed/movie/${id}` : `https://tukiplay.com/embed/tv/${id}/1/${ep}`) : null; } }
+      { n: 'TukiPlay (ES)', q: '1080p', cf: false, u: (i, ep) => { const id = i.tmdbId || i.imdbId; return id ? (i.format === 'MOVIE' ? `https://tukiplay.com/embed/movie/${id}` : `https://tukiplay.com/embed/tv/${id}/1/${ep}`) : null; } }
     ]
   }
 ];
 
 let pTm = null;
 let lockHintTm = null;
+let sleepInterval = null;
+let sleepRemaining = 0;
 let playerLoaderStyle = localStorage.getItem('flow_ldr') || 'rings';
+let adblockEnabled = localStorage.getItem('flow_adblock') === '1';
+let apkModeEnabled = localStorage.getItem('flow_apk_mode') !== '0';
 let unsubLikes = null;
 let unsubComments = null;
 let selectedCommentStars = 5;
@@ -137,19 +135,43 @@ let coopSyncSeq = 1;
 const wikiActorCache = new Map();
 
 let watchState = {
-  item: null,
-  season: 1,
-  episode: 1,
-  seasonsMap: new Map(),
-  seasonNumbers: [],
-  activeCatId: null,
-  activeSrcName: null,
-  currentUrl: '',
-  isLocked: false
+  item: null, season: 1, episode: 1, seasonsMap: new Map(), seasonNumbers: [],
+  activeCatId: null, activeSrcName: null, currentUrl: '', isLocked: false
 };
 
 /* =========================================================
-   5 LOADINGS DO PLAYER
+   EMBED ADBLOCKER (SANDBOX) & MODO APK (SEM CLOUDFLARE)
+========================================================= */
+function syncAdblockUI() {
+  if ($('#tgl-adblock')) $('#tgl-adblock').checked = adblockEnabled;
+  const btn = $('#ctrl-adblock');
+  if (btn) {
+    btn.classList.toggle('is-on', adblockEnabled);
+    btn.innerHTML = adblockEnabled
+      ? '<i class="fas fa-shield-alt"></i><span>Anti-Ads ON</span>'
+      : '<i class="fas fa-shield-alt"></i><span>Anti-Ads</span>';
+  }
+}
+
+function applyIframeSandbox(ifr, src) {
+  if (!ifr) return;
+  if (adblockEnabled) {
+    ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media');
+    if (src?.cf) toast('Aviso: esta fonte usa Cloudflare e pode exigir desligar o Anti-Ads.');
+  } else {
+    ifr.removeAttribute('sandbox');
+  }
+}
+
+function sortSourcesByApkMode(sources) {
+  if (apkModeEnabled) {
+    return [...sources.filter((s) => !s.cf), ...sources.filter((s) => s.cf)];
+  }
+  return [...sources.filter((s) => s.cf), ...sources.filter((s) => !s.cf)];
+}
+
+/* =========================================================
+   5 LOADINGS DO PLAYER & SLEEP TIMER
 ========================================================= */
 function getLoaderMarkup(style) {
   if (style === 'pulse') return '<div class="radar-wrap"><div class="radar-wave"></div><div class="radar-wave w2"></div><div class="radar-core"></div></div>';
@@ -166,6 +188,40 @@ function setPlayerLoaderStyle(style, notify = true) {
   if ($('#loader-preview-box')) $('#loader-preview-box').innerHTML = getLoaderMarkup(style);
   $$('.l-choice').forEach((b) => b.classList.toggle('active', b.dataset.ldr === style));
   if (notify) { toast('Animação atualizada!'); scheduleCloudSave(); }
+}
+
+function setSleepTimer(mins) {
+  clearInterval(sleepInterval);
+  const badge = $('#ctrl-sleep-badge');
+  const btn = $('#ctrl-sleep');
+  if (!mins || mins <= 0) {
+    sleepRemaining = 0;
+    if (badge) badge.style.display = 'none';
+    btn?.classList.remove('is-on');
+    toast('Temporizador desligado.');
+    return;
+  }
+  sleepRemaining = mins * 60;
+  btn?.classList.add('is-on');
+  const draw = () => {
+    const mm = String(Math.floor(sleepRemaining / 60)).padStart(2, '0');
+    const ss = String(sleepRemaining % 60).padStart(2, '0');
+    if (badge) { badge.style.display = 'inline-flex'; badge.textContent = `Timer: ${mm}:${ss}`; }
+  };
+  draw();
+  toast(`Player pausará em ${mins} minutos.`);
+  sleepInterval = setInterval(() => {
+    sleepRemaining--;
+    if (sleepRemaining <= 0) {
+      clearInterval(sleepInterval);
+      if (badge) badge.style.display = 'none';
+      btn?.classList.remove('is-on');
+      const ifr = $('#player-iframe');
+      if (ifr) ifr.src = 'about:blank';
+      setScreenLocked(false);
+      toast('Temporizador concluído — Bom descanso!');
+    } else draw();
+  }, 1000);
 }
 
 /* =========================================================
@@ -208,8 +264,7 @@ async function queryWikiBatch(lang, names) {
     const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(names.join('|'))}&prop=pageimages|description|extracts&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=240&redirects=1&format=json&formatversion=2&origin=*`;
     const r = await fetch(url);
     if (!r.ok) return out;
-    const d = await r.json();
-    const q = d.query || {};
+    const d = await r.json(), q = d.query || {};
     const normMap = new Map((q.normalized || []).map((n) => [n.from, n.to]));
     const redirMap = new Map((q.redirects || []).map((rd) => [rd.from, rd.to]));
     const pageMap = new Map((q.pages || []).map((pg) => [pg.title, pg]));
@@ -262,16 +317,13 @@ async function fetchWikiCastPhotos(names) {
 }
 
 function paintCastList(castItems) {
-  const wrap = $('#watch-cast-wrap');
-  const row = $('#watch-cast-row');
+  const wrap = $('#watch-cast-wrap'), row = $('#watch-cast-row');
   if (!castItems?.length) { wrap.style.display = 'none'; return; }
   wrap.style.display = 'block';
   row.innerHTML = '';
   castItems.forEach((person) => {
-    const item = document.createElement('div');
-    item.className = 'cast-item';
-    const av = document.createElement('div');
-    av.className = 'cast-avatar';
+    const item = document.createElement('div'); item.className = 'cast-item';
+    const av = document.createElement('div'); av.className = 'cast-avatar';
     if (person.photo) {
       const img = document.createElement('img');
       img.className = 'cast-img'; img.src = person.photo; img.alt = person.name; img.loading = 'lazy';
@@ -405,7 +457,7 @@ function syncResumeBadge() {
 }
 
 /* =========================================================
-   WATCH VIEW + CURTIDAS + COMENTÁRIOS + CO-OP
+   WATCH VIEW
 ========================================================= */
 async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   clearInterval(hTm);
@@ -480,6 +532,11 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   $('#watch-meta').innerHTML = metaBits.join('');
   $('#watch-credits').innerHTML = Array.isArray(fi.director) && fi.director.length ? `<strong>Direção:</strong> ${esc(fi.director.join(', '))}` : '';
 
+  $('#watch-trailer-btn').onclick = () => {
+    const url = fi.trailerUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(`${fi.title} ${fi.year || ''} trailer dublado`)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   loadCastSection(fi);
   syncResumeBadge();
   bindWatchFirebase(fi);
@@ -501,19 +558,9 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
 }
 
 function bindWatchFirebase(fi) {
-  unsubLikes?.();
-  unsubComments?.();
-  const id = uid(fi);
-  const likeBtn = $('#watch-like-btn');
-  const likeCountEl = $('#watch-like-count');
-  const avgPill = $('#comments-avg-pill');
-  const cList = $('#comments-list');
-
-  if (!window.FlowFB) {
-    likeCountEl.textContent = '0';
-    avgPill.textContent = 'Conectando...';
-    return;
-  }
+  unsubLikes?.(); unsubComments?.();
+  const id = uid(fi), likeBtn = $('#watch-like-btn'), likeCountEl = $('#watch-like-count'), avgPill = $('#comments-avg-pill'), cList = $('#comments-list');
+  if (!window.FlowFB) { likeCountEl.textContent = '0'; avgPill.textContent = 'Conectando...'; return; }
 
   unsubLikes = window.FlowFB.subscribeLikes(id, ({ count, liked }) => {
     likeCountEl.textContent = String(count || 0);
@@ -523,25 +570,16 @@ function bindWatchFirebase(fi) {
     try {
       const res = await window.FlowFB.toggleLike(fi);
       toast(res ? 'Curtida adicionada!' : 'Curtida removida.');
-    } catch (_) { toast('Erro ao curtir.'); }
+    } catch (e) { toast(e?.message || 'Erro ao curtir.'); }
   };
 
   unsubComments = window.FlowFB.subscribeComments(id, ({ list, avg, total }) => {
     avgPill.textContent = avg ? `${avg} / 5.0 (${total})` : 'Sem avaliações';
     cList.innerHTML = '';
-    if (!list.length) {
-      cList.innerHTML = '<div style="color:var(--mut);font-size:0.84rem;">Seja o primeiro a avaliar este título.</div>';
-      return;
-    }
+    if (!list.length) { cList.innerHTML = '<div style="color:var(--mut);font-size:0.84rem;">Seja o primeiro a avaliar este título.</div>'; return; }
     list.forEach((c) => {
       const d = document.createElement('div'); d.className = 'comment-item';
-      const starsHtml = '<i class="fas fa-star"></i>'.repeat(c.stars || 5);
-      d.innerHTML = `
-        <div class="comment-top">
-          <b>${esc(c.author || 'Visitante')}</b>
-          <span class="comment-stars">${starsHtml}</span>
-        </div>
-        <div class="comment-text">${esc(c.text)}</div>`;
+      d.innerHTML = `<div class="comment-top"><b>${esc(c.author || 'Visitante')}</b><span class="comment-stars">${'<i class="fas fa-star"></i>'.repeat(c.stars || 5)}</span></div><div class="comment-text">${esc(c.text)}</div>`;
       cList.appendChild(d);
     });
   });
@@ -641,7 +679,7 @@ function pickDefaultSource(item, season, episode) {
   const targetCatId = item.type === 'anime' ? (prefLang === 'dub' ? 'dub' : prefLang === 'es' ? 'es' : 'leg') : prefLang;
   const ordered = [...cats.filter((c) => c.id === targetCatId), ...cats.filter((c) => c.id !== targetCatId)];
   for (const cat of ordered) {
-    for (const src of cat.sources) {
+    for (const src of sortSourcesByApkMode(cat.sources)) {
       if (src.u(item, item.type === 'anime' ? episode : season, episode)) return { catId: cat.id, src };
     }
   }
@@ -665,7 +703,8 @@ function renderSourceCategories() {
   if (!item) return;
   container.innerHTML = '';
   getCategoriesForItem(item).forEach((cat) => {
-    const valid = cat.sources.map((src) => ({ src, url: src.u(item, item.type === 'anime' ? episode : season, episode) })).filter((x) => x.url !== null);
+    const sorted = sortSourcesByApkMode(cat.sources);
+    const valid = sorted.map((src) => ({ src, url: src.u(item, item.type === 'anime' ? episode : season, episode) })).filter((x) => x.url !== null);
     if (!valid.length) return;
     const block = document.createElement('div'); block.className = 'src-cat-block';
     block.innerHTML = `<div class="src-cat-title"><i class="fas ${cat.icon}"></i> ${cat.title}</div><div class="src-cat-grid"></div>`;
@@ -673,7 +712,7 @@ function renderSourceCategories() {
     valid.forEach(({ src }) => {
       const btn = document.createElement('button');
       btn.className = `src-btn${activeCatId === cat.id && activeSrcName === src.n ? ' active' : ''}`;
-      btn.innerHTML = `<i class="fas fa-play"></i><span>${esc(src.n)}</span><span class="q-pill">${esc(src.q || 'HD')}</span>`;
+      btn.innerHTML = `<i class="fas fa-play"></i><span>${esc(src.n)}</span><span class="q-pill">${esc(src.q || 'HD')}</span>${src.cf ? '<span class="cf-pill" title="Usa Cloudflare (pode pedir Captcha no APK)">CF</span>' : ''}`;
       btn.onclick = () => startSourcePlayback(cat.id, src);
       grid.appendChild(btn);
     });
@@ -716,18 +755,14 @@ function startSourcePlayback(catId, src) {
   clearTimeout(pTm);
   ifr.onload = () => { clearTimeout(pTm); setTimeout(() => loader.classList.add('hide'), 450); };
   pTm = setTimeout(() => loader.classList.add('hide'), 3800);
+
+  applyIframeSandbox(ifr, src);
   ifr.src = url;
 
   if (!applyingRemoteSync && window.FlowFB?.activeRoom) {
     coopSyncSeq++;
     window.FlowFB.sendCoopSync(window.FlowFB.activeRoom, {
-      seq: coopSyncSeq,
-      action: 'play',
-      season,
-      episode,
-      catId,
-      srcName: src.n,
-      by: curP()?.name || 'Amigo'
+      seq: coopSyncSeq, action: 'play', season, episode, catId, srcName: src.n, by: curP()?.name || 'Amigo'
     });
   }
 }
@@ -742,14 +777,11 @@ function attachCoopRoom(code) {
   $('#coop-mute-btn').style.display = 'none';
 
   window.FlowFB.subscribeCoopRoom(code, {
-    onPeers: (peers) => {
-      $('#coop-peers-lbl').innerHTML = `<i class="fas fa-users"></i> ${peers.length} na sala`;
-    },
+    onPeers: (peers) => { $('#coop-peers-lbl').innerHTML = `<i class="fas fa-users"></i> ${peers.length} na sala`; },
     onSync: (sync) => {
       if (!watchState.item) return;
       applyingRemoteSync = true;
-      watchState.season = sync.season || 1;
-      watchState.episode = sync.episode || 1;
+      watchState.season = sync.season || 1; watchState.episode = sync.episode || 1;
       if (watchState.seasonNumbers.length) {
         if (watchState.item.type === 'series') selectSeason(watchState.season);
         else renderEpisodeGrid();
@@ -760,16 +792,11 @@ function attachCoopRoom(code) {
       setTimeout(() => { applyingRemoteSync = false; }, 300);
     },
     onChat: (msgs) => {
-      const box = $('#coop-chat-msgs');
-      box.innerHTML = '';
-      if (!msgs.length) {
-        box.innerHTML = '<div style="color:var(--mut);font-size:0.78rem;">Nenhuma mensagem recente. Tudo se apaga após 10 min.</div>';
-        return;
-      }
+      const box = $('#coop-chat-msgs'); box.innerHTML = '';
+      if (!msgs.length) { box.innerHTML = '<div style="color:var(--mut);font-size:0.78rem;">Nenhuma mensagem recente. Tudo se apaga após 10 min.</div>'; return; }
       msgs.forEach((m) => {
         const tm = new Date(m.ts || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        const d = document.createElement('div');
-        d.className = 'coop-msg' + (m.isMe ? ' me' : '');
+        const d = document.createElement('div'); d.className = 'coop-msg' + (m.isMe ? ' me' : '');
         d.innerHTML = `<div class="coop-msg-meta">${esc(m.author)} • ${tm}</div><div>${esc(m.text)}</div>`;
         box.appendChild(d);
       });
@@ -814,7 +841,7 @@ function setupCoopHandlers() {
       $('#coop-modal').classList.remove('open');
       attachCoopRoom(code);
       toast(`Sala criada! Código: ${code}`);
-    } catch (e) { toast('Erro ao criar sala Co-op.'); }
+    } catch (e) { toast(e?.message || 'Erro ao criar sala Co-op.'); }
   };
 
   $('#coop-join-btn').onclick = async () => {
@@ -827,15 +854,14 @@ function setupCoopHandlers() {
       applyingRemoteSync = true;
       await openWatchView(data.item, false, true);
       if (data.sync) {
-        watchState.season = data.sync.season || 1;
-        watchState.episode = data.sync.episode || 1;
+        watchState.season = data.sync.season || 1; watchState.episode = data.sync.episode || 1;
         const found = findSourceByName(watchState.item, data.sync.catId, data.sync.srcName) || pickDefaultSource(watchState.item, watchState.season, watchState.episode);
         if (found) startSourcePlayback(found.catId, found.src);
       }
       setTimeout(() => { applyingRemoteSync = false; }, 300);
       attachCoopRoom(roomCode);
       toast(`Entrou na sala ${roomCode}!`);
-    } catch (e) { toast(e.message || 'Sala não encontrada.'); }
+    } catch (e) { toast(e?.message || 'Sala não encontrada.'); }
   };
 
   $('#coop-copy-code').onclick = () => {
@@ -845,11 +871,11 @@ function setupCoopHandlers() {
 
   $('#coop-chat-form').onsubmit = async (e) => {
     e.preventDefault();
-    const inp = $('#coop-chat-input');
-    const txt = inp.value.trim();
+    const inp = $('#coop-chat-input'), txt = inp.value.trim();
     if (!txt || !window.FlowFB?.activeRoom) return;
     inp.value = '';
-    await window.FlowFB.sendCoopChat(window.FlowFB.activeRoom, curP()?.name || 'Amigo', txt);
+    try { await window.FlowFB.sendCoopChat(window.FlowFB.activeRoom, curP()?.name || 'Amigo', txt); }
+    catch (err) { toast(err?.message || 'Erro no chat.'); }
   };
 
   $('#coop-voice-btn').onclick = async () => {
@@ -870,25 +896,19 @@ function setupCoopHandlers() {
           toast('Call de voz conectada!');
         }
       });
-    } catch (e) { toast(e.message || 'Permita o microfone para usar a call.'); }
+    } catch (e) { toast(e?.message || 'Permita o microfone para usar a call.'); }
   };
 
   $('#coop-mute-btn').onclick = () => {
     const muted = window.FlowFB?.toggleMuteVoice();
-    $('#coop-mute-btn').innerHTML = muted
-      ? '<i class="fas fa-microphone-slash"></i><span>Mutado</span>'
-      : '<i class="fas fa-microphone"></i><span>Mutar</span>';
+    $('#coop-mute-btn').innerHTML = muted ? '<i class="fas fa-microphone-slash"></i><span>Mutado</span>' : '<i class="fas fa-microphone"></i><span>Mutar</span>';
   };
 
-  $('#coop-leave-btn').onclick = () => {
-    window.FlowFB?.leaveCoopRoom();
-    $('#coop-room-card').style.display = 'none';
-    toast('Você saiu da sala Co-op.');
-  };
+  $('#coop-leave-btn').onclick = () => { window.FlowFB?.leaveCoopRoom(); $('#coop-room-card').style.display = 'none'; toast('Você saiu da sala Co-op.'); };
 }
 
 /* =========================================================
-   BUY ME A COFFEE (24H + PIX) & GOOGLE AUTH SYNC
+   BUY ME A COFFEE (24H + PIX) & GOOGLE AUTH
 ========================================================= */
 function openCoffeeModal(directPix = false) {
   $('#coffee-ask-pane').style.display = directPix ? 'none' : 'block';
@@ -898,9 +918,7 @@ function openCoffeeModal(directPix = false) {
 
 function checkCoffee24h() {
   const last = Number(localStorage.getItem('flow_coffee_last') || 0);
-  if (!last || Date.now() - last >= 86400000) {
-    openCoffeeModal(false);
-  }
+  if (!last || Date.now() - last >= 86400000) openCoffeeModal(false);
 }
 
 function refreshAuthUI(user) {
@@ -908,12 +926,8 @@ function refreshAuthUI(user) {
   $('#prof-google-txt').textContent = isLog ? (user.displayName?.split(' ')[0] || 'Conta') : 'Entrar';
   $('#acc-google-name').textContent = isLog ? (user.displayName || 'Usuário Google') : 'Visitante Local';
   $('#acc-google-email').textContent = isLog ? user.email : 'Entre com o Google para salvar perfis, listas e preferências.';
-  if (isLog && user.photoURL) {
-    $('#acc-google-avatar').src = user.photoURL;
-    $('#acc-google-avatar').style.display = 'block';
-  } else {
-    $('#acc-google-avatar').style.display = 'none';
-  }
+  if (isLog && user.photoURL) { $('#acc-google-avatar').src = user.photoURL; $('#acc-google-avatar').style.display = 'block'; }
+  else $('#acc-google-avatar').style.display = 'none';
   $('#btn-google-login').style.display = isLog ? 'none' : 'inline-flex';
   $('#btn-google-sync').style.display = isLog ? 'inline-flex' : 'none';
   $('#btn-google-logout').style.display = isLog ? 'inline-flex' : 'none';
@@ -923,10 +937,7 @@ window.onFlowAuthChanged = (user) => {
   refreshAuthUI(user);
   if (watchState.item) bindWatchFirebase(watchState.item);
 };
-
-window.onFlowFBReady = () => {
-  if (window.FlowFB?.user) refreshAuthUI(window.FlowFB.user);
-};
+window.onFlowFBReady = () => { if (window.FlowFB?.user) refreshAuthUI(window.FlowFB.user); };
 
 /* =========================================================
    CONTROLES, COMENTÁRIOS, CONTATO & INIT
@@ -936,14 +947,26 @@ function setupWatchControls() {
   $('#ctrl-prev-ep').onclick = () => stepEpisode(-1);
   $('#ctrl-next-ep').onclick = () => stepEpisode(1);
 
-  const toggleLock = () => {
-    const next = !watchState.isLocked;
-    setScreenLocked(next);
-    toast(next ? 'Tela bloqueada!' : 'Tela desbloqueada!');
-  };
+  const toggleLock = () => { const next = !watchState.isLocked; setScreenLocked(next); toast(next ? 'Tela bloqueada!' : 'Tela desbloqueada!'); };
   $('#screen-lock-btn').onclick = (e) => { e.stopPropagation(); toggleLock(); };
   $('#ctrl-lock-mini').onclick = toggleLock;
   $('#touch-lock-shield').onclick = (e) => { e.stopPropagation(); flashLockHint(); };
+
+  $('#ctrl-adblock').onclick = () => {
+    adblockEnabled = !adblockEnabled;
+    localStorage.setItem('flow_adblock', adblockEnabled ? '1' : '0');
+    syncAdblockUI();
+    scheduleCloudSave();
+    toast(adblockEnabled ? 'Anti-Ads (Sandbox) ativado! Recarregando...' : 'Anti-Ads desativado! Recarregando...');
+    const active = findActiveSource();
+    if (active) startSourcePlayback(active.catId, active.src);
+  };
+
+  $('#ctrl-sleep').onclick = () => $('#sleep-modal').classList.add('open');
+  $('#sleep-close').onclick = () => $('#sleep-modal').classList.remove('open');
+  $$('.sleep-opt').forEach((b) => {
+    b.onclick = () => { setSleepTimer(Number(b.dataset.min)); $('#sleep-modal').classList.remove('open'); };
+  });
 
   $('#ctrl-bookmark-time').onclick = () => {
     if (!watchState.item) return;
@@ -959,23 +982,14 @@ function setupWatchControls() {
     const tm = $('#resume-time-input').value.trim(), nt = $('#resume-note-input').value.trim();
     if (!tm) return toast('Digite ou escolha um minuto!');
     const extra = watchState.item.type === 'anime' ? { episode: watchState.episode } : watchState.item.type === 'series' ? { season: watchState.season, episode: watchState.episode } : {};
-    updateResumePoint(watchState.item, tm, nt, extra);
-    syncResumeBadge();
-    $('#resume-modal').classList.remove('open');
-    toast(`Ponto salvo em ${tm}!`);
+    updateResumePoint(watchState.item, tm, nt, extra); syncResumeBadge(); $('#resume-modal').classList.remove('open'); toast(`Ponto salvo em ${tm}!`);
   };
   $('#resume-clear-btn').onclick = () => {
     if (!watchState.item) return;
-    updateResumePoint(watchState.item, '', '');
-    syncResumeBadge();
-    $('#resume-modal').classList.remove('open');
-    toast('Marcador removido.');
+    updateResumePoint(watchState.item, '', ''); syncResumeBadge(); $('#resume-modal').classList.remove('open'); toast('Marcador removido.');
   };
 
-  $('#ctrl-reload').onclick = () => {
-    const active = findActiveSource();
-    if (active) startSourcePlayback(active.catId, active.src);
-  };
+  $('#ctrl-reload').onclick = () => { const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src); };
   $('#ctrl-cinema').onclick = () => $('#player-shell').classList.toggle('cinema-mode');
   $('#ctrl-ext').onclick = () => { if (watchState.currentUrl) window.open(watchState.currentUrl, '_blank', 'noopener,noreferrer'); };
   $('#ctrl-fs').onclick = () => {
@@ -984,7 +998,6 @@ function setupWatchControls() {
     else (box.requestFullscreen || box.webkitRequestFullscreen || ifr.requestFullscreen).call(box);
   };
 
-  // Estrelas e Comentário
   $$('#comment-stars button').forEach((b) => {
     b.onclick = () => {
       selectedCommentStars = Number(b.dataset.star);
@@ -997,14 +1010,9 @@ function setupWatchControls() {
     const txt = $('#comment-input').value.trim();
     if (!txt) return toast('Escreva um comentário primeiro.');
     try {
-      await window.FlowFB.addComment(uid(watchState.item), {
-        author: curP()?.name || window.FlowFB.user?.displayName || 'Visitante',
-        stars: selectedCommentStars,
-        text: txt
-      });
-      $('#comment-input').value = '';
-      toast('Avaliação publicada!');
-    } catch (_) { toast('Erro ao enviar comentário.'); }
+      await window.FlowFB.addComment(uid(watchState.item), { author: curP()?.name || window.FlowFB.user?.displayName || 'Visitante', stars: selectedCommentStars, text: txt });
+      $('#comment-input').value = ''; toast('Avaliação publicada!');
+    } catch (err) { toast(err?.message || 'Erro ao enviar comentário.'); }
   };
 }
 
@@ -1016,15 +1024,15 @@ function setupContactLinks() {
     $('#contact-gmail-btn').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${su}&body=${body}`;
     $('#contact-mailto-btn').href = `mailto:${email}?subject=${su}&body=${body}`;
   };
-  $('#contact-subject').oninput = updateLinks;
-  $('#contact-message').oninput = updateLinks;
-  updateLinks();
+  $('#contact-subject').oninput = updateLinks; $('#contact-message').oninput = updateLinks; updateLinks();
   $('#contact-copy-btn').onclick = () => navigator.clipboard?.writeText(email).then(() => toast('E-mail copiado!'));
 }
 
 function initApp() {
   setTheme(localStorage.getItem('flow_th') || 'bw', false);
   setPalette(localStorage.getItem('flow_pal') || 'mono', false);
+  setFont(localStorage.getItem('flow_font') || 'jakarta', false);
+  setGlassIntensity(localStorage.getItem('flow_glass') || 'max', false);
   setCatalogLoader(localStorage.getItem('flow_cat_loader') || 'skeleton', false);
   setPlayerLoaderStyle(playerLoaderStyle, false);
   setDensity(localStorage.getItem('flow_dens') || 'normal', false);
@@ -1032,26 +1040,29 @@ function initApp() {
 
   const badgesOn = localStorage.getItem('flow_badges') !== '0';
   const ambientOn = localStorage.getItem('flow_ambient') !== '0';
+  const cardGlowOn = localStorage.getItem('flow_card_glow') !== '0';
   const heroAutoOn = localStorage.getItem('flow_hero_auto') !== '0';
   const showIn = localStorage.getItem('flow_in') !== '0';
 
   setBadgesVisible(badgesOn);
   setAmbientVisible(ambientOn);
+  setCardGlow(cardGlowOn);
+  syncAdblockUI();
+
   $('#def-lang').value = prefLang;
   $('#custom-br-domain').value = localStorage.getItem('flow_br_domain') || '';
   $('#tgl-intro').checked = showIn;
   $('#tgl-hero-auto').checked = heroAutoOn;
   $('#tgl-badges').checked = badgesOn;
   $('#tgl-ambient').checked = ambientOn;
+  $('#tgl-card-glow').checked = cardGlowOn;
+  $('#tgl-apk-mode').checked = apkModeEnabled;
+  $('#tgl-click-sound').checked = clickSoundEnabled;
+  $('#opt-sound-vol').value = String(clickSoundVol);
 
-  loadP();
-  renderP();
-  applyMode(appMode, false);
-  setupWatchControls();
-  setupCoopHandlers();
-  setupContactLinks();
+  loadP(); renderP(); applyMode(appMode, false);
+  setupWatchControls(); setupCoopHandlers(); setupContactLinks();
 
-  // Intro + Buy Me a Coffee 24h
   const introEl = $('#intro');
   if (showIn) {
     const t = setTimeout(() => { introEl.classList.add('hide'); checkCoffee24h(); }, 2650);
@@ -1061,39 +1072,29 @@ function initApp() {
     setTimeout(checkCoffee24h, 700);
   }
 
-  // Buy Me a Coffee Handlers
   const dismissCoffee = () => { localStorage.setItem('flow_coffee_last', String(Date.now())); $('#coffee-modal').classList.remove('open'); };
-  $('#coffee-yes-btn').onclick = () => {
-    localStorage.setItem('flow_coffee_last', String(Date.now()));
-    $('#coffee-ask-pane').style.display = 'none';
-    $('#coffee-pix-pane').style.display = 'block';
-  };
-  $('#coffee-no-btn').onclick = dismissCoffee;
-  $('#coffee-close').onclick = dismissCoffee;
+  $('#coffee-yes-btn').onclick = () => { localStorage.setItem('flow_coffee_last', String(Date.now())); $('#coffee-ask-pane').style.display = 'none'; $('#coffee-pix-pane').style.display = 'block'; };
+  $('#coffee-no-btn').onclick = dismissCoffee; $('#coffee-close').onclick = dismissCoffee;
   $('#pix-copy-btn').onclick = () => navigator.clipboard?.writeText('sampteken@gmail.com').then(() => toast('Chave Pix copiada!'));
   $('#settings-coffee-btn').onclick = () => openCoffeeModal(true);
 
-  // Google Auth Handlers
   const doGoogleLogin = async () => {
     if (!window.FlowFB) return toast('Aguarde o Firebase carregar...');
     try {
       const user = await window.FlowFB.signInGoogle();
+      if (!user) return;
       toast(`Bem-vindo, ${user.displayName || 'usuário'}!`);
       const cloud = await window.FlowFB.loadUserCloud();
-      if (cloud?.profiles?.length) {
-        profiles = cloud.profiles;
-        saveP();
-        renderP();
-        toast('Dados restaurados da nuvem!');
-      } else {
-        scheduleCloudSave();
-      }
+      if (cloud?.profiles?.length) { profiles = cloud.profiles; saveP(); renderP(); toast('Dados restaurados da nuvem!'); }
+      else scheduleCloudSave();
       if (cloud?.prefs) {
         if (cloud.prefs.th) setTheme(cloud.prefs.th, false);
         if (cloud.prefs.pal) setPalette(cloud.prefs.pal, false);
+        if (cloud.prefs.font) setFont(cloud.prefs.font, false);
+        if (cloud.prefs.glass) setGlassIntensity(cloud.prefs.glass, false);
         if (cloud.prefs.lang) { prefLang = cloud.prefs.lang; $('#def-lang').value = prefLang; localStorage.setItem('flow_lang', prefLang); }
       }
-    } catch (e) { toast('Login Google cancelado ou bloqueado.'); }
+    } catch (e) { toast(e?.message || 'Erro no login Google.'); }
   };
   $('#btn-google-login').onclick = doGoogleLogin;
   $('#prof-google-btn').onclick = () => {
@@ -1106,89 +1107,53 @@ function initApp() {
   $('#btn-google-sync').onclick = () => { scheduleCloudSave(); toast('Sincronizado com a nuvem!'); };
   $('#btn-google-logout').onclick = async () => { await window.FlowFB?.signOutGoogle(); toast('Conta desconectada.'); };
 
-  // Modal PIN Perfil Adulto
   const submitPin = () => {
     if (!pendingPinProfile) return;
     if ($('#pin-input').value === pendingPinProfile.p.pin) {
-      const { p, onSuccess } = pendingPinProfile;
-      pendingPinProfile = null;
-      $('#pin-modal').classList.remove('open');
-      onSuccess(p);
+      const { p, onSuccess } = pendingPinProfile; pendingPinProfile = null; $('#pin-modal').classList.remove('open'); onSuccess(p);
     } else toast('Senha incorreta!');
   };
   $('#pin-submit-btn').onclick = submitPin;
   $('#pin-input').onkeydown = (e) => { if (e.key === 'Enter') submitPin(); };
   $('#pin-close').onclick = () => { pendingPinProfile = null; $('#pin-modal').classList.remove('open'); };
 
-  // Toggle Streaming / Anime
   $$('.mode-btn').forEach((b) => {
-    b.onclick = () => {
-      if (appMode !== b.dataset.mode) {
-        applyMode(b.dataset.mode, true);
-        toast(b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!');
-      }
-    };
+    b.onclick = () => { if (appMode !== b.dataset.mode) { applyMode(b.dataset.mode, true); toast(b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!'); } };
   });
 
-  // Funil
-  $('#funnel-btn').onclick = () => {
-    const bar = $('#funnel-bar');
-    bar.style.display = bar.style.display === 'none' ? 'block' : 'none';
-    renderFunnelPills();
-  };
+  $('#random-pick-btn').onclick = pickRandomTitle;
+  $('#funnel-btn').onclick = () => { const bar = $('#funnel-bar'); bar.style.display = bar.style.display === 'none' ? 'block' : 'none'; renderFunnelPills(); };
   $('#funnel-clear').onclick = () => selectGenre('all');
 
-  // Perfis
   $('#add-p').onclick = () => openPE(null);
   $('#x-pe').onclick = $('#pe-can').onclick = () => $('#pe-mod').classList.remove('open');
   $$('.ptype-btn').forEach((b) => {
-    b.onclick = () => {
-      $$('.ptype-btn').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      $('#pe-pin-wrap').style.display = b.dataset.ptype === 'kids' ? 'none' : 'block';
-    };
+    b.onclick = () => { $$('.ptype-btn').forEach((x) => x.classList.remove('active')); b.classList.add('active'); $('#pe-pin-wrap').style.display = b.dataset.ptype === 'kids' ? 'none' : 'block'; };
   });
-  $$('#pe-border-swatches .sw').forEach((s) => {
-    s.onclick = () => {
-      $$('#pe-border-swatches .sw').forEach((x) => x.classList.remove('active'));
-      s.classList.add('active');
-    };
-  });
+  $$('#pe-border-swatches .sw').forEach((s) => { s.onclick = () => { $$('#pe-border-swatches .sw').forEach((x) => x.classList.remove('active')); s.classList.add('active'); }; });
 
   $('#pe-save').onclick = async () => {
     const nm = $('#pe-name').value.trim() || 'Visitante';
     const isKids = $('.ptype-btn.active')?.dataset.ptype === 'kids';
     const pin = isKids ? '' : $('#pe-pin').value.trim();
     const borderColor = $('#pe-border-swatches .sw.active')?.dataset.pcol || '#ffffff';
-    const f = $('#pe-file').files[0];
-    let ph = $('#pe-url').value.trim() || AVS[0];
+    const f = $('#pe-file').files[0]; let ph = $('#pe-url').value.trim() || AVS[0];
     if (f) ph = await new Promise((r) => { const rd = new FileReader(); rd.onload = () => r(rd.result); rd.readAsDataURL(f); });
-
-    if (editPid) {
-      const p = profiles.find((x) => x.id === editPid);
-      if (p) { p.name = nm; p.photo = ph; p.isKids = isKids; p.pin = pin; p.borderColor = borderColor; }
-    } else {
-      profiles.push({ id: 'p_' + Date.now(), name: nm, photo: ph, isKids, pin, borderColor, favorites: [], watchlist: [], continueWatching: [] });
-    }
-    saveP();
-    renderP();
-    $('#pe-mod').classList.remove('open');
-    toast('Perfil salvo!');
+    if (editPid) { const p = profiles.find((x) => x.id === editPid); if (p) { p.name = nm; p.photo = ph; p.isKids = isKids; p.pin = pin; p.borderColor = borderColor; } }
+    else profiles.push({ id: 'p_' + Date.now(), name: nm, photo: ph, isKids, pin, borderColor, favorites: [], watchlist: [], continueWatching: [] });
+    saveP(); renderP(); $('#pe-mod').classList.remove('open'); toast('Perfil salvo!');
   };
-
   $('#pe-del').onclick = () => { profiles = profiles.filter((x) => x.id !== editPid); saveP(); renderP(); $('#pe-mod').classList.remove('open'); toast('Perfil excluído.'); };
   $('#cur-av').onclick = () => { closeWatchView(); clearInterval(hTm); $('#app').classList.remove('active'); $('#prof-scr').style.display = 'flex'; renderP(); };
 
   $$('.b-nav button, .d-nav button').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
   $('#logo-home').onclick = () => switchTab('movies');
 
-  // Configurações
   $$('#set-tabs .set-tab').forEach((tb) => {
     tb.onclick = () => {
       $$('#set-tabs .set-tab').forEach((x) => x.classList.remove('active'));
       $$('.set-pane').forEach((p) => p.classList.remove('active'));
-      tb.classList.add('active');
-      $(`#set-tab-${tb.dataset.stab}`).classList.add('active');
+      tb.classList.add('active'); $(`#set-tab-${tb.dataset.stab}`).classList.add('active');
     };
   });
 
@@ -1197,17 +1162,37 @@ function initApp() {
   $$('.t-opt').forEach((b) => { b.onclick = () => setTheme(b.dataset.th); });
   $$('.pal-btn').forEach((b) => { b.onclick = () => setPalette(b.dataset.pal); });
   $$('.l-choice').forEach((b) => { b.onclick = () => setPlayerLoaderStyle(b.dataset.ldr); });
+
+  $('#opt-font').onchange = (e) => setFont(e.target.value);
+  $('#opt-glass-blur').onchange = (e) => setGlassIntensity(e.target.value);
   $('#opt-catalog-loader').onchange = (e) => setCatalogLoader(e.target.value);
   $('#opt-card-size').onchange = (e) => setDensity(e.target.value);
   $('#opt-card-radius').onchange = (e) => setRadius(e.target.value);
+  $('#tgl-card-glow').onchange = (e) => setCardGlow(e.target.checked);
+  $('#tgl-badges').onchange = (e) => setBadgesVisible(e.target.checked);
+  $('#tgl-ambient').onchange = (e) => setAmbientVisible(e.target.checked);
+
+  $('#tgl-adblock').onchange = (e) => {
+    adblockEnabled = e.target.checked;
+    localStorage.setItem('flow_adblock', adblockEnabled ? '1' : '0');
+    syncAdblockUI(); scheduleCloudSave();
+    toast(adblockEnabled ? 'Embed Adblocker ativado!' : 'Embed Adblocker desativado.');
+    const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src);
+  };
+  $('#tgl-apk-mode').onchange = (e) => {
+    apkModeEnabled = e.target.checked;
+    localStorage.setItem('flow_apk_mode', apkModeEnabled ? '1' : '0');
+    scheduleCloudSave(); renderSourceCategories();
+    toast(apkModeEnabled ? 'Modo APK (Sem Cloudflare) priorizado!' : 'Ordem padrão restaurada.');
+  };
+  $('#tgl-click-sound').onchange = (e) => { clickSoundEnabled = e.target.checked; localStorage.setItem('flow_click_snd', clickSoundEnabled ? '1' : '0'); };
+  $('#opt-sound-vol').oninput = (e) => { clickSoundVol = Number(e.target.value); localStorage.setItem('flow_click_vol', String(clickSoundVol)); };
+
   $('#def-lang').onchange = (e) => { prefLang = e.target.value; localStorage.setItem('flow_lang', prefLang); toast('Idioma atualizado!'); scheduleCloudSave(); };
   $('#custom-br-domain').onchange = (e) => { localStorage.setItem('flow_br_domain', e.target.value.trim()); toast('Espelho PT-BR atualizado!'); scheduleCloudSave(); };
   $('#tgl-intro').onchange = (e) => localStorage.setItem('flow_in', e.target.checked ? '1' : '0');
   $('#tgl-hero-auto').onchange = (e) => { localStorage.setItem('flow_hero_auto', e.target.checked ? '1' : '0'); if (!e.target.checked) clearInterval(hTm); };
-  $('#tgl-badges').onchange = (e) => setBadgesVisible(e.target.checked);
-  $('#tgl-ambient').onchange = (e) => setAmbientVisible(e.target.checked);
 
-  // Busca
   $('#s-in').oninput = (e) => {
     clearTimeout(sTm);
     const q = e.target.value.trim();
@@ -1218,12 +1203,12 @@ function initApp() {
   $('#s-clr').onclick = () => { $('#s-in').value = ''; $('#s-clr').classList.remove('show'); lastQ = ''; loadTab(curTab); };
 
   $('#actor-close').onclick = () => $('#actor-modal').classList.remove('open');
-  ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal', 'coop-modal', 'pin-modal'].forEach((id) => {
+  ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal', 'coop-modal', 'pin-modal', 'sleep-modal'].forEach((id) => {
     $('#' + id).onclick = (e) => { if (e.target.id === id) e.target.classList.remove('open'); };
   });
   document.onkeydown = (e) => {
     if (e.key === 'Escape') {
-      ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal', 'coop-modal', 'pin-modal'].forEach((id) => $('#' + id).classList.remove('open'));
+      ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal', 'coop-modal', 'pin-modal', 'sleep-modal'].forEach((id) => $('#' + id).classList.remove('open'));
     }
   };
 }
