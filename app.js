@@ -1,40 +1,26 @@
 /* =========================================================
    FLOW MOVIES & ANIME — app.js
-   Embed Adblocker, Modo APK (Sem CF), Sleep Timer, Trailer,
-   Wikipedia Precisa, Co-op, Curtidas, Comentários & Pix 24h
+   Co-op Host Compartilha Embed, Classificação Indicativa,
+   Anti-Ads, Modo APK, Anti-Spoiler, Vídeo Fit & Café Flutuante
 ========================================================= */
 
 const getCustomBr = () => (localStorage.getItem('flow_br_domain') || '').trim().replace(/\/+$/, '');
 
-/* FONTES STREAMING ATUALIZADAS 2026 (cf: true = protegida por Cloudflare) */
 const STREAM_CATEGORIES = [
   {
     id: 'dub',
     title: 'PT-BR Dublado — 1080p Full HD',
     icon: 'fa-closed-captioning',
     sources: [
-      {
-        n: 'MyEmbed PT-BR (IMDb)', q: '1080p', cf: false,
-        u: (i, s, e) => (!i.imdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.imdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.imdbId}`)
-      },
-      {
-        n: 'MyEmbed PT-BR (TMDB)', q: '1080p', cf: false,
-        u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.tmdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.tmdbId}`)
-      },
+      { n: 'MyEmbed PT-BR (IMDb)', q: '1080p', cf: false, u: (i, s, e) => (!i.imdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.imdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.imdbId}`) },
+      { n: 'MyEmbed PT-BR (TMDB)', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.tmdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.tmdbId}`) },
       {
         n: 'SuperFlix (.best)', q: '1080p', cf: true,
-        u: (i, s, e) => {
-          const base = getCustomBr() || 'https://superflixapi.best';
-          const id = i.imdbId || i.tmdbId;
-          return !id ? null : i.type === 'series' ? `${base}/serie/${id}/${s}/${e}` : `${base}/filme/${id}`;
-        }
+        u: (i, s, e) => { const base = getCustomBr() || 'https://superflixapi.best'; const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `${base}/serie/${id}/${s}/${e}` : `${base}/filme/${id}`; }
       },
       {
         n: 'SuperFlix (.online)', q: '1080p', cf: true,
-        u: (i, s, e) => {
-          const id = i.imdbId || i.tmdbId;
-          return !id ? null : i.type === 'series' ? `https://superflixapi.online/serie/${id}/${s}/${e}` : `https://superflixapi.online/filme/${id}`;
-        }
+        u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://superflixapi.online/serie/${id}/${s}/${e}` : `https://superflixapi.online/filme/${id}`; }
       }
     ]
   },
@@ -127,10 +113,13 @@ let sleepRemaining = 0;
 let playerLoaderStyle = localStorage.getItem('flow_ldr') || 'rings';
 let adblockEnabled = localStorage.getItem('flow_adblock') === '1';
 let apkModeEnabled = localStorage.getItem('flow_apk_mode') !== '0';
+let autoplayEnabled = localStorage.getItem('flow_autoplay') !== '0';
+let antiSpoilerEnabled = localStorage.getItem('flow_antispoiler') === '1';
+let videoFit = localStorage.getItem('flow_video_fit') || '16:9';
+let coopRole = 'none'; // 'none' | 'host' | 'guest'
 let unsubLikes = null;
 let unsubComments = null;
 let selectedCommentStars = 5;
-let applyingRemoteSync = false;
 let coopSyncSeq = 1;
 const wikiActorCache = new Map();
 
@@ -140,16 +129,14 @@ let watchState = {
 };
 
 /* =========================================================
-   EMBED ADBLOCKER (SANDBOX) & MODO APK (SEM CLOUDFLARE)
+   ANTI-ADS, MODO APK, VÍDEO FIT & LOADERS
 ========================================================= */
 function syncAdblockUI() {
   if ($('#tgl-adblock')) $('#tgl-adblock').checked = adblockEnabled;
   const btn = $('#ctrl-adblock');
   if (btn) {
     btn.classList.toggle('is-on', adblockEnabled);
-    btn.innerHTML = adblockEnabled
-      ? '<i class="fas fa-shield-alt"></i><span>Anti-Ads ON</span>'
-      : '<i class="fas fa-shield-alt"></i><span>Anti-Ads</span>';
+    btn.innerHTML = adblockEnabled ? '<i class="fas fa-shield-alt"></i><span>Anti-Ads ON</span>' : '<i class="fas fa-shield-alt"></i><span>Anti-Ads</span>';
   }
 }
 
@@ -158,21 +145,23 @@ function applyIframeSandbox(ifr, src) {
   if (adblockEnabled) {
     ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media');
     if (src?.cf) toast('Aviso: esta fonte usa Cloudflare e pode exigir desligar o Anti-Ads.');
-  } else {
-    ifr.removeAttribute('sandbox');
-  }
+  } else ifr.removeAttribute('sandbox');
 }
 
 function sortSourcesByApkMode(sources) {
-  if (apkModeEnabled) {
-    return [...sources.filter((s) => !s.cf), ...sources.filter((s) => s.cf)];
-  }
-  return [...sources.filter((s) => s.cf), ...sources.filter((s) => !s.cf)];
+  return apkModeEnabled
+    ? [...sources.filter((s) => !s.cf), ...sources.filter((s) => s.cf)]
+    : [...sources.filter((s) => s.cf), ...sources.filter((s) => !s.cf)];
 }
 
-/* =========================================================
-   5 LOADINGS DO PLAYER & SLEEP TIMER
-========================================================= */
+function setVideoFit(fit, notify = true) {
+  videoFit = fit;
+  localStorage.setItem('flow_video_fit', fit);
+  if ($('#player-box')) $('#player-box').setAttribute('data-fit', fit);
+  if ($('#opt-video-fit')) $('#opt-video-fit').value = fit;
+  if (notify) { toast(`Proporção alterada para ${fit}`); scheduleCloudSave(); }
+}
+
 function getLoaderMarkup(style) {
   if (style === 'pulse') return '<div class="radar-wrap"><div class="radar-wave"></div><div class="radar-wave w2"></div><div class="radar-core"></div></div>';
   if (style === 'bars') return '<div class="eq-lg"><span></span><span></span><span></span><span></span><span></span></div>';
@@ -192,54 +181,42 @@ function setPlayerLoaderStyle(style, notify = true) {
 
 function setSleepTimer(mins) {
   clearInterval(sleepInterval);
-  const badge = $('#ctrl-sleep-badge');
-  const btn = $('#ctrl-sleep');
+  const badge = $('#ctrl-sleep-badge'), btn = $('#ctrl-sleep');
   if (!mins || mins <= 0) {
-    sleepRemaining = 0;
-    if (badge) badge.style.display = 'none';
-    btn?.classList.remove('is-on');
-    toast('Temporizador desligado.');
-    return;
+    sleepRemaining = 0; if (badge) badge.style.display = 'none'; btn?.classList.remove('is-on'); toast('Temporizador desligado.'); return;
   }
-  sleepRemaining = mins * 60;
-  btn?.classList.add('is-on');
+  sleepRemaining = mins * 60; btn?.classList.add('is-on');
   const draw = () => {
-    const mm = String(Math.floor(sleepRemaining / 60)).padStart(2, '0');
-    const ss = String(sleepRemaining % 60).padStart(2, '0');
+    const mm = String(Math.floor(sleepRemaining / 60)).padStart(2, '0'), ss = String(sleepRemaining % 60).padStart(2, '0');
     if (badge) { badge.style.display = 'inline-flex'; badge.textContent = `Timer: ${mm}:${ss}`; }
   };
-  draw();
-  toast(`Player pausará em ${mins} minutos.`);
+  draw(); toast(`Player pausará em ${mins} minutos.`);
   sleepInterval = setInterval(() => {
     sleepRemaining--;
     if (sleepRemaining <= 0) {
-      clearInterval(sleepInterval);
-      if (badge) badge.style.display = 'none';
-      btn?.classList.remove('is-on');
-      const ifr = $('#player-iframe');
-      if (ifr) ifr.src = 'about:blank';
-      setScreenLocked(false);
+      clearInterval(sleepInterval); if (badge) badge.style.display = 'none'; btn?.classList.remove('is-on');
+      const ifr = $('#player-iframe'); if (ifr) ifr.src = 'about:blank'; setScreenLocked(false);
       toast('Temporizador concluído — Bom descanso!');
     } else draw();
   }, 1000);
 }
 
 /* =========================================================
-   TRAKT + WIKIPEDIA PRECISA + MODAL DO ATOR
+   TRAKT (TMDB + CERT + ELENCO) & WIKIPEDIA PRECISA
 ========================================================= */
 async function enrichFromTrakt(item) {
   if (!item.imdbId) return item;
   try {
-    if (!item.tmdbId) {
-      const res = await fTrakt(`/search/imdb/${item.imdbId}?type=${item.type === 'series' ? 'show' : 'movie'}`);
-      if (Array.isArray(res) && res[0]) {
-        const obj = res[0].movie || res[0].show;
-        if (obj?.ids?.tmdb) item.tmdbId = obj.ids.tmdb;
+    const epType = item.type === 'series' ? 'shows' : 'movies';
+    if (!item.tmdbId || !item.certification) {
+      const full = await fTrakt(`/${epType}/${item.imdbId}?extended=full`);
+      if (full) {
+        if (full.ids?.tmdb) item.tmdbId = full.ids.tmdb;
+        if (full.certification) item.certification = full.certification;
       }
     }
     if (!item.cast || !item.cast.length) {
-      const ep = item.type === 'series' ? `/shows/${item.imdbId}/people` : `/movies/${item.imdbId}/people`;
-      const ppl = await fTrakt(ep);
+      const ppl = await fTrakt(`/${epType}/${item.imdbId}/people`);
       if (Array.isArray(ppl?.cast)) item.cast = ppl.cast.slice(0, 12).map((c) => c.person?.name).filter(Boolean);
     }
   } catch (_) {}
@@ -258,23 +235,18 @@ function isLikelyActorPage(pg) {
 }
 
 async function queryWikiBatch(lang, names) {
-  const out = {};
-  if (!names.length) return out;
+  const out = {}; if (!names.length) return out;
   try {
     const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(names.join('|'))}&prop=pageimages|description|extracts&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=240&redirects=1&format=json&formatversion=2&origin=*`;
-    const r = await fetch(url);
-    if (!r.ok) return out;
-    const d = await r.json(), q = d.query || {};
+    const r = await fetch(url); if (!r.ok) return out;
+    const q = (await r.json()).query || {};
     const normMap = new Map((q.normalized || []).map((n) => [n.from, n.to]));
     const redirMap = new Map((q.redirects || []).map((rd) => [rd.from, rd.to]));
     const pageMap = new Map((q.pages || []).map((pg) => [pg.title, pg]));
     names.forEach((orig) => {
-      let cur = normMap.get(orig) || orig;
-      cur = redirMap.get(cur) || cur;
+      let cur = normMap.get(orig) || orig; cur = redirMap.get(cur) || cur;
       const pg = pageMap.get(cur);
-      if (isLikelyActorPage(pg) && (pg.thumbnail?.source || pg.extract)) {
-        out[orig] = { photo: pg.thumbnail?.source || null, bio: pg.extract || '', desc: pg.description || '' };
-      }
+      if (isLikelyActorPage(pg) && (pg.thumbnail?.source || pg.extract)) out[orig] = { photo: pg.thumbnail?.source || null, bio: pg.extract || '', desc: pg.description || '' };
     });
   } catch (_) {}
   return out;
@@ -310,23 +282,18 @@ async function fetchWikiCastPhotos(names) {
       })
     );
   }
-  return unique.map((n) => {
-    const c = wikiActorCache.get(n) || {};
-    return { name: n, role: '', photo: c.photo || null, bio: c.bio || '', desc: c.desc || '' };
-  });
+  return unique.map((n) => { const c = wikiActorCache.get(n) || {}; return { name: n, role: '', photo: c.photo || null, bio: c.bio || '', desc: c.desc || '' }; });
 }
 
 function paintCastList(castItems) {
   const wrap = $('#watch-cast-wrap'), row = $('#watch-cast-row');
   if (!castItems?.length) { wrap.style.display = 'none'; return; }
-  wrap.style.display = 'block';
-  row.innerHTML = '';
+  wrap.style.display = 'block'; row.innerHTML = '';
   castItems.forEach((person) => {
     const item = document.createElement('div'); item.className = 'cast-item';
     const av = document.createElement('div'); av.className = 'cast-avatar';
     if (person.photo) {
-      const img = document.createElement('img');
-      img.className = 'cast-img'; img.src = person.photo; img.alt = person.name; img.loading = 'lazy';
+      const img = document.createElement('img'); img.className = 'cast-img'; img.src = person.photo; img.alt = person.name; img.loading = 'lazy';
       img.onerror = () => { av.innerHTML = '<span class="cast-fallback">?</span>'; };
       av.appendChild(img);
     } else av.innerHTML = '<span class="cast-fallback">?</span>';
@@ -362,7 +329,7 @@ async function fetchPersonFilmography(fullName, isAnime) {
     const sr = await fTrakt(`/search/person?query=${encodeURIComponent(fullName)}`);
     const slug = Array.isArray(sr) && sr[0]?.person?.ids?.slug;
     if (slug) {
-      const [mRes, sRes] = await Promise.all([fTrakt(`/people/${slug}/movies`).catch(() => ({})), fTrakt(`/people/${slug}/shows`).catch(() => ({}))]);
+      const [mRes, sRes] = await Promise.all([fTrakt(`/people/${slug}/movies?extended=full`).catch(() => ({})), fTrakt(`/people/${slug}/shows?extended=full`).catch(() => ({}))]);
       (mRes.cast || []).forEach((c) => { if (c.movie) { const it = normT({ movie: c.movie }, 'movie'); if (!seen.has(it.uid)) { seen.add(it.uid); credits.push(it); } } });
       (sRes.cast || []).forEach((c) => { if (c.show) { const it = normT({ show: c.show }, 'series'); if (!seen.has(it.uid)) { seen.add(it.uid); credits.push(it); } } });
     }
@@ -374,12 +341,12 @@ async function fetchPersonFilmography(fullName, isAnime) {
         const cd = await (await fetch(`https://api.tvmaze.com/people/${pid}/castcredits?embed=show`)).json();
         (cd || []).forEach((e) => {
           const sh = e._embedded?.show, im = sh?.externals?.imdb;
-          if (sh && im && !seen.has(im)) { seen.add(im); credits.push({ uid: im, imdbId: im, type: 'series', title: sh.name, year: sh.premiered?.slice(0, 4) || '', poster: sh.image?.medium || null, rating: sh.rating?.average ? String(sh.rating.average) : '', overview: (sh.summary || '').replace(/<[^>]+>/g, '') }); }
+          if (sh && im && !seen.has(im)) { seen.add(im); credits.push({ uid: im, imdbId: im, type: 'series', title: sh.name, year: sh.premiered?.slice(0, 4) || '', poster: sh.image?.medium || null, rating: sh.rating?.average ? String(sh.rating.average) : '', genres: sh.genres || [], overview: (sh.summary || '').replace(/<[^>]+>/g, '') }); }
         });
       }
     } catch (_) {}
   }
-  return { credits: credits.filter(isKidsSafeItem).slice(0, 16) };
+  return { credits: credits.filter(isAllowedItem).slice(0, 16) };
 }
 
 async function openActorModal(person) {
@@ -410,7 +377,7 @@ async function openActorModal(person) {
   $('#actor-bio').textContent = (isAni ? filmo.aniBio : wikiInfo.bio) || 'Biografia não encontrada na Wikipedia.';
 
   filmsGrid.innerHTML = '';
-  if (!filmo.credits.length) { filmsGrid.innerHTML = '<div style="color:var(--mut);font-size:0.84rem;grid-column:1/-1;">Nenhuma participação encontrada.</div>'; return; }
+  if (!filmo.credits.length) { filmsGrid.innerHTML = '<div style="color:var(--mut);font-size:0.84rem;grid-column:1/-1;">Nenhuma participação liberada encontrada.</div>'; return; }
   filmo.credits.forEach((w) => {
     const c = document.createElement('div'); c.className = 'actor-film-card';
     c.innerHTML = `<img src="${esc(w.poster || PH)}" loading="lazy"><div class="actor-film-meta"><div class="actor-film-title">${esc(w.title)}</div><div class="actor-film-year">${esc(w.year || '')}</div></div>`;
@@ -441,8 +408,7 @@ function setScreenLocked(locked) {
 function flashLockHint() {
   const p = $('#lock-hint-pill');
   if (!p) return;
-  p.classList.add('show-hint');
-  clearTimeout(lockHintTm);
+  p.classList.add('show-hint'); clearTimeout(lockHintTm);
   lockHintTm = setTimeout(() => p.classList.remove('show-hint'), 2200);
 }
 
@@ -457,15 +423,28 @@ function syncResumeBadge() {
 }
 
 /* =========================================================
-   WATCH VIEW
+   WATCH VIEW + CO-OP HOST/ESPECTADOR + CLASSIFICAÇÃO
 ========================================================= */
+function updateCoopRoleUI() {
+  const wv = $('#watch-view');
+  const banner = $('#coop-guest-banner');
+  const pill = $('#coop-role-pill');
+  const isGuest = coopRole === 'guest';
+  wv?.classList.toggle('is-spectator', isGuest);
+  if (banner) banner.style.display = isGuest ? 'flex' : 'none';
+  if (pill) pill.textContent = isGuest ? 'ESPECTADOR' : 'ANFITRIÃO';
+}
+
 async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   clearInterval(hTm);
   setScreenLocked(false);
   if (!skipCoopClear && window.FlowFB?.activeRoom) {
     window.FlowFB.leaveCoopRoom();
+    coopRole = 'none';
     $('#coop-room-card').style.display = 'none';
   }
+  updateCoopRoleUI();
+  document.body.classList.add('in-watch');
 
   $('#screen-lock-btn').style.display = 'none';
   $('#browse-view').style.display = 'none';
@@ -473,10 +452,12 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   $('#watch-crumb').textContent = `Carregando ${item.title}...`;
-  $('#watch-quality-pill').textContent = item.type === 'anime' ? 'ANIME HD' : '1080P FULL HD';
+  $('#watch-cert-pill').style.display = 'none';
+  $('#watch-quality-pill').textContent = item.type === 'anime' ? 'ANIME HD' : '1080P';
   $('#watch-title').textContent = item.title || 'Carregando...';
   $('#watch-poster').src = item.poster || PH;
   $('#watch-plot').textContent = item.overview || 'Buscando detalhes completos...';
+  $('#watch-plot').className = 'watch-plot' + (antiSpoilerEnabled ? ' anti-spoiler' : '');
   $('#watch-meta').innerHTML = ''; $('#watch-credits').innerHTML = '';
   $('#watch-cast-wrap').style.display = 'none'; $('#watch-episodes-card').style.display = 'none';
   $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes...</div>';
@@ -491,9 +472,16 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   } else {
     if (fi.imdbId) {
       const meta = await fMeta(fi.imdbId, fi.type);
-      if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId };
+      if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId, certification: fi.certification || meta.certification };
     }
-    if (fi.imdbId && (!fi.tmdbId || !fi.cast?.length)) fi = await enrichFromTrakt(fi);
+    if (fi.imdbId && (!fi.tmdbId || !fi.cast?.length || !fi.certification)) fi = await enrichFromTrakt(fi);
+  }
+
+  // Bloqueio extra se título estiver fora da classificação do perfil
+  if (!isAllowedItem(fi) && coopRole !== 'guest') {
+    toast('Título bloqueado pela Classificação Indicativa atual.');
+    closeWatchView();
+    return;
   }
 
   watchState.item = fi;
@@ -505,8 +493,7 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   const isA = fi.type === 'anime', isS = fi.type === 'series';
   if (isS && Array.isArray(fi.videos)) {
     fi.videos.forEach((ep) => {
-      const sNum = ep.season ?? 1;
-      if (sNum === 0) return;
+      const sNum = ep.season ?? 1; if (sNum === 0) return;
       if (!watchState.seasonsMap.has(sNum)) watchState.seasonsMap.set(sNum, []);
       watchState.seasonsMap.get(sNum).push(ep);
     });
@@ -522,6 +509,14 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   $('#watch-poster').onerror = () => { $('#watch-poster').src = PH; };
   $('#watch-title').textContent = fi.title;
   $('#watch-plot').textContent = fi.overview || 'Sinopse indisponível.';
+
+  const cert = parseCert(fi.certification);
+  if (cert) {
+    const cp = $('#watch-cert-pill');
+    cp.className = `cert-pill ${cert.cls}`;
+    cp.textContent = cert.code;
+    cp.style.display = 'inline-flex';
+  }
 
   const metaBits = [];
   if (fi.year) metaBits.push(`<span>${esc(fi.year)}</span>`);
@@ -553,8 +548,12 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   setupSeasonAndEpisodes();
 
   const initialSrc = pickDefaultSource(fi, watchState.season, watchState.episode);
-  if (autoPlay && initialSrc) startSourcePlayback(initialSrc.catId, initialSrc.src);
-  else { renderSourceCategories(); $('#player-loader').classList.add('hide'); }
+  if (autoPlay && autoplayEnabled && initialSrc) startSourcePlayback(initialSrc.catId, initialSrc.src);
+  else {
+    renderSourceCategories();
+    $('#player-loader').classList.add('hide');
+    $('#watch-crumb').textContent = fi.title;
+  }
 }
 
 function bindWatchFirebase(fi) {
@@ -567,10 +566,8 @@ function bindWatchFirebase(fi) {
     likeBtn.classList.toggle('liked', Boolean(liked));
   });
   likeBtn.onclick = async () => {
-    try {
-      const res = await window.FlowFB.toggleLike(fi);
-      toast(res ? 'Curtida adicionada!' : 'Curtida removida.');
-    } catch (e) { toast(e?.message || 'Erro ao curtir.'); }
+    try { const res = await window.FlowFB.toggleLike(fi); toast(res ? 'Curtida adicionada!' : 'Curtida removida.'); }
+    catch (e) { toast(e?.message || 'Erro ao curtir.'); }
   };
 
   unsubComments = window.FlowFB.subscribeComments(id, ({ list, avg, total }) => {
@@ -591,6 +588,8 @@ function closeWatchView() {
   clearTimeout(pTm);
   unsubLikes?.(); unsubComments?.();
   window.FlowFB?.leaveCoopRoom();
+  coopRole = 'none';
+  updateCoopRoleUI();
   $('#coop-room-card').style.display = 'none';
   setScreenLocked(false);
   $('#screen-lock-btn').style.display = 'none';
@@ -599,6 +598,7 @@ function closeWatchView() {
   $('#player-shell').classList.remove('cinema-mode');
   wv.style.display = 'none';
   $('#browse-view').style.display = 'block';
+  document.body.classList.remove('in-watch');
   watchState.item = null;
 }
 
@@ -622,7 +622,7 @@ function setupSeasonAndEpisodes() {
   });
   sel.value = watchState.season;
   sel.style.display = item.type === 'anime' && seasonNumbers.length === 1 ? 'none' : 'inline-block';
-  sel.onchange = () => selectSeason(Number(sel.value));
+  sel.onchange = () => { if (coopRole !== 'guest') selectSeason(Number(sel.value)); };
   renderEpisodeGrid();
 }
 
@@ -641,6 +641,7 @@ function renderEpisodeGrid() {
     d.className = 'ep' + (epNum === episode ? ' playing' : '');
     d.innerHTML = `<img src="${esc(ep.thumbnail || item.backdrop || item.poster || PH)}" onerror="this.src='${esc(item.poster || PH)}'"><div class="ep-i"><div class="ep-n">${item.type === 'anime' ? `Episódio ${epNum}` : `T${season} • Ep ${epNum}`}</div><div class="ep-t">${esc(ep.title || ep.name || `Episódio ${epNum}`)}</div></div><i class="fas fa-play-circle" style="color:var(--acc)"></i>`;
     d.onclick = () => {
+      if (coopRole === 'guest') return toast('Apenas o Anfitrião controla os episódios.');
       watchState.episode = epNum; renderEpisodeGrid();
       const active = findActiveSource() || pickDefaultSource(item, season, epNum);
       if (active) startSourcePlayback(active.catId, active.src);
@@ -650,6 +651,7 @@ function renderEpisodeGrid() {
 }
 
 function stepEpisode(delta) {
+  if (coopRole === 'guest') return toast('Apenas o Anfitrião controla os episódios.');
   const { item, season, episode, seasonsMap, seasonNumbers } = watchState;
   if (!seasonNumbers.length) return;
   const eps = [...(seasonsMap.get(season) || [])].sort((a, b) => (a.episode || a.number || 0) - (b.episode || b.number || 0));
@@ -712,8 +714,11 @@ function renderSourceCategories() {
     valid.forEach(({ src }) => {
       const btn = document.createElement('button');
       btn.className = `src-btn${activeCatId === cat.id && activeSrcName === src.n ? ' active' : ''}`;
-      btn.innerHTML = `<i class="fas fa-play"></i><span>${esc(src.n)}</span><span class="q-pill">${esc(src.q || 'HD')}</span>${src.cf ? '<span class="cf-pill" title="Usa Cloudflare (pode pedir Captcha no APK)">CF</span>' : ''}`;
-      btn.onclick = () => startSourcePlayback(cat.id, src);
+      btn.innerHTML = `<i class="fas fa-play"></i><span>${esc(src.n)}</span><span class="q-pill">${esc(src.q || 'HD')}</span>${src.cf ? '<span class="cf-pill">CF</span>' : ''}`;
+      btn.onclick = () => {
+        if (coopRole === 'guest') return toast('No modo Co-op apenas o Anfitrião altera a fonte.');
+        startSourcePlayback(cat.id, src);
+      };
       grid.appendChild(btn);
     });
     container.appendChild(block);
@@ -721,25 +726,16 @@ function renderSourceCategories() {
   if (!container.children.length) container.innerHTML = '<div class="empty">Nenhuma fonte disponível.</div>';
 }
 
-function startSourcePlayback(catId, src) {
+function loadEmbedIntoPlayer(url, srcObj) {
   const { item, season, episode, seasonsMap } = watchState;
-  if (!item) return;
-  const url = src.u(item, item.type === 'anime' ? episode : season, episode);
-  if (!url) return toast('Fonte indisponível para este título.');
-
-  watchState.activeCatId = catId;
-  watchState.activeSrcName = src.n;
   watchState.currentUrl = url;
   $('#screen-lock-btn').style.display = 'inline-flex';
 
-  addCW(item, item.type === 'anime' ? { episode } : item.type === 'series' ? { season, episode } : {});
-  syncResumeBadge();
-
   const epBadge = item.type === 'anime' ? ` • Episódio ${episode}` : item.type === 'series' ? ` • T${season} : E${episode}` : '';
-  const qual = src.q || 'HD';
+  const qual = srcObj?.q || '1080p';
   $('#watch-crumb').textContent = `${item.title}${epBadge}`;
-  $('#watch-quality-pill').textContent = qual === '1080p' ? '1080P FULL HD' : '720P HD';
-  $('#ctrl-srv-badge').textContent = `${src.n} (${qual})${epBadge}`;
+  $('#watch-quality-pill').textContent = qual === '1080p' ? '1080P' : '720P';
+  $('#ctrl-srv-badge').textContent = `${srcObj?.n || 'Embed Host'}${epBadge}`;
 
   const totalEps = (seasonsMap.get(season) || []).length;
   $('#ctrl-track-fill').style.width = `${Math.max(12, totalEps > 1 ? Math.round((episode / totalEps) * 100) : 100)}%`;
@@ -749,28 +745,60 @@ function startSourcePlayback(catId, src) {
   const loader = $('#player-loader'), ifr = $('#player-iframe');
   $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   loader.classList.remove('hide');
-  $('#loader-status').textContent = `Conectando a ${src.n}...`;
-  $('#loader-sub').textContent = `${item.title}${epBadge} • ${qual}`;
+  $('#loader-status').textContent = coopRole === 'guest' ? `Espelhando tela do Anfitrião (${srcObj?.n || 'Embed'})...` : `Conectando a ${srcObj?.n || 'Servidor'}...`;
+  $('#loader-sub').textContent = `${item.title}${epBadge}`;
 
   clearTimeout(pTm);
   ifr.onload = () => { clearTimeout(pTm); setTimeout(() => loader.classList.add('hide'), 450); };
   pTm = setTimeout(() => loader.classList.add('hide'), 3800);
 
-  applyIframeSandbox(ifr, src);
+  applyIframeSandbox(ifr, srcObj);
   ifr.src = url;
+}
 
-  if (!applyingRemoteSync && window.FlowFB?.activeRoom) {
+function startSourcePlayback(catId, src) {
+  const { item, season, episode } = watchState;
+  if (!item) return;
+  const url = src.u(item, item.type === 'anime' ? episode : season, episode);
+  if (!url) return toast('Fonte indisponível para este título.');
+
+  watchState.activeCatId = catId;
+  watchState.activeSrcName = src.n;
+
+  addCW(item, item.type === 'anime' ? { episode } : item.type === 'series' ? { season, episode } : {});
+  syncResumeBadge();
+  loadEmbedIntoPlayer(url, src);
+
+  if (coopRole === 'host' && window.FlowFB?.activeRoom) {
     coopSyncSeq++;
     window.FlowFB.sendCoopSync(window.FlowFB.activeRoom, {
-      seq: coopSyncSeq, action: 'play', season, episode, catId, srcName: src.n, by: curP()?.name || 'Amigo'
+      seq: coopSyncSeq, action: 'play', season, episode, catId, srcName: src.n, url, by: curP()?.name || 'Anfitrião'
     });
   }
 }
 
 /* =========================================================
-   CO-OP: SALA, CHAT 10 MIN & CALL DE VOZ
+   CO-OP: ANFITRIÃO CONTROLA & CONVIDADO ESPELHA EMBED
 ========================================================= */
+function loadHostSharedEmbed(sync) {
+  if (!watchState.item || !sync) return;
+  watchState.season = sync.season || 1;
+  watchState.episode = sync.episode || 1;
+  watchState.activeCatId = sync.catId || null;
+  watchState.activeSrcName = sync.srcName || 'Embed do Anfitrião';
+
+  if (watchState.seasonNumbers.length) {
+    if (watchState.item.type === 'series') selectSeason(watchState.season);
+    else renderEpisodeGrid();
+  }
+
+  const found = findSourceByName(watchState.item, sync.catId, sync.srcName);
+  const url = sync.url || found?.src.u(watchState.item, watchState.item.type === 'anime' ? watchState.episode : watchState.season, watchState.episode);
+  if (url) loadEmbedIntoPlayer(url, found?.src || { n: sync.srcName || 'Embed Host', q: '1080p', cf: false });
+}
+
 function attachCoopRoom(code) {
+  updateCoopRoleUI();
   $('#coop-room-card').style.display = 'flex';
   $('#coop-room-code-lbl').textContent = code;
   $('#coop-voice-btn').innerHTML = '<i class="fas fa-phone"></i><span>Call de Voz</span>';
@@ -779,17 +807,10 @@ function attachCoopRoom(code) {
   window.FlowFB.subscribeCoopRoom(code, {
     onPeers: (peers) => { $('#coop-peers-lbl').innerHTML = `<i class="fas fa-users"></i> ${peers.length} na sala`; },
     onSync: (sync) => {
-      if (!watchState.item) return;
-      applyingRemoteSync = true;
-      watchState.season = sync.season || 1; watchState.episode = sync.episode || 1;
-      if (watchState.seasonNumbers.length) {
-        if (watchState.item.type === 'series') selectSeason(watchState.season);
-        else renderEpisodeGrid();
-      }
-      const found = findSourceByName(watchState.item, sync.catId, sync.srcName) || pickDefaultSource(watchState.item, watchState.season, watchState.episode);
-      if (found) startSourcePlayback(found.catId, found.src);
-      toast(`${sync.by || 'Amigo'} sincronizou o player!`);
-      setTimeout(() => { applyingRemoteSync = false; }, 300);
+      // Apenas o espectador recebe e espelha a tela do Anfitrião
+      if (coopRole !== 'guest' || !watchState.item) return;
+      loadHostSharedEmbed(sync);
+      toast(`${sync.by || 'Anfitrião'} atualizou o filme!`);
     },
     onChat: (msgs) => {
       const box = $('#coop-chat-msgs'); box.innerHTML = '';
@@ -811,7 +832,7 @@ function setupCoopHandlers() {
     $('#coop-pane-create').classList.toggle('active', defaultTab === 'create');
     $('#coop-pane-join').classList.toggle('active', defaultTab === 'join');
     $('#coop-create-desc').textContent = watchState.item
-      ? `Criar sala sincronizada para "${watchState.item.title}" e gerar código.`
+      ? `Criar sala para "${watchState.item.title}". Apenas você controlará o embed.`
       : 'Abra qualquer filme ou série primeiro para criar uma sala, ou vá em ENTRAR com o código do seu amigo.';
     $('#coop-modal').classList.add('open');
   };
@@ -835,11 +856,18 @@ function setupCoopHandlers() {
     try {
       const code = await window.FlowFB.createCoopRoom(
         watchState.item,
-        { season: watchState.season, episode: watchState.episode, catId: watchState.activeCatId, srcName: watchState.activeSrcName },
+        { season: watchState.season, episode: watchState.episode, catId: watchState.activeCatId, srcName: watchState.activeSrcName, url: watchState.currentUrl },
         curP()?.name || 'Anfitrião'
       );
+      coopRole = 'host';
       $('#coop-modal').classList.remove('open');
       attachCoopRoom(code);
+      if (watchState.currentUrl) {
+        await window.FlowFB.sendCoopSync(code, {
+          seq: ++coopSyncSeq, action: 'play', season: watchState.season, episode: watchState.episode,
+          catId: watchState.activeCatId, srcName: watchState.activeSrcName, url: watchState.currentUrl, by: curP()?.name || 'Anfitrião'
+        });
+      }
       toast(`Sala criada! Código: ${code}`);
     } catch (e) { toast(e?.message || 'Erro ao criar sala Co-op.'); }
   };
@@ -850,24 +878,16 @@ function setupCoopHandlers() {
     if (!window.FlowFB) return toast('Firebase ainda conectando...');
     try {
       const { code: roomCode, data } = await window.FlowFB.joinCoopRoom(code, curP()?.name || 'Amigo');
+      coopRole = 'guest';
       $('#coop-modal').classList.remove('open');
-      applyingRemoteSync = true;
       await openWatchView(data.item, false, true);
-      if (data.sync) {
-        watchState.season = data.sync.season || 1; watchState.episode = data.sync.episode || 1;
-        const found = findSourceByName(watchState.item, data.sync.catId, data.sync.srcName) || pickDefaultSource(watchState.item, watchState.season, watchState.episode);
-        if (found) startSourcePlayback(found.catId, found.src);
-      }
-      setTimeout(() => { applyingRemoteSync = false; }, 300);
+      if (data.sync) loadHostSharedEmbed(data.sync);
       attachCoopRoom(roomCode);
-      toast(`Entrou na sala ${roomCode}!`);
+      toast(`Conectado na sala ${roomCode} (Modo Espectador)!`);
     } catch (e) { toast(e?.message || 'Sala não encontrada.'); }
   };
 
-  $('#coop-copy-code').onclick = () => {
-    const code = $('#coop-room-code-lbl').textContent;
-    navigator.clipboard?.writeText(code).then(() => toast(`Código ${code} copiado!`));
-  };
+  $('#coop-copy-code').onclick = () => navigator.clipboard?.writeText($('#coop-room-code-lbl').textContent).then(() => toast('Código copiado!'));
 
   $('#coop-chat-form').onsubmit = async (e) => {
     e.preventDefault();
@@ -882,19 +902,9 @@ function setupCoopHandlers() {
     if (!window.FlowFB?.activeRoom) return;
     try {
       await window.FlowFB.startVoiceCall(window.FlowFB.activeRoom, $('#coop-remote-audio'), (st) => {
-        if (st === 'idle') {
-          $('#coop-voice-btn').innerHTML = '<i class="fas fa-phone"></i><span>Call de Voz</span>';
-          $('#coop-mute-btn').style.display = 'none';
-          toast('Call encerrada.');
-        } else if (st === 'calling') {
-          $('#coop-voice-btn').innerHTML = '<i class="fas fa-phone-slash"></i><span>Encerrar</span>';
-          $('#coop-mute-btn').style.display = 'inline-flex';
-          toast('Chamando amigo na sala...');
-        } else if (st === 'connected') {
-          $('#coop-voice-btn').innerHTML = '<i class="fas fa-phone-slash"></i><span>Em Call</span>';
-          $('#coop-mute-btn').style.display = 'inline-flex';
-          toast('Call de voz conectada!');
-        }
+        if (st === 'idle') { $('#coop-voice-btn').innerHTML = '<i class="fas fa-phone"></i><span>Call de Voz</span>'; $('#coop-mute-btn').style.display = 'none'; toast('Call encerrada.'); }
+        else if (st === 'calling') { $('#coop-voice-btn').innerHTML = '<i class="fas fa-phone-slash"></i><span>Encerrar</span>'; $('#coop-mute-btn').style.display = 'inline-flex'; toast('Chamando amigo...'); }
+        else if (st === 'connected') { $('#coop-voice-btn').innerHTML = '<i class="fas fa-phone-slash"></i><span>Em Call</span>'; $('#coop-mute-btn').style.display = 'inline-flex'; toast('Call conectada!'); }
       });
     } catch (e) { toast(e?.message || 'Permita o microfone para usar a call.'); }
   };
@@ -904,11 +914,17 @@ function setupCoopHandlers() {
     $('#coop-mute-btn').innerHTML = muted ? '<i class="fas fa-microphone-slash"></i><span>Mutado</span>' : '<i class="fas fa-microphone"></i><span>Mutar</span>';
   };
 
-  $('#coop-leave-btn').onclick = () => { window.FlowFB?.leaveCoopRoom(); $('#coop-room-card').style.display = 'none'; toast('Você saiu da sala Co-op.'); };
+  $('#coop-leave-btn').onclick = () => {
+    window.FlowFB?.leaveCoopRoom();
+    coopRole = 'none';
+    updateCoopRoleUI();
+    $('#coop-room-card').style.display = 'none';
+    toast('Você saiu da sala Co-op.');
+  };
 }
 
 /* =========================================================
-   BUY ME A COFFEE (24H + PIX) & GOOGLE AUTH
+   BUY ME A COFFEE + GOOGLE AUTH
 ========================================================= */
 function openCoffeeModal(directPix = false) {
   $('#coffee-ask-pane').style.display = directPix ? 'none' : 'block';
@@ -933,10 +949,7 @@ function refreshAuthUI(user) {
   $('#btn-google-logout').style.display = isLog ? 'inline-flex' : 'none';
 }
 
-window.onFlowAuthChanged = (user) => {
-  refreshAuthUI(user);
-  if (watchState.item) bindWatchFirebase(watchState.item);
-};
+window.onFlowAuthChanged = (user) => { refreshAuthUI(user); if (watchState.item) bindWatchFirebase(watchState.item); };
 window.onFlowFBReady = () => { if (window.FlowFB?.user) refreshAuthUI(window.FlowFB.user); };
 
 /* =========================================================
@@ -952,21 +965,22 @@ function setupWatchControls() {
   $('#ctrl-lock-mini').onclick = toggleLock;
   $('#touch-lock-shield').onclick = (e) => { e.stopPropagation(); flashLockHint(); };
 
+  $('#watch-plot').onclick = () => {
+    if (antiSpoilerEnabled) $('#watch-plot').classList.toggle('revealed');
+  };
+
   $('#ctrl-adblock').onclick = () => {
     adblockEnabled = !adblockEnabled;
     localStorage.setItem('flow_adblock', adblockEnabled ? '1' : '0');
-    syncAdblockUI();
-    scheduleCloudSave();
-    toast(adblockEnabled ? 'Anti-Ads (Sandbox) ativado! Recarregando...' : 'Anti-Ads desativado! Recarregando...');
-    const active = findActiveSource();
-    if (active) startSourcePlayback(active.catId, active.src);
+    syncAdblockUI(); scheduleCloudSave();
+    toast(adblockEnabled ? 'Anti-Ads (Sandbox) ativado!' : 'Anti-Ads desativado!');
+    if (coopRole === 'guest' && watchState.currentUrl) loadEmbedIntoPlayer(watchState.currentUrl, { n: watchState.activeSrcName, q: '1080p' });
+    else { const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src); }
   };
 
   $('#ctrl-sleep').onclick = () => $('#sleep-modal').classList.add('open');
   $('#sleep-close').onclick = () => $('#sleep-modal').classList.remove('open');
-  $$('.sleep-opt').forEach((b) => {
-    b.onclick = () => { setSleepTimer(Number(b.dataset.min)); $('#sleep-modal').classList.remove('open'); };
-  });
+  $$('.sleep-opt').forEach((b) => { b.onclick = () => { setSleepTimer(Number(b.dataset.min)); $('#sleep-modal').classList.remove('open'); }; });
 
   $('#ctrl-bookmark-time').onclick = () => {
     if (!watchState.item) return;
@@ -984,12 +998,12 @@ function setupWatchControls() {
     const extra = watchState.item.type === 'anime' ? { episode: watchState.episode } : watchState.item.type === 'series' ? { season: watchState.season, episode: watchState.episode } : {};
     updateResumePoint(watchState.item, tm, nt, extra); syncResumeBadge(); $('#resume-modal').classList.remove('open'); toast(`Ponto salvo em ${tm}!`);
   };
-  $('#resume-clear-btn').onclick = () => {
-    if (!watchState.item) return;
-    updateResumePoint(watchState.item, '', ''); syncResumeBadge(); $('#resume-modal').classList.remove('open'); toast('Marcador removido.');
-  };
+  $('#resume-clear-btn').onclick = () => { if (!watchState.item) return; updateResumePoint(watchState.item, '', ''); syncResumeBadge(); $('#resume-modal').classList.remove('open'); toast('Marcador removido.'); };
 
-  $('#ctrl-reload').onclick = () => { const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src); };
+  $('#ctrl-reload').onclick = () => {
+    if (coopRole === 'guest') return toast('Apenas o Anfitrião recarrega a sala.');
+    const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src);
+  };
   $('#ctrl-cinema').onclick = () => $('#player-shell').classList.toggle('cinema-mode');
   $('#ctrl-ext').onclick = () => { if (watchState.currentUrl) window.open(watchState.currentUrl, '_blank', 'noopener,noreferrer'); };
   $('#ctrl-fs').onclick = () => {
@@ -1033,29 +1047,35 @@ function initApp() {
   setPalette(localStorage.getItem('flow_pal') || 'mono', false);
   setFont(localStorage.getItem('flow_font') || 'jakarta', false);
   setGlassIntensity(localStorage.getItem('flow_glass') || 'max', false);
+  setHeaderStyle(localStorage.getItem('flow_hdr_style') || 'glass', false);
+  setNavStyle(localStorage.getItem('flow_nav_style') || 'fixed', false);
+  setGridGap(localStorage.getItem('flow_grid_gap') || 'normal', false);
   setCatalogLoader(localStorage.getItem('flow_cat_loader') || 'skeleton', false);
   setPlayerLoaderStyle(playerLoaderStyle, false);
   setDensity(localStorage.getItem('flow_dens') || 'normal', false);
   setRadius(localStorage.getItem('flow_rad') || 'smooth', false);
+  setVideoFit(videoFit, false);
 
   const badgesOn = localStorage.getItem('flow_badges') !== '0';
+  const certsOn = localStorage.getItem('flow_certs') !== '0';
   const ambientOn = localStorage.getItem('flow_ambient') !== '0';
   const cardGlowOn = localStorage.getItem('flow_card_glow') !== '0';
   const heroAutoOn = localStorage.getItem('flow_hero_auto') !== '0';
   const showIn = localStorage.getItem('flow_in') !== '0';
 
-  setBadgesVisible(badgesOn);
-  setAmbientVisible(ambientOn);
-  setCardGlow(cardGlowOn);
-  syncAdblockUI();
+  setBadgesVisible(badgesOn); setCertsVisible(certsOn); setAmbientVisible(ambientOn); setCardGlow(cardGlowOn); syncAdblockUI();
 
+  $('#opt-max-rating').value = maxRatingPref;
   $('#def-lang').value = prefLang;
   $('#custom-br-domain').value = localStorage.getItem('flow_br_domain') || '';
   $('#tgl-intro').checked = showIn;
   $('#tgl-hero-auto').checked = heroAutoOn;
   $('#tgl-badges').checked = badgesOn;
+  $('#tgl-cert-badge').checked = certsOn;
   $('#tgl-ambient').checked = ambientOn;
   $('#tgl-card-glow').checked = cardGlowOn;
+  $('#tgl-autoplay').checked = autoplayEnabled;
+  $('#tgl-anti-spoiler').checked = antiSpoilerEnabled;
   $('#tgl-apk-mode').checked = apkModeEnabled;
   $('#tgl-click-sound').checked = clickSoundEnabled;
   $('#opt-sound-vol').value = String(clickSoundVol);
@@ -1068,8 +1088,7 @@ function initApp() {
     const t = setTimeout(() => { introEl.classList.add('hide'); checkCoffee24h(); }, 2650);
     $('#skip-intro').onclick = () => { clearTimeout(t); introEl.classList.add('hide'); checkCoffee24h(); };
   } else {
-    introEl.style.display = 'none';
-    setTimeout(checkCoffee24h, 700);
+    introEl.style.display = 'none'; setTimeout(checkCoffee24h, 700);
   }
 
   const dismissCoffee = () => { localStorage.setItem('flow_coffee_last', String(Date.now())); $('#coffee-modal').classList.remove('open'); };
@@ -1077,6 +1096,7 @@ function initApp() {
   $('#coffee-no-btn').onclick = dismissCoffee; $('#coffee-close').onclick = dismissCoffee;
   $('#pix-copy-btn').onclick = () => navigator.clipboard?.writeText('sampteken@gmail.com').then(() => toast('Chave Pix copiada!'));
   $('#settings-coffee-btn').onclick = () => openCoffeeModal(true);
+  $('#floating-coffee-btn').onclick = () => openCoffeeModal(true);
 
   const doGoogleLogin = async () => {
     if (!window.FlowFB) return toast('Aguarde o Firebase carregar...');
@@ -1092,6 +1112,9 @@ function initApp() {
         if (cloud.prefs.pal) setPalette(cloud.prefs.pal, false);
         if (cloud.prefs.font) setFont(cloud.prefs.font, false);
         if (cloud.prefs.glass) setGlassIntensity(cloud.prefs.glass, false);
+        if (cloud.prefs.hdr) setHeaderStyle(cloud.prefs.hdr, false);
+        if (cloud.prefs.nav) setNavStyle(cloud.prefs.nav, false);
+        if (cloud.prefs.gap) setGridGap(cloud.prefs.gap, false);
         if (cloud.prefs.lang) { prefLang = cloud.prefs.lang; $('#def-lang').value = prefLang; localStorage.setItem('flow_lang', prefLang); }
       }
     } catch (e) { toast(e?.message || 'Erro no login Google.'); }
@@ -1127,9 +1150,7 @@ function initApp() {
 
   $('#add-p').onclick = () => openPE(null);
   $('#x-pe').onclick = $('#pe-can').onclick = () => $('#pe-mod').classList.remove('open');
-  $$('.ptype-btn').forEach((b) => {
-    b.onclick = () => { $$('.ptype-btn').forEach((x) => x.classList.remove('active')); b.classList.add('active'); $('#pe-pin-wrap').style.display = b.dataset.ptype === 'kids' ? 'none' : 'block'; };
-  });
+  $$('.ptype-btn').forEach((b) => { b.onclick = () => { $$('.ptype-btn').forEach((x) => x.classList.remove('active')); b.classList.add('active'); $('#pe-pin-wrap').style.display = b.dataset.ptype === 'kids' ? 'none' : 'block'; }; });
   $$('#pe-border-swatches .sw').forEach((s) => { s.onclick = () => { $$('#pe-border-swatches .sw').forEach((x) => x.classList.remove('active')); s.classList.add('active'); }; });
 
   $('#pe-save').onclick = async () => {
@@ -1164,6 +1185,9 @@ function initApp() {
   $$('.l-choice').forEach((b) => { b.onclick = () => setPlayerLoaderStyle(b.dataset.ldr); });
 
   $('#opt-font').onchange = (e) => setFont(e.target.value);
+  $('#opt-header-style').onchange = (e) => setHeaderStyle(e.target.value);
+  $('#opt-nav-style').onchange = (e) => setNavStyle(e.target.value);
+  $('#opt-grid-gap').onchange = (e) => setGridGap(e.target.value);
   $('#opt-glass-blur').onchange = (e) => setGlassIntensity(e.target.value);
   $('#opt-catalog-loader').onchange = (e) => setCatalogLoader(e.target.value);
   $('#opt-card-size').onchange = (e) => setDensity(e.target.value);
@@ -1172,12 +1196,29 @@ function initApp() {
   $('#tgl-badges').onchange = (e) => setBadgesVisible(e.target.checked);
   $('#tgl-ambient').onchange = (e) => setAmbientVisible(e.target.checked);
 
+  $('#opt-max-rating').onchange = (e) => {
+    maxRatingPref = e.target.value;
+    localStorage.setItem('flow_max_rating', maxRatingPref);
+    scheduleCloudSave();
+    toast(`Classificação máxima: ${maxRatingPref}`);
+    if ($('#app').classList.contains('active') && $('#browse-view').style.display !== 'none') loadTab(curTab);
+  };
+  $('#opt-video-fit').onchange = (e) => setVideoFit(e.target.value);
+  $('#tgl-autoplay').onchange = (e) => { autoplayEnabled = e.target.checked; localStorage.setItem('flow_autoplay', autoplayEnabled ? '1' : '0'); };
+  $('#tgl-anti-spoiler').onchange = (e) => {
+    antiSpoilerEnabled = e.target.checked;
+    localStorage.setItem('flow_antispoiler', antiSpoilerEnabled ? '1' : '0');
+    if ($('#watch-plot')) $('#watch-plot').className = 'watch-plot' + (antiSpoilerEnabled ? ' anti-spoiler' : '');
+  };
+  $('#tgl-cert-badge').onchange = (e) => setCertsVisible(e.target.checked);
+
   $('#tgl-adblock').onchange = (e) => {
     adblockEnabled = e.target.checked;
     localStorage.setItem('flow_adblock', adblockEnabled ? '1' : '0');
     syncAdblockUI(); scheduleCloudSave();
     toast(adblockEnabled ? 'Embed Adblocker ativado!' : 'Embed Adblocker desativado.');
-    const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src);
+    if (coopRole === 'guest' && watchState.currentUrl) loadEmbedIntoPlayer(watchState.currentUrl, { n: watchState.activeSrcName, q: '1080p' });
+    else { const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src); }
   };
   $('#tgl-apk-mode').onchange = (e) => {
     apkModeEnabled = e.target.checked;

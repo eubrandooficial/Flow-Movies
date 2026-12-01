@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="bw" data-palette="mono" data-density="normal" data-radius="smooth" data-font="jakarta" data-glass="max">
+<html lang="pt-BR" data-theme="bw" data-palette="mono" data-density="normal" data-radius="smooth" data-font="jakarta" data-glass="max" data-gap="normal" data-hdr="glass" data-nav="fixed">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -15,7 +15,7 @@
 <body data-mode="streaming">
   <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 
-  <!-- INTRO TELA PRETA -->
+  <!-- INTRO -->
   <div id="intro">
     <div class="intro-stage">
       <img src="logobg.png" alt="Flow Movies" class="intro-logo" id="intro-logo" onerror="this.style.display='none';document.getElementById('intro-fallback').style.display='block'">
@@ -68,10 +68,13 @@
         <button class="s-clr" id="s-clr" title="Limpar"><i class="fas fa-times"></i></button>
       </div>
 
-      <button class="ic-btn" id="random-pick-btn" title="Surpreenda-me (Título Aleatório)"><i class="fas fa-dice"></i></button>
-      <button class="ic-btn" id="coop-header-btn" title="Modo Cinema Co-op (Amigos)"><i class="fas fa-user-friends"></i></button>
-      <button class="ic-btn" id="funnel-btn" title="Filtrar por Categoria"><i class="fas fa-filter"></i></button>
-      <button class="ic-btn" id="set-btn" title="Personalização, Anti-Ads e Conta"><i class="fas fa-sliders-h"></i></button>
+      <div class="hdr-tools">
+        <button class="ic-btn" id="random-pick-btn" title="Surpreenda-me"><i class="fas fa-dice"></i></button>
+        <button class="ic-btn" id="coop-header-btn" title="Modo Cinema Co-op"><i class="fas fa-user-friends"></i></button>
+        <button class="ic-btn" id="funnel-btn" title="Filtrar por Categoria"><i class="fas fa-filter"></i></button>
+        <button class="ic-btn" id="set-btn" title="Configurações"><i class="fas fa-sliders-h"></i></button>
+      </div>
+
       <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil">
     </header>
 
@@ -79,7 +82,7 @@
     <div id="browse-view">
       <div class="kids-banner" id="kids-banner" style="display:none;">
         <i class="fas fa-shield-alt"></i>
-        <span>Modo Infantil Ativo — Exibindo somente animações seguras para crianças.</span>
+        <span>Modo Infantil Ativo — Exibindo somente animações livres/infantis (Classificação L / 10+).</span>
       </div>
 
       <div class="funnel-bar" id="funnel-bar" style="display:none;">
@@ -94,13 +97,14 @@
       <main id="main"></main>
     </div>
 
-    <!-- TELA DEDICADA DO PLAYER -->
+    <!-- TELA DO PLAYER -->
     <section id="watch-view" class="watch-view" style="display:none;">
       <div class="watch-topbar">
-        <button class="btn-pill" id="watch-back-btn"><i class="fas fa-arrow-left"></i> Voltar ao Catálogo</button>
+        <button class="btn-pill" id="watch-back-btn"><i class="fas fa-arrow-left"></i> Voltar</button>
         <div class="watch-crumb" id="watch-crumb">Carregando...</div>
         <div class="watch-top-acts">
-          <span class="quality-tag" id="watch-quality-pill">1080P FULL HD</span>
+          <span class="cert-pill" id="watch-cert-pill" style="display:none;">L</span>
+          <span class="quality-tag" id="watch-quality-pill">1080P</span>
           <button class="btn-pill coop-launch-btn" id="watch-coop-btn" title="Assistir em Co-op"><i class="fas fa-user-friends"></i><span>Co-op</span></button>
           <button class="btn-pill like-pill-btn" id="watch-like-btn" title="Curtir"><i class="fas fa-thumbs-up"></i><span id="watch-like-count">0</span></button>
           <button class="btn-ic" id="watch-fav-btn" title="Favoritar"><i class="fas fa-heart"></i></button>
@@ -108,10 +112,15 @@
         </div>
       </div>
 
+      <div class="coop-guest-banner" id="coop-guest-banner" style="display:none;">
+        <i class="fas fa-broadcast-tower"></i>
+        <span>Modo Espectador Co-op — Você está assistindo à tela compartilhada pelo Anfitrião.</span>
+      </div>
+
       <div class="player-shell" id="player-shell">
         <div class="ambient-glow" id="ambient-glow"></div>
 
-        <div class="p-box" id="player-box">
+        <div class="p-box" id="player-box" data-fit="16:9">
           <div class="p-load" id="player-loader">
             <div class="loader-anim-stage" id="loader-anim-stage"></div>
             <div class="loader-st" id="loader-status">Conectando ao servidor...</div>
@@ -148,8 +157,8 @@
           </div>
 
           <div class="uc-right">
-            <button class="uc-btn" id="ctrl-adblock" title="Ativar/desativar bloqueio de pop-ups no embed"><i class="fas fa-shield-alt"></i><span>Anti-Ads</span></button>
-            <button class="uc-btn" id="ctrl-sleep" title="Temporizador para desligar"><i class="fas fa-moon"></i><span>Timer</span></button>
+            <button class="uc-btn" id="ctrl-adblock" title="Bloqueio de pop-ups no embed"><i class="fas fa-shield-alt"></i><span>Anti-Ads</span></button>
+            <button class="uc-btn" id="ctrl-sleep" title="Temporizador"><i class="fas fa-moon"></i><span>Timer</span></button>
             <button class="uc-btn" id="ctrl-bookmark-time" title="Lembrar onde parei"><i class="fas fa-map-pin"></i><span>Onde Parei</span></button>
             <button class="uc-btn" id="ctrl-lock-mini" title="Bloquear Tela"><i class="fas fa-lock"></i><span>Bloquear</span></button>
             <button class="uc-btn" id="ctrl-cinema" title="Modo Cinema"><i class="fas fa-film"></i><span>Cinema</span></button>
@@ -165,7 +174,8 @@
           <div class="coop-room-info">
             <span class="coop-live-dot"></span>
             <b>Sala Co-op: <span id="coop-room-code-lbl">------</span></b>
-            <button class="coop-copy-btn" id="coop-copy-code"><i class="fas fa-copy"></i> Copiar Código</button>
+            <span class="coop-role-pill" id="coop-role-pill">ANFITRIÃO</span>
+            <button class="coop-copy-btn" id="coop-copy-code"><i class="fas fa-copy"></i> Copiar</button>
             <span class="coop-peers-pill" id="coop-peers-lbl"><i class="fas fa-users"></i> 1 na sala</span>
           </div>
           <div class="coop-voice-acts">
@@ -183,13 +193,13 @@
           </div>
           <div class="coop-chat-msgs" id="coop-chat-msgs"></div>
           <form class="coop-chat-form" id="coop-chat-form">
-            <input class="f-in" id="coop-chat-input" placeholder="Digite uma mensagem para seu amigo..." maxlength="240" autocomplete="off">
+            <input class="f-in" id="coop-chat-input" placeholder="Digite uma mensagem..." maxlength="240" autocomplete="off">
             <button type="submit" class="uc-btn uc-play"><i class="fas fa-paper-plane"></i><span>Enviar</span></button>
           </form>
         </div>
       </div>
 
-      <!-- INFORMAÇÕES + TRAILER + ELENCO WIKIPEDIA -->
+      <!-- INFORMAÇÕES + ELENCO -->
       <div class="watch-info-card" id="watch-info-card">
         <div class="watch-info-main">
           <img class="watch-poster" id="watch-poster" src="" alt="">
@@ -226,7 +236,7 @@
       <div class="watch-sources-card" id="watch-sources-card">
         <div class="sources-head">
           <h3><i class="fas fa-server" style="color:var(--acc)"></i> Fontes por Qualidade e Idioma</h3>
-          <span class="sources-tip" id="sources-mode-tip">Se uma fonte pedir Captcha no APK, use as fontes livres de Cloudflare.</span>
+          <span class="sources-tip" id="sources-mode-tip">No Modo Co-op apenas o Anfitrião altera a fonte.</span>
         </div>
         <div class="source-categories" id="source-categories"></div>
       </div>
@@ -256,6 +266,11 @@
         <div class="comments-list" id="comments-list"></div>
       </div>
     </section>
+
+    <!-- BOTÃO FLUTUANTE DE CAFÉ (BUY ME A COFFEE - CANTO INFERIOR DIREITO) -->
+    <button class="floating-coffee-btn" id="floating-coffee-btn" title="Apoie o Flow Movies (Pix)" aria-label="Apoiar com um café">
+      <i class="fas fa-mug-hot"></i>
+    </button>
 
     <!-- BARRA INFERIOR MOBILE -->
     <nav class="b-nav" id="b-nav">
@@ -290,7 +305,7 @@
     <div class="s-box" style="max-width:440px;">
       <button class="x-btn" id="coop-close">&times;</button>
       <h3><i class="fas fa-user-friends" style="color:var(--acc)"></i> Modo Cinema Co-op</h3>
-      <p class="set-sub">Assista sincronizado com um amigo, com chat temporário e call de voz.</p>
+      <p class="set-sub">O Anfitrião controla o filme/embed e os amigos assistem juntos com chat e voz.</p>
       <div class="set-tabs" id="coop-tabs">
         <button class="set-tab active" data-ctab="create">CRIAR</button>
         <button class="set-tab" data-ctab="join">ENTRAR</button>
@@ -333,7 +348,7 @@
     </div>
   </div>
 
-  <!-- MODAL SENHA (PIN) -->
+  <!-- MODAL PIN -->
   <div class="modal" id="pin-modal">
     <div class="s-box" style="max-width:360px;text-align:center;">
       <button class="x-btn" id="pin-close">&times;</button>
@@ -391,7 +406,7 @@
 
       <div class="set-tabs" id="set-tabs">
         <button class="set-tab active" data-stab="appearance"><i class="fas fa-palette"></i> Visual</button>
-        <button class="set-tab" data-stab="player"><i class="fas fa-play-circle"></i> Player</button>
+        <button class="set-tab" data-stab="player"><i class="fas fa-film"></i> Filmes &amp; Player</button>
         <button class="set-tab" data-stab="account"><i class="fas fa-user-shield"></i> Conta</button>
         <button class="set-tab" data-stab="contact"><i class="fas fa-envelope"></i> Contato</button>
       </div>
@@ -416,7 +431,7 @@
           <button class="pal-btn" data-pal="blue"><span style="background:#2979ff"></span>Preto &amp; Azul</button>
         </div>
 
-        <div class="set-lbl">TIPOGRAFIA, GLASS &amp; GRADE</div>
+        <div class="set-lbl">LAYOUT, TIPOGRAFIA &amp; NAVEGAÇÃO</div>
         <div class="sw-row">
           <span>Fonte do App</span>
           <select id="opt-font" class="sel-inp">
@@ -424,6 +439,21 @@
             <option value="outfit">Outfit (Moderna)</option>
             <option value="grotesk">Space Grotesk (Tech)</option>
             <option value="system">Sistema (Leve)</option>
+          </select>
+        </div>
+        <div class="sw-row">
+          <span>Estilo do cabeçalho</span>
+          <select id="opt-header-style" class="sel-inp">
+            <option value="glass">Glass Desfocado</option>
+            <option value="solid">Sólido Preto</option>
+            <option value="minimal">Transparente Minimal</option>
+          </select>
+        </div>
+        <div class="sw-row">
+          <span>Barra inferior (Mobile)</span>
+          <select id="opt-nav-style" class="sel-inp">
+            <option value="fixed">Fixa na base</option>
+            <option value="island">Ilha Flutuante</option>
           </select>
         </div>
         <div class="sw-row">
@@ -450,6 +480,14 @@
           </select>
         </div>
         <div class="sw-row">
+          <span>Espaçamento entre capas</span>
+          <select id="opt-grid-gap" class="sel-inp">
+            <option value="tight">Junto</option>
+            <option value="normal">Normal</option>
+            <option value="wide">Espaçado</option>
+          </select>
+        </div>
+        <div class="sw-row">
           <span>Cantos das capas</span>
           <select id="opt-card-radius" class="sel-inp">
             <option value="sharp">Reto</option>
@@ -462,36 +500,48 @@
         <div class="sw-row"><span>Luz ambiente atrás do player</span><input type="checkbox" class="tgl" id="tgl-ambient" checked></div>
       </div>
 
-      <!-- ABA PLAYER, ANTI-ADS & SOM DE CLIQUE -->
+      <!-- ABA FILMES & PLAYER -->
       <div class="set-pane" id="set-tab-player">
+        <div class="set-lbl">OPÇÕES SOBRE OS FILMES</div>
+        <div class="sw-row">
+          <span>Classificação indicativa máxima</span>
+          <select id="opt-max-rating" class="sel-inp">
+            <option value="18">18+ (Tudo liberado)</option>
+            <option value="16">Até 16 anos</option>
+            <option value="14">Até 14 anos</option>
+            <option value="12">Até 12 anos</option>
+            <option value="10">Até 10 anos</option>
+            <option value="L">Livre (L)</option>
+          </select>
+        </div>
+        <div class="sw-row">
+          <span>Proporção da tela do filme</span>
+          <select id="opt-video-fit" class="sel-inp">
+            <option value="16:9">Padrão (16:9)</option>
+            <option value="21:9">Cinema (21:9)</option>
+            <option value="fill">Preencher (Zoom)</option>
+            <option value="4:3">Clássico (4:3)</option>
+          </select>
+        </div>
+        <div class="sw-row"><span>Iniciar vídeo automaticamente ao clicar</span><input type="checkbox" class="tgl" id="tgl-autoplay" checked></div>
+        <div class="sw-row"><span>Modo Anti-Spoiler (borra sinopse até clicar)</span><input type="checkbox" class="tgl" id="tgl-anti-spoiler"></div>
+        <div class="sw-row"><span>Exibir selo de Classificação Indicativa</span><input type="checkbox" class="tgl" id="tgl-cert-badge" checked></div>
+
         <div class="set-lbl">PROTEÇÃO &amp; APK (WEBTOAPP)</div>
         <div class="sw-row">
-          <div>
-            <b>Embed Adblocker (Anti-Popups)</b>
-            <div class="contact-addr">Bloqueia pop-ups e redirecionamentos de cassino/anúncios via Sandbox.</div>
-          </div>
+          <div><b>Embed Adblocker (Anti-Popups)</b><div class="contact-addr">Bloqueia pop-ups e abas de anúncios via Sandbox.</div></div>
           <input type="checkbox" class="tgl" id="tgl-adblock">
         </div>
         <div class="sw-row">
-          <div>
-            <b>Modo APK (Sem Cloudflare)</b>
-            <div class="contact-addr">Prioriza fontes livres de Captcha para rodar liso no APK WebToApp.</div>
-          </div>
+          <div><b>Modo APK (Sem Cloudflare)</b><div class="contact-addr">Prioriza fontes livres de Captcha no APK WebToApp.</div></div>
           <input type="checkbox" class="tgl" id="tgl-apk-mode" checked>
         </div>
 
-        <div class="set-lbl">SONS &amp; EXPERIÊNCIA</div>
-        <div class="sw-row">
-          <span>Som leve de clique (som.mp3)</span>
-          <input type="checkbox" class="tgl" id="tgl-click-sound" checked>
-        </div>
-        <div class="sw-row">
-          <span>Volume do som de clique</span>
-          <input type="range" id="opt-sound-vol" min="0.05" max="1" step="0.05" value="0.35" style="width:120px;accent-color:var(--acc);">
-        </div>
+        <div class="set-lbl">SONS &amp; CARREGAMENTO DO PLAYER</div>
+        <div class="sw-row"><span>Som leve de clique (som.mp3)</span><input type="checkbox" class="tgl" id="tgl-click-sound" checked></div>
+        <div class="sw-row"><span>Volume do som</span><input type="range" id="opt-sound-vol" min="0.05" max="1" step="0.05" value="0.35" style="width:120px;accent-color:var(--acc);"></div>
 
-        <div class="set-lbl">ANIMAÇÃO DE CARREGAMENTO DO PLAYER (1 A 5)</div>
-        <div class="loader-choices" id="loader-choices">
+        <div class="loader-choices" id="loader-choices" style="margin-top:10px;">
           <button class="l-choice" data-ldr="rings"><b>1. Anéis Cinema</b><span>Órbita + logo</span></button>
           <button class="l-choice" data-ldr="pulse"><b>2. Ondas Radar</b><span>Pulso concêntrico</span></button>
           <button class="l-choice" data-ldr="bars"><b>3. Equalizador</b><span>Barras rítmicas</span></button>
@@ -522,10 +572,7 @@
         <div class="account-box" id="account-box">
           <div class="acc-user-row">
             <img id="acc-google-avatar" src="" alt="" style="display:none;">
-            <div>
-              <b id="acc-google-name">Visitante Local</b>
-              <div class="contact-addr" id="acc-google-email">Entre com o Google para salvar perfis, listas e preferências.</div>
-            </div>
+            <div><b id="acc-google-name">Visitante Local</b><div class="contact-addr" id="acc-google-email">Entre com o Google para salvar perfis, listas e preferências.</div></div>
           </div>
           <div class="ed-acts" style="margin-top:12px;">
             <button id="btn-google-login" style="background:var(--acc);color:var(--acc-txt);"><i class="fab fa-google"></i> Entrar com Google</button>
@@ -538,10 +585,7 @@
         <div class="coffee-settings-card">
           <div style="display:flex;align-items:center;gap:12px;">
             <div class="coffee-mini-ic"><i class="fas fa-mug-hot"></i></div>
-            <div>
-              <b>Buy Me a Coffee (Pix)</b>
-              <div class="contact-addr">Apoie com qualquer valor simbólico um jovem sonhador de 16 anos.</div>
-            </div>
+            <div><b>Buy Me a Coffee (Pix)</b><div class="contact-addr">Apoie com qualquer valor simbólico um jovem sonhador de 16 anos.</div></div>
           </div>
           <button class="uc-btn uc-play" id="settings-coffee-btn" style="margin-top:12px;width:100%;justify-content:center;"><i class="fas fa-qrcode"></i><span>Ver Chave Pix (sampteken@gmail.com)</span></button>
         </div>
@@ -550,14 +594,9 @@
       <!-- ABA CONTATO -->
       <div class="set-pane" id="set-tab-contact">
         <div class="contact-card">
-          <div class="contact-mail-head">
-            <i class="fas fa-envelope-open-text"></i>
-            <div><b>Fale com o Desenvolvedor</b><div class="contact-addr">eubrandooficial@gmail.com</div></div>
-          </div>
-          <label class="f-lbl">Assunto</label>
-          <input class="f-in" id="contact-subject" placeholder="Ex: Sugestão, bug ou dúvida">
-          <label class="f-lbl">Sua Mensagem</label>
-          <textarea class="f-in contact-ta" id="contact-message" rows="4" placeholder="Escreva sua mensagem aqui..."></textarea>
+          <div class="contact-mail-head"><i class="fas fa-envelope-open-text"></i><div><b>Fale com o Desenvolvedor</b><div class="contact-addr">eubrandooficial@gmail.com</div></div></div>
+          <label class="f-lbl">Assunto</label><input class="f-in" id="contact-subject" placeholder="Ex: Sugestão, bug ou dúvida">
+          <label class="f-lbl">Sua Mensagem</label><textarea class="f-in contact-ta" id="contact-message" rows="4" placeholder="Escreva sua mensagem aqui..."></textarea>
           <div class="contact-actions">
             <a class="uc-btn uc-play" id="contact-gmail-btn" href="#" target="_blank" rel="noopener"><i class="fab fa-google"></i><span>Enviar pelo Gmail</span></a>
             <a class="uc-btn" id="contact-mailto-btn" href="#"><i class="fas fa-paper-plane"></i><span>App de E-mail</span></a>
@@ -573,17 +612,13 @@
     <div class="s-box" style="max-width:440px">
       <button class="x-btn" id="x-pe">&times;</button>
       <h3 id="pe-tit">Novo Perfil</h3>
-      <label class="f-lbl">Nome</label>
-      <input class="f-in" id="pe-name" maxlength="20" placeholder="Ex: João">
+      <label class="f-lbl">Nome</label><input class="f-in" id="pe-name" maxlength="20" placeholder="Ex: João">
       <label class="f-lbl">Tipo de Perfil</label>
       <div class="prof-type-row">
         <button type="button" class="ptype-btn active" data-ptype="adult"><i class="fas fa-user-lock"></i> Adulto (Completo)</button>
         <button type="button" class="ptype-btn" data-ptype="kids"><i class="fas fa-child"></i> Criança (Só Animações)</button>
       </div>
-      <div id="pe-pin-wrap">
-        <label class="f-lbl">Senha / PIN do Perfil Adulto (opcional)</label>
-        <input class="f-in" type="password" id="pe-pin" maxlength="16" placeholder="Deixe vazio para entrar sem senha">
-      </div>
+      <div id="pe-pin-wrap"><label class="f-lbl">Senha / PIN do Perfil Adulto (opcional)</label><input class="f-in" type="password" id="pe-pin" maxlength="16" placeholder="Deixe vazio para entrar sem senha"></div>
       <label class="f-lbl">Cor da Borda do Perfil</label>
       <div class="swatches" id="pe-border-swatches">
         <button type="button" class="sw active" data-pcol="#ffffff" style="background:#ffffff"></button>
