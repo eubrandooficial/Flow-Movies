@@ -1,6 +1,6 @@
 /* =========================================================
    FLOW MOVIES & ANIME — main.js
-   Classificação Indicativa, Modo Kids Seguro, Layout & Som
+   Modo TV (D-Pad), Busca c/ Teclado Virtual, Kids Seguro & Som
 ========================================================= */
 
 const TRAKT_ID = '-KuK7V0AKxGKrQga25LIor3r52njL40Voi5remeeFsI';
@@ -50,7 +50,6 @@ const KIDS_SAFE_GENRES = new Set(['Animation', 'Family', 'Kids', 'Animação', '
 const KIDS_BLOCK_GENRES = new Set(['Horror', 'Crime', 'Thriller', 'Ecchi', 'Hentai', 'Psychological', 'War', 'Terror', 'Mystery']);
 const KIDS_MATURE_TITLE_RE = /south park|family guy|uma fam[ií]lia da pesada|rick and morty|rick & morty|bojack|american dad|archer|big mouth|hazbin|helluva|invincible|invenc[ií]vel|futurama|robot chicken|sausage party|festa da salsicha|castlevania|arcane|cyberpunk|vox machina|love, death|f is for family|disenchantment|smiling friends|velma|harley quinn|aqua teen|beavis|butt-head|celebrity deathmatch|happy tree|drawn together|boondocks|primal|metalocalypse|venture bros|mr\. pickles|superjail|moral orel|pantheon|scavengers reign|blue eye samurai|devilman|chainsaw man|attack on titan|shingeki|berserk|tokyo ghoul|jujutsu|elfen lied|higurashi|goblin slayer|high school dxd|ecchi|hentai|simpsons/i;
 
-/* TABELA DE CLASSIFICAÇÃO INDICATIVA */
 function parseCert(raw) {
   const c = String(raw || '').trim().toUpperCase();
   if (!c) return null;
@@ -74,11 +73,11 @@ let appMode = localStorage.getItem('flow_mode') || 'streaming';
 let prefLang = localStorage.getItem('flow_lang') || 'dub';
 let catalogLoader = localStorage.getItem('flow_cat_loader') || 'skeleton';
 let maxRatingPref = localStorage.getItem('flow_max_rating') || '18';
+let tvModeEnabled = localStorage.getItem('flow_tv_mode') === '1';
 let selectedGenre = 'all';
 let currentCatalogPool = [];
 let sTm = null;
 let cloudSaveTm = null;
-let lastQ = '';
 let hTm = null;
 let hItems = [];
 let hIdx = 0;
@@ -106,7 +105,7 @@ function toast(msg) {
 }
 
 /* =========================================================
-   SOM LEVE DE CLIQUE (som.mp3)
+   SOM DE CLIQUE (som.mp3)
 ========================================================= */
 let clickSoundEnabled = localStorage.getItem('flow_click_snd') !== '0';
 let clickSoundVol = Number(localStorage.getItem('flow_click_vol') || 0.35);
@@ -129,6 +128,113 @@ document.addEventListener('pointerdown', (e) => {
 }, { passive: true });
 
 /* =========================================================
+   MODO TV (D-PAD / CONTROLE REMOTO)
+========================================================= */
+function setTvMode(on, notify = true) {
+  tvModeEnabled = on;
+  localStorage.setItem('flow_tv_mode', on ? '1' : '0');
+  document.documentElement.classList.toggle('tv-mode', on);
+  if ($('#tgl-tv-mode')) $('#tgl-tv-mode').checked = on;
+  if ($('#tv-mode-pill')) $('#tv-mode-pill').style.display = on ? 'inline-flex' : 'none';
+  if (notify) {
+    toast(on ? 'Modo TV ativado! Use as setas do controle e OK.' : 'Modo TV desativado.');
+    scheduleCloudSave();
+  }
+}
+
+function getFocusableElements() {
+  const openModal = [...$$('.modal.open')].pop();
+  const root = openModal || ($('#search-overlay')?.style.display === 'block' ? $('#search-overlay') : $('#app').classList.contains('active') ? $('#app') : $('#prof-scr'));
+  const sel = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), .card, .p-card, .ep, .cast-item, .actor-film-card, .cur-av, [tabindex="0"]';
+  return [...root.querySelectorAll(sel)].filter((el) => {
+    if (el.offsetParent === null) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  });
+}
+
+function moveFocusDirection(dir) {
+  const list = getFocusableElements();
+  if (!list.length) return;
+  const cur = document.activeElement;
+  if (!cur || !list.includes(cur)) { list[0].focus(); return; }
+
+  const cr = cur.getBoundingClientRect();
+  const cx = cr.left + cr.width / 2;
+  const cy = cr.top + cr.height / 2;
+  let best = null;
+  let bestScore = Infinity;
+
+  list.forEach((el) => {
+    if (el === cur) return;
+    const er = el.getBoundingClientRect();
+    const ex = er.left + er.width / 2;
+    const ey = er.top + er.height / 2;
+    const dx = ex - cx;
+    const dy = ey - cy;
+
+    let valid = false;
+    let primary = 0;
+    let secondary = 0;
+    if (dir === 'right' && dx > 8) { valid = true; primary = dx; secondary = Math.abs(dy); }
+    else if (dir === 'left' && dx < -8) { valid = true; primary = -dx; secondary = Math.abs(dy); }
+    else if (dir === 'down' && dy > 8) { valid = true; primary = dy; secondary = Math.abs(dx); }
+    else if (dir === 'up' && dy < -8) { valid = true; primary = -dy; secondary = Math.abs(dx); }
+
+    if (!valid) return;
+    const score = primary + secondary * 2.4;
+    if (score < bestScore) { bestScore = score; best = el; }
+  });
+
+  if (best) {
+    best.focus({ preventScroll: true });
+    best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    playClickSound();
+  }
+}
+
+function setupTVNavigation() {
+  document.addEventListener('keydown', (e) => {
+    const k = e.key;
+    const tag = document.activeElement?.tagName;
+    const inText = tag === 'INPUT' || tag === 'TEXTAREA';
+
+    if (k === 'MediaPlayPause' && $('#watch-view').style.display !== 'none') {
+      e.preventDefault(); $('#ctrl-reload')?.click(); return;
+    }
+    if (k === 'MediaRewind' || k === 'ChannelDown') {
+      if ($('#watch-view').style.display !== 'none') { e.preventDefault(); $('#ctrl-prev-ep')?.click(); }
+      return;
+    }
+    if (k === 'MediaFastForward' || k === 'ChannelUp') {
+      if ($('#watch-view').style.display !== 'none') { e.preventDefault(); $('#ctrl-next-ep')?.click(); }
+      return;
+    }
+
+    if (k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || (k === 'Backspace' && !inText)) {
+      const openModal = [...$$('.modal.open')].pop();
+      if (openModal) { openModal.classList.remove('open'); e.preventDefault(); return; }
+      if ($('#search-overlay')?.style.display === 'block') { closeSearchOverlay(); e.preventDefault(); return; }
+      if ($('#watch-view')?.style.display !== 'none') { closeWatchView(); e.preventDefault(); return; }
+    }
+
+    if (!tvModeEnabled) return;
+
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) {
+      if (inText && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
+      e.preventDefault();
+      moveFocusDirection(k.replace('Arrow', '').toLowerCase());
+    } else if (k === 'Enter' && !inText) {
+      const ae = document.activeElement;
+      if (ae && ae !== document.body && ae.tagName !== 'BUTTON' && ae.tagName !== 'A') {
+        e.preventDefault();
+        ae.click();
+      }
+    }
+  });
+}
+
+/* =========================================================
    TEMAS, LAYOUT & NUVEM
 ========================================================= */
 function scheduleCloudSave() {
@@ -146,6 +252,7 @@ function scheduleCloudSave() {
         nav: localStorage.getItem('flow_nav_style') || 'fixed',
         gap: localStorage.getItem('flow_grid_gap') || 'normal',
         maxRating: maxRatingPref,
+        tvMode: tvModeEnabled,
         lang: prefLang,
         dens: localStorage.getItem('flow_dens') || 'normal',
         rad: localStorage.getItem('flow_rad') || 'smooth',
@@ -180,17 +287,78 @@ function applyMode(mode, reload = true) {
   localStorage.setItem('flow_mode', mode);
   document.body.dataset.mode = mode;
   $$('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
-
   const isA = mode === 'anime';
   $('#nav-shows').textContent = isA ? 'Em Exibição' : 'Séries';
   $('#bnav-shows span').textContent = isA ? 'Lançando' : 'Séries';
   $('#s-in').placeholder = isA ? 'Buscar animes...' : 'Buscar filmes ou séries...';
-
   renderFunnelPills();
   if (reload && $('#app').classList.contains('active')) {
+    closeSearchOverlay();
     if (typeof closeWatchView === 'function') closeWatchView();
     switchTab('movies');
   }
+}
+
+/* =========================================================
+   BUSCA COM TECLADO VIRTUAL (#search-overlay)
+========================================================= */
+let vkBuilt = false;
+function buildVirtualKeyboard() {
+  if (vkBuilt) return;
+  vkBuilt = true;
+  const kb = $('#virtual-kb');
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
+  let html = '';
+  for (let i = 0; i < chars.length; i += 6) {
+    html += '<div class="vk-row">' + chars.slice(i, i + 6).map((ch) => `<button type="button" class="vk-key" data-vk="${ch}">${ch}</button>`).join('') + '</div>';
+  }
+  html += `
+    <div class="vk-row-actions">
+      <button type="button" class="vk-key" data-vk="SPACE"><i class="fas fa-arrows-alt-h"></i> Espaço</button>
+      <button type="button" class="vk-key" data-vk="BACK"><i class="fas fa-backspace"></i></button>
+      <button type="button" class="vk-key" data-vk="CLR">Limpar</button>
+      <button type="button" class="vk-key act" data-vk="GO">Buscar</button>
+    </div>`;
+  kb.innerHTML = html;
+
+  kb.querySelectorAll('.vk-key').forEach((btn) => {
+    btn.onclick = () => {
+      const inp = $('#s-in');
+      const v = btn.dataset.vk;
+      if (v === 'SPACE') inp.value += ' ';
+      else if (v === 'BACK') inp.value = inp.value.slice(0, -1);
+      else if (v === 'CLR') inp.value = '';
+      else if (v === 'GO') { doSearch(inp.value.trim()); return; }
+      else inp.value += v.toLowerCase();
+
+      $('#s-clr').classList.toggle('show', inp.value.length > 0);
+      clearTimeout(sTm);
+      if (inp.value.trim().length >= 2) sTm = setTimeout(() => doSearch(inp.value.trim()), 350);
+      else $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar títulos.</div>';
+    };
+  });
+}
+
+function openSearchOverlay() {
+  buildVirtualKeyboard();
+  if (typeof closeWatchView === 'function') closeWatchView();
+  $('#browse-view').style.display = 'none';
+  $('#search-overlay').style.display = 'block';
+  document.body.classList.add('in-search');
+  if (tvModeEnabled) {
+    $('#virtual-kb').classList.remove('hidden');
+    $('#vk-toggle-btn').classList.add('active');
+    $('#virtual-kb .vk-key')?.focus();
+  } else {
+    setTimeout(() => $('#s-in').focus(), 80);
+  }
+}
+
+function closeSearchOverlay() {
+  if ($('#search-overlay').style.display === 'none') return;
+  $('#search-overlay').style.display = 'none';
+  document.body.classList.remove('in-search');
+  $('#browse-view').style.display = 'block';
 }
 
 /* =========================================================
@@ -203,7 +371,6 @@ function renderFunnelPills() {
   let list = appMode === 'anime' ? ANIME_GENRES : STREAM_GENRES;
   if (kids) list = list.filter((g) => g.id === 'all' || KIDS_SAFE_GENRES.has(g.id));
   wrap.innerHTML = '';
-
   list.forEach((g) => {
     const b = document.createElement('button');
     b.className = 'genre-pill' + (selectedGenre === g.id ? ' active' : '');
@@ -231,24 +398,20 @@ async function pickRandomTitle() {
       : await smartCat('/movies/trending', 'movie', 'movie', 'top').catch(() => []);
     pool = pool.filter(isAllowedItem);
   }
-  if (!pool.length) return toast('Nenhum título disponível para sortear agora.');
+  if (!pool.length) return toast('Nenhum título disponível para sortear.');
   const pick = pool[Math.floor(Math.random() * pool.length)];
   toast(`Sorteado: ${pick.title}`);
   openWatchView(pick, true);
 }
 
 /* =========================================================
-   PERFIS & FILTRO RIGOROSO DE CLASSIFICAÇÃO INDICATIVA
+   PERFIS & CLASSIFICAÇÃO INDICATIVA
 ========================================================= */
 function loadP() {
   profiles = JSON.parse(localStorage.getItem('flow_movies_profiles') || '[]');
   profiles.forEach((p) => {
-    p.isKids = Boolean(p.isKids);
-    p.pin = p.pin || '';
-    p.borderColor = p.borderColor || '#ffffff';
-    p.favorites = p.favorites || [];
-    p.watchlist = p.watchlist || [];
-    p.continueWatching = p.continueWatching || [];
+    p.isKids = Boolean(p.isKids); p.pin = p.pin || ''; p.borderColor = p.borderColor || '#ffffff';
+    p.favorites = p.favorites || []; p.watchlist = p.watchlist || []; p.continueWatching = p.continueWatching || [];
   });
 }
 
@@ -261,76 +424,54 @@ function isAllowedItem(item) {
   const genres = (item.genres || []).map((g) => String(g));
   const cert = parseCert(item.certification);
   const maxAge = isKidsMode() ? 10 : (RATING_LIMIT_AGE[maxRatingPref] ?? 18);
-
   if (cert && cert.age > maxAge) return false;
-
   if (isKidsMode()) {
     if (KIDS_MATURE_TITLE_RE.test(title)) return false;
     if (genres.some((g) => KIDS_BLOCK_GENRES.has(g))) return false;
     if (item.type === 'anime') return true;
-    // Em modo Kids, se já sabemos os gêneros e não tem Animation/Family/Kids, bloqueia
     if (genres.length && !genres.some((g) => /animation|family|kids|animação|família/i.test(g))) return false;
   }
   return true;
 }
 
 const inList = (list, item) =>
-  list.some((e) =>
-    typeof e === 'object' && e
-      ? uid(e) === uid(item) || (item.imdbId && e.imdbId === item.imdbId) || (item.anilistId && e.anilistId === item.anilistId)
-      : item.tmdbId && e === item.tmdbId
-  );
+  list.some((e) => (typeof e === 'object' && e ? uid(e) === uid(item) || (item.imdbId && e.imdbId === item.imdbId) || (item.anilistId && e.anilistId === item.anilistId) : item.tmdbId && e === item.tmdbId));
 
 function togList(key, item) {
-  const p = curP();
-  if (!p) return false;
+  const p = curP(); if (!p) return false;
   const exists = inList(p[key], item);
-  if (exists) {
-    p[key] = p[key].filter((e) => (typeof e === 'object' && e ? uid(e) !== uid(item) : e !== item.tmdbId));
-  } else {
-    p[key].unshift({
-      uid: uid(item), imdbId: item.imdbId || null, tmdbId: item.tmdbId || null,
-      anilistId: item.anilistId || null, malId: item.malId || null,
-      type: item.type || 'movie', format: item.format || '', episodes: item.episodes || null,
-      title: item.title, year: item.year || '', poster: item.poster || PH,
-      backdrop: item.backdrop || '', rating: item.rating || '', overview: item.overview || '',
-      genres: item.genres || [], certification: item.certification || ''
-    });
-  }
+  if (exists) p[key] = p[key].filter((e) => (typeof e === 'object' && e ? uid(e) !== uid(item) : e !== item.tmdbId));
+  else p[key].unshift({
+    uid: uid(item), imdbId: item.imdbId || null, tmdbId: item.tmdbId || null, anilistId: item.anilistId || null, malId: item.malId || null,
+    type: item.type || 'movie', format: item.format || '', episodes: item.episodes || null,
+    title: item.title, year: item.year || '', poster: item.poster || PH, backdrop: item.backdrop || '', rating: item.rating || '',
+    overview: item.overview || '', genres: item.genres || [], certification: item.certification || ''
+  });
   saveP();
   return !exists;
 }
 
-function getCWEntry(item) {
-  const p = curP();
-  return p ? p.continueWatching.find((e) => uid(e) === uid(item)) || null : null;
-}
+function getCWEntry(item) { const p = curP(); return p ? p.continueWatching.find((e) => uid(e) === uid(item)) || null : null; }
 
 function addCW(item, extra = {}) {
-  const p = curP();
-  if (!p) return;
+  const p = curP(); if (!p) return;
   const prev = getCWEntry(item) || {};
   p.continueWatching = p.continueWatching.filter((e) => uid(e) !== uid(item));
   p.continueWatching.unshift({
-    uid: uid(item), imdbId: item.imdbId || null, tmdbId: item.tmdbId || null,
-    anilistId: item.anilistId || null, malId: item.malId || null,
+    uid: uid(item), imdbId: item.imdbId || null, tmdbId: item.tmdbId || null, anilistId: item.anilistId || null, malId: item.malId || null,
     type: item.type || 'movie', format: item.format || '', episodes: item.episodes || null,
-    title: item.title, year: item.year || '', poster: item.poster || PH,
-    backdrop: item.backdrop || '', rating: item.rating || '', overview: item.overview || '',
-    genres: item.genres || [], certification: item.certification || '',
+    title: item.title, year: item.year || '', poster: item.poster || PH, backdrop: item.backdrop || '', rating: item.rating || '',
+    overview: item.overview || '', genres: item.genres || [], certification: item.certification || '',
     resumeTime: prev.resumeTime || '', resumeNote: prev.resumeNote || '', ...extra
   });
   if (p.continueWatching.length > 18) p.continueWatching.pop();
   saveP();
 }
 
-function updateResumePoint(item, timeStr, noteStr, extra = {}) {
-  addCW(item, { ...extra, resumeTime: timeStr, resumeNote: noteStr });
-}
+function updateResumePoint(item, timeStr, noteStr, extra = {}) { addCW(item, { ...extra, resumeTime: timeStr, resumeNote: noteStr }); }
 
 function enterProfile(p) {
-  curPid = p.id;
-  selectedGenre = 'all';
+  curPid = p.id; selectedGenre = 'all';
   $('#prof-scr').style.display = 'none';
   $('#app').classList.add('active');
   $('#cur-av').src = p.photo || AVS[0];
@@ -351,8 +492,7 @@ function requestProfileAccess(p, onSuccess) {
 }
 
 function renderP() {
-  const g = $('#p-grid');
-  g.innerHTML = '';
+  const g = $('#p-grid'); g.innerHTML = '';
   if (!profiles.length) {
     profiles.push(
       { id: 'p_adult', name: 'Principal', photo: AVS[0], isKids: false, pin: '', borderColor: '#ffffff', favorites: [], watchlist: [], continueWatching: [] },
@@ -361,8 +501,7 @@ function renderP() {
     saveP();
   }
   profiles.forEach((p) => {
-    const d = document.createElement('div');
-    d.className = 'p-card';
+    const d = document.createElement('div'); d.className = 'p-card'; d.tabIndex = 0;
     d.innerHTML = `
       <div class="p-av-w" style="border-color:${esc(p.borderColor || '#ffffff')}">
         <img src="${esc(p.photo || AVS[0])}" alt="${esc(p.name)}">
@@ -370,13 +509,12 @@ function renderP() {
         ${p.isKids ? '<span class="p-tag">INFANTIL</span>' : ''}
       </div>
       <div class="p-name">${esc(p.name)}</div>
-      <button class="p-edit">Editar</button>
-    `;
-    const im = d.querySelector('img');
-    im.onerror = () => { im.src = AVS[0]; };
+      <button class="p-edit">Editar</button>`;
+    const im = d.querySelector('img'); im.onerror = () => { im.src = AVS[0]; };
     const tryEnter = () => requestProfileAccess(p, enterProfile);
     d.querySelector('.p-av-w').onclick = tryEnter;
     d.querySelector('.p-name').onclick = tryEnter;
+    d.onkeydown = (e) => { if (e.key === 'Enter') tryEnter(); };
     d.querySelector('.p-edit').onclick = (e) => { e.stopPropagation(); requestProfileAccess(p, () => openPE(p.id)); };
     g.appendChild(d);
   });
@@ -406,44 +544,33 @@ function openPE(id) {
 }
 
 /* =========================================================
-   APIs STREAMING & ANIME (COM CLASSIFICAÇÃO INDICATIVA)
+   APIs STREAMING & ANIME
 ========================================================= */
 const normT = (r, tp = 'movie') => {
-  const o = r.movie || r.show || r;
-  const im = o.ids?.imdb || null, tm = o.ids?.tmdb || null;
+  const o = r.movie || r.show || r, im = o.ids?.imdb || null, tm = o.ids?.tmdb || null;
   return {
-    uid: im || (tm ? `tmdb-${tm}` : `tk-${o.ids?.trakt}`),
-    imdbId: im, tmdbId: tm, type: r.show ? 'series' : tp,
+    uid: im || (tm ? `tmdb-${tm}` : `tk-${o.ids?.trakt}`), imdbId: im, tmdbId: tm, type: r.show ? 'series' : tp,
     title: o.title || 'Sem Título', year: o.year || '', overview: o.overview || '',
-    rating: o.rating ? Number(o.rating).toFixed(1) : '',
-    genres: o.genres || [], certification: o.certification || '',
+    rating: o.rating ? Number(o.rating).toFixed(1) : '', genres: o.genres || [], certification: o.certification || '',
     poster: null, backdrop: null
   };
 };
 
 const normC = (m, tp = 'movie') => {
-  const t = m.type === 'series' ? 'series' : tp;
-  const im = m.imdb_id || (String(m.id).startsWith('tt') ? m.id : null);
+  const t = m.type === 'series' ? 'series' : tp, im = m.imdb_id || (String(m.id).startsWith('tt') ? m.id : null);
   return {
     uid: im || m.id, imdbId: im, tmdbId: null, type: t,
     title: m.name || 'Sem Título', year: m.releaseInfo ? String(m.releaseInfo).split('–')[0] : '',
-    overview: m.description || '', rating: m.imdbRating || '', genres: m.genres || [],
-    certification: m.certification || '',
-    poster: m.poster || null, backdrop: m.background || null,
-    cast: m.cast || [], director: m.director || [], runtime: m.runtime || '', videos: m.videos || []
+    overview: m.description || '', rating: m.imdbRating || '', genres: m.genres || [], certification: m.certification || '',
+    poster: m.poster || null, backdrop: m.background || null, cast: m.cast || [], director: m.director || [], runtime: m.runtime || '', videos: m.videos || []
   };
 };
 
 async function fTrakt(path) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 4500);
   try {
-    const r = await fetch(TRAKT + path, {
-      signal: c.signal,
-      headers: { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': TRAKT_ID }
-    });
-    clearTimeout(t);
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
+    const r = await fetch(TRAKT + path, { signal: c.signal, headers: { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': TRAKT_ID } });
+    clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json();
   } catch (e) { clearTimeout(t); throw e; }
 }
 
@@ -451,38 +578,28 @@ async function fCineCat(tp, cat = 'top', q = null, genre = null) {
   let u = `${CINE}/catalog/${tp}/${cat}.json`;
   if (q) u = `${CINE}/catalog/${tp}/${cat}/search=${encodeURIComponent(q)}.json`;
   else if (genre) u = `${CINE}/catalog/${tp}/${cat}/genre=${encodeURIComponent(genre)}.json`;
-  const r = await fetch(u), d = await r.json();
+  const d = await (await fetch(u)).json();
   return (d.metas || []).slice(0, 28).map((m) => normC(m, tp));
 }
 
 async function fMeta(im, tp = 'movie') {
-  if (!im) return null;
-  const k = `${tp}:${im}`;
+  if (!im) return null; const k = `${tp}:${im}`;
   if (cache.has(k)) return cache.get(k);
   try {
-    const r = await fetch(`${CINE}/meta/${tp}/${im}.json`), d = await r.json();
+    const d = await (await fetch(`${CINE}/meta/${tp}/${im}.json`)).json();
     if (d?.meta) { const n = normC(d.meta, tp); cache.set(k, n); return n; }
   } catch (_) {}
   return null;
 }
 
 async function smartCat(tpPath, tp, cTp, cCat, genreObj = null) {
-  const kids = isKidsMode();
-  const gTrakt = kids ? 'animation' : genreObj?.trakt;
-  const gCine = kids ? 'Animation' : genreObj?.cine;
-  const params = ['extended=full'];
-  if (gTrakt) params.push(`genres=${gTrakt}`);
-  if (kids) params.push('certifications=g,pg,tv-y,tv-y7,tv-g');
-  const sep = tpPath.includes('?') ? '&' : '?';
-
+  const kids = isKidsMode(), gTrakt = kids ? 'animation' : genreObj?.trakt, gCine = kids ? 'Animation' : genreObj?.cine;
+  const params = ['extended=full']; if (gTrakt) params.push(`genres=${gTrakt}`); if (kids) params.push('certifications=g,pg,tv-y,tv-y7,tv-g');
   try {
-    const r = await fTrakt(`${tpPath}${sep}${params.join('&')}`);
-    if (Array.isArray(r) && r.length) {
-      return r.slice(0, 28).map((x) => normT(x, tp)).filter(isAllowedItem);
-    }
+    const r = await fTrakt(`${tpPath}${tpPath.includes('?') ? '&' : '?'}${params.join('&')}`);
+    if (Array.isArray(r) && r.length) return r.slice(0, 28).map((x) => normT(x, tp)).filter(isAllowedItem);
   } catch (_) {}
-  const fallback = await fCineCat(cTp, cCat, null, gCine);
-  return fallback.filter(isAllowedItem);
+  return (await fCineCat(cTp, cCat, null, gCine)).filter(isAllowedItem);
 }
 
 const ANI_Q = `query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$search:String,$genres:[String],$exclude:[String]){
@@ -497,24 +614,16 @@ const ANI_Q = `query($sort:[MediaSort],$status:MediaStatus,$format:MediaFormat,$
 }`;
 
 function normAni(m) {
-  const eps = m.episodes || (m.nextAiringEpisode ? Math.max(1, m.nextAiringEpisode.episode - 1) : m.format === 'MOVIE' ? 1 : 12);
-  const genres = m.genres || [];
+  const eps = m.episodes || (m.nextAiringEpisode ? Math.max(1, m.nextAiringEpisode.episode - 1) : m.format === 'MOVIE' ? 1 : 12), genres = m.genres || [];
   const cert = genres.some((g) => /Horror|Ecchi/i.test(g)) ? '16' : genres.some((g) => /Action|Thriller|Psychological/i.test(g)) ? '12' : 'L';
-  const castList = (m.characters?.edges || []).map((ed) => ({
-    name: ed.node?.name?.full || 'Desconhecido',
-    role: ed.role === 'MAIN' ? 'Principal' : 'Elenco',
-    photo: ed.node?.image?.medium || null
-  }));
   return {
-    uid: `ani-${m.id}`, anilistId: m.id, malId: m.idMal || null,
-    type: 'anime', format: m.format || 'TV', episodes: eps,
+    uid: `ani-${m.id}`, anilistId: m.id, malId: m.idMal || null, type: 'anime', format: m.format || 'TV', episodes: eps,
     title: m.title?.english || m.title?.romaji || 'Sem Título', year: m.seasonYear || '',
-    overview: (m.description || '').replace(/<[^>]+>/g, ''),
-    rating: m.averageScore ? (m.averageScore / 10).toFixed(1) : '',
-    genres, certification: cert, studio: m.studios?.nodes?.[0]?.name || '', castList,
+    overview: (m.description || '').replace(/<[^>]+>/g, ''), rating: m.averageScore ? (m.averageScore / 10).toFixed(1) : '',
+    genres, certification: cert, studio: m.studios?.nodes?.[0]?.name || '',
+    castList: (m.characters?.edges || []).map((ed) => ({ name: ed.node?.name?.full || 'Desconhecido', role: ed.role === 'MAIN' ? 'Principal' : 'Elenco', photo: ed.node?.image?.medium || null })),
     trailerUrl: m.trailer?.site === 'youtube' ? `https://www.youtube.com/watch?v=${m.trailer.id}` : null,
-    poster: m.coverImage?.extraLarge || m.coverImage?.large || PH,
-    backdrop: m.bannerImage || m.coverImage?.extraLarge || PH
+    poster: m.coverImage?.extraLarge || m.coverImage?.large || PH, backdrop: m.bannerImage || m.coverImage?.extraLarge || PH
   };
 }
 
@@ -522,21 +631,16 @@ async function fetchAniList(vars = {}) {
   const finalVars = { ...vars };
   if (isKidsMode()) finalVars.exclude = ['Ecchi', 'Horror', 'Psychological', 'Thriller', 'Hentai', 'Drama'];
   try {
-    const r = await fetch(ANILIST, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ query: ANI_Q, variables: finalVars })
-    });
+    const r = await fetch(ANILIST, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ query: ANI_Q, variables: finalVars }) });
     if (!r.ok) throw new Error(r.status);
     return ((await r.json()).data?.Page?.media || []).map(normAni).filter(isAllowedItem);
   } catch (_) {
     const u = finalVars.search ? `${JIKAN}/anime?q=${encodeURIComponent(finalVars.search)}&sfw=true&limit=24` : `${JIKAN}/top/anime?sfw=true&limit=24`;
     const d = await (await fetch(u)).json();
     return (d.data || []).map((x) => ({
-      uid: `mal-${x.mal_id}`, anilistId: null, malId: x.mal_id,
-      type: 'anime', format: (x.type || 'TV').toUpperCase(), episodes: x.episodes || 12,
-      title: x.title_english || x.title, year: x.year || '', overview: x.synopsis || '',
-      rating: x.score ? String(x.score) : '', genres: (x.genres || []).map((g) => g.name),
-      certification: '12', castList: [],
+      uid: `mal-${x.mal_id}`, anilistId: null, malId: x.mal_id, type: 'anime', format: (x.type || 'TV').toUpperCase(), episodes: x.episodes || 12,
+      title: x.title_english || x.title, year: x.year || '', overview: x.synopsis || '', rating: x.score ? String(x.score) : '',
+      genres: (x.genres || []).map((g) => g.name), certification: '12', castList: [],
       poster: x.images?.jpg?.large_image_url || PH, backdrop: x.images?.jpg?.large_image_url || PH
     })).filter(isAllowedItem);
   }
@@ -548,48 +652,35 @@ async function resolveAniMap(item) {
   try {
     const r = await fetch(`https://api.ani.zip/mappings?anilist_id=${item.anilistId}`);
     if (r.ok) {
-      const m = (await r.json()).mappings || {};
-      const mp = { imdbId: m.imdb_id || null, tmdbId: m.themoviedb_id || null, malId: item.malId || m.mal_id || null };
-      aniMapCache.set(item.anilistId, mp);
-      return { ...item, ...mp };
+      const m = (await r.json()).mappings || {}, mp = { imdbId: m.imdb_id || null, tmdbId: m.themoviedb_id || null, malId: item.malId || m.mal_id || null };
+      aniMapCache.set(item.anilistId, mp); return { ...item, ...mp };
     }
   } catch (_) {}
   return item;
 }
 
 /* =========================================================
-   HERO BANNER
+   HERO BANNER & CATÁLOGO
 ========================================================= */
 async function renderHero(items) {
-  clearInterval(hTm);
-  const sl = $('#hero-slot');
+  clearInterval(hTm); const sl = $('#hero-slot');
   if (!items?.length) { sl.innerHTML = ''; return; }
   currentCatalogPool = items;
-  hItems = await Promise.all(
-    items.slice(0, 5).map(async (i) =>
-      i.type !== 'anime' && i.imdbId && (!i.backdrop || !i.overview)
-        ? { ...i, ...((await fMeta(i.imdbId, i.type)) || {}), tmdbId: i.tmdbId, certification: i.certification }
-        : i
-    )
-  );
-  hIdx = 0;
-  paintHero(hItems[0], 0);
-  if (hItems.length > 1 && localStorage.getItem('flow_hero_auto') !== '0') {
-    hTm = setInterval(() => { hIdx = (hIdx + 1) % hItems.length; paintHero(hItems[hIdx], hIdx); }, 7500);
-  }
+  hItems = await Promise.all(items.slice(0, 5).map(async (i) => i.type !== 'anime' && i.imdbId && (!i.backdrop || !i.overview) ? { ...i, ...((await fMeta(i.imdbId, i.type)) || {}), tmdbId: i.tmdbId, certification: i.certification } : i));
+  hIdx = 0; paintHero(hItems[0], 0);
+  if (hItems.length > 1 && localStorage.getItem('flow_hero_auto') !== '0') hTm = setInterval(() => { hIdx = (hIdx + 1) % hItems.length; paintHero(hItems[hIdx], hIdx); }, 7500);
 }
 
 function paintHero(i, idx) {
   const sl = $('#hero-slot'), inL = curP() ? inList(curP().watchlist, i) : false;
   const tag = isKidsMode() ? 'ANIMAÇÃO' : i.type === 'anime' ? 'ANIME' : i.type === 'series' ? 'SÉRIE' : 'FILME';
   const cert = parseCert(i.certification);
-
   sl.innerHTML = `
     <div class="hero">
       <img class="h-bg" src="${esc(i.backdrop || i.poster || PH)}" alt="">
       <div class="hero-scrim"></div>
       <div class="hero-in">
-        <div class="h-badge"><b>TOP ${idx + 1}</b><span>${tag} • 1080P</span></div>
+        <div class="h-badge"><b>TOP ${idx + 1}</b><span>${tag}</span></div>
         <h1 class="h-title">${esc(i.title)}</h1>
         <div class="h-meta">
           ${cert ? `<span class="cert-pill ${cert.cls}">${cert.code}</span>` : ''}
@@ -597,55 +688,41 @@ function paintHero(i, idx) {
           <span>${esc(i.year)}</span>
           <span>${esc((i.genres || []).slice(0, 3).join(' • '))}</span>
         </div>
-        <p class="h-ov">${esc(i.overview || 'Assista agora em alta definição no Flow Movies.')}</p>
+        <p class="h-ov">${esc(i.overview || 'Assista agora no Flow Movies.')}</p>
         <div class="h-btns">
-          <button class="btn-hp" id="hp"><i class="fas fa-play"></i> Assistir Agora</button>
+          <button class="btn-hp" id="hp"><i class="fas fa-play"></i> Assistir</button>
           <button class="btn-hs" id="hl"><i class="fas ${inL ? 'fa-check' : 'fa-plus'}"></i> Minha Lista</button>
         </div>
       </div>
       <div class="h-dots">${hItems.map((_, n) => `<button class="${n === idx ? 'active' : ''}" data-i="${n}"></button>`).join('')}</div>
     </div>`;
-
   sl.querySelector('#hp').onclick = () => openWatchView(i, true);
-  sl.querySelector('#hl').onclick = (e) => {
-    const a = togList('watchlist', i);
-    e.currentTarget.innerHTML = `<i class="fas ${a ? 'fa-check' : 'fa-plus'}"></i> Minha Lista`;
-    toast(a ? 'Salvo na lista!' : 'Removido da lista.');
-  };
+  sl.querySelector('#hl').onclick = (e) => { const a = togList('watchlist', i); e.currentTarget.innerHTML = `<i class="fas ${a ? 'fa-check' : 'fa-plus'}"></i> Minha Lista`; toast(a ? 'Salvo na lista!' : 'Removido.'); };
   sl.querySelectorAll('.h-dots button').forEach((b) => { b.onclick = () => { hIdx = +b.dataset.i; paintHero(hItems[hIdx], hIdx); }; });
 }
 
-/* =========================================================
-   NAVEGAÇÃO, CATÁLOGO, MAIS CURTIDOS & BUSCA
-========================================================= */
 function switchTab(t) {
+  closeSearchOverlay();
   if (typeof closeWatchView === 'function') closeWatchView();
   curTab = t;
   $$('.b-nav button, .d-nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
-  if ($('#s-in').value) { $('#s-in').value = ''; $('#s-clr').classList.remove('show'); lastQ = ''; }
   loadTab(t);
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function showCatalogLoading(el, label = 'Carregando títulos...') {
-  if (catalogLoader === 'fade') {
-    el.innerHTML = `<div class="title-fade-loader"><div class="tfl-word">${esc(label)}</div><div class="tfl-sub">Preparando catálogo...</div></div>`;
-  } else {
-    el.innerHTML = `<div class="grid" style="margin-top:20px">${'<div class="skel"></div>'.repeat(10)}</div>`;
-  }
+  if (catalogLoader === 'fade') el.innerHTML = `<div class="title-fade-loader"><div class="tfl-word">${esc(label)}</div><div class="tfl-sub">Preparando catálogo...</div></div>`;
+  else el.innerHTML = `<div class="grid" style="margin-top:20px">${'<div class="skel"></div>'.repeat(10)}</div>`;
 }
 
 async function loadTab(t) {
   const m = $('#main'), hs = $('#hero-slot');
   if (t === 'mylist') { hs.innerHTML = ''; clearInterval(hTm); return renderMyList(); }
-
   if (t === 'liked') {
     hs.innerHTML = ''; clearInterval(hTm); showCatalogLoading(m, 'Mais Curtidos');
     try {
-      const raw = window.FlowFB ? await window.FlowFB.getMostLiked(24) : [];
-      const liked = raw.filter(isAllowedItem);
-      currentCatalogPool = liked;
-      renderGrid(liked, m, 'Mais Curtidos pela Comunidade', 'fa-thumbs-up');
+      const liked = (window.FlowFB ? await window.FlowFB.getMostLiked(24) : []).filter(isAllowedItem);
+      currentCatalogPool = liked; renderGrid(liked, m, 'Mais Curtidos pela Comunidade', 'fa-thumbs-up');
     } catch (_) { m.innerHTML = '<div class="empty">Nenhuma curtida registrada ainda.</div>'; }
     return;
   }
@@ -657,17 +734,9 @@ async function loadTab(t) {
   try {
     if (appMode === 'anime') {
       const gVars = gObj?.ani ? { genres: [gObj.ani] } : {};
-      if (gObj) {
-        const its = await fetchAniList({ sort: ['POPULARITY_DESC'], ...gVars });
-        renderHero(its); renderGrid(its, m, `Animes: ${gObj.label}`, 'fa-filter'); return;
-      }
+      if (gObj) { const its = await fetchAniList({ sort: ['POPULARITY_DESC'], ...gVars }); renderHero(its); renderGrid(its, m, `Animes: ${gObj.label}`, 'fa-filter'); return; }
       if (t === 'movies') {
-        const [tr, air, pop, mov] = await Promise.all([
-          fetchAniList({ sort: ['TRENDING_DESC'] }),
-          fetchAniList({ sort: ['POPULARITY_DESC'], status: 'RELEASING' }),
-          fetchAniList({ sort: ['SCORE_DESC'] }),
-          fetchAniList({ sort: ['POPULARITY_DESC'], format: 'MOVIE' })
-        ]);
+        const [tr, air, pop, mov] = await Promise.all([fetchAniList({ sort: ['TRENDING_DESC'] }), fetchAniList({ sort: ['POPULARITY_DESC'], status: 'RELEASING' }), fetchAniList({ sort: ['SCORE_DESC'] }), fetchAniList({ sort: ['POPULARITY_DESC'], format: 'MOVIE' })]);
         renderHero(tr); m.innerHTML = '';
         const cw = (curP()?.continueWatching || []).filter((x) => x.type === 'anime' && isAllowedItem(x));
         if (cw.length) addRow(m, 'Continuar Assistindo', 'fa-history', cw);
@@ -698,9 +767,7 @@ async function loadTab(t) {
         addRow(m, 'Filmes de Animação', 'fa-film', animMovies);
         addRow(m, 'Desenhos e Séries Infantis', 'fa-tv', animSeries);
         addRow(m, 'Para Toda a Família', 'fa-star', animPopular);
-      } else {
-        renderGrid(list, m, t === 'shows' ? 'Desenhos e Séries Infantis' : 'Animações Populares', 'fa-shield-alt');
-      }
+      } else renderGrid(list, m, t === 'shows' ? 'Desenhos e Séries Infantis' : 'Animações Populares', 'fa-shield-alt');
       return;
     }
 
@@ -712,10 +779,8 @@ async function loadTab(t) {
 
     if (t === 'movies') {
       const [mv, pop, rel, sh, mostLiked] = await Promise.all([
-        smartCat('/movies/trending', 'movie', 'movie', 'top'),
-        smartCat('/movies/watched/weekly', 'movie', 'movie', 'imdbRating'),
-        smartCat('/movies/anticipated', 'movie', 'movie', 'year'),
-        smartCat('/shows/trending', 'series', 'series', 'top'),
+        smartCat('/movies/trending', 'movie', 'movie', 'top'), smartCat('/movies/watched/weekly', 'movie', 'movie', 'imdbRating'),
+        smartCat('/movies/anticipated', 'movie', 'movie', 'year'), smartCat('/shows/trending', 'series', 'series', 'top'),
         window.FlowFB ? window.FlowFB.getMostLiked(12).catch(() => []) : Promise.resolve([])
       ]);
       const safeLiked = mostLiked.filter(isAllowedItem);
@@ -732,10 +797,7 @@ async function loadTab(t) {
       const cfg = { shows: ['/shows/trending', 'series', 'series', 'top', 'Séries em Alta', 'fa-tv'], popular: ['/movies/watched/weekly', 'movie', 'movie', 'imdbRating', 'Mais Populares', 'fa-fire'] }[t] || ['/movies/trending', 'movie', 'movie', 'top', 'Filmes', 'fa-film'];
       const its = await smartCat(cfg[0], cfg[1], cfg[2], cfg[3]); renderHero(its); renderGrid(its, m, cfg[4], cfg[5]);
     }
-  } catch (_) {
-    hs.innerHTML = '';
-    m.innerHTML = '<div class="empty">Erro ao carregar catálogo. Tente novamente.</div>';
-  }
+  } catch (_) { hs.innerHTML = ''; m.innerHTML = '<div class="empty">Erro ao carregar catálogo.</div>'; }
 }
 
 function addRow(c, tit, ico, its, t10 = false) {
@@ -754,9 +816,9 @@ function addRow(c, tit, ico, its, t10 = false) {
   c.appendChild(s);
 }
 
-function renderGrid(its, c, tit, ico = 'fa-film') {
-  currentCatalogPool = its;
-  c.innerHTML = `<h2 class="sec-t"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="grid ${catalogLoader === 'fade' ? 'fade-stagger' : 'fade-in'}"></div>`;
+function renderGrid(its, c, tit, ico = 'fa-film', isSearchArea = false) {
+  if (!isSearchArea) currentCatalogPool = its;
+  c.innerHTML = `<h2 class="sec-t" style="margin-top:0;"><i class="fas ${ico}"></i> ${esc(tit)}</h2><div class="grid ${catalogLoader === 'fade' ? 'fade-stagger' : 'fade-in'}"></div>`;
   const g = c.querySelector('.grid');
   if (!its.length) { g.innerHTML = '<div class="empty">Nenhum título encontrado dentro da classificação permitida.</div>'; return; }
   its.forEach((i, idx) => {
@@ -777,15 +839,15 @@ function renderMyList() {
 }
 
 function mkCard(i) {
-  const c = document.createElement('div'); c.className = 'card';
+  const c = document.createElement('div'); c.className = 'card'; c.tabIndex = 0;
   const fav = curP() ? inList(curP().favorites, i) : false;
   const cert = parseCert(i.certification);
-  const badge = i.likesCount ? `${i.likesCount} curtidas` : i.type === 'anime' ? 'Anime' : i.type === 'series' ? 'Série' : '1080p';
+  const badge = i.likesCount ? `${i.likesCount} curtidas` : i.type === 'anime' ? 'Anime' : i.type === 'series' ? 'Série' : '';
   const resumeLabel = i.resumeTime ? `Parou em ${i.resumeTime}` : i.season && i.episode ? `T${i.season} • Ep ${i.episode}` : i.episode ? `Ep ${i.episode}` : '';
 
   c.innerHTML = `
     <img src="${esc(i.poster || PH)}" alt="${esc(i.title)}" loading="lazy">
-    <span class="c-badge ${i.type === 'anime' ? 'ani' : ''}">${esc(badge)}</span>
+    ${badge ? `<span class="c-badge ${i.type === 'anime' ? 'ani' : ''}">${esc(badge)}</span>` : ''}
     <button class="fav-b ${fav ? 'active' : ''}" title="Favoritar"><i class="fas fa-heart"></i></button>
     ${resumeLabel ? `<div class="resume-chip">${esc(resumeLabel)}</div>` : ''}
     <div class="c-play"><span><i class="fas fa-play"></i></span></div>
@@ -810,7 +872,8 @@ function mkCard(i) {
       if (m.rating && !i.rating) i.rating = m.rating;
     });
   }
-  c.onclick = (e) => { if (!e.target.closest('.fav-b')) openWatchView(i, true); };
+  c.onclick = (e) => { if (!e.target.closest('.fav-b')) { closeSearchOverlay(); openWatchView(i, true); } };
+  c.onkeydown = (e) => { if (e.key === 'Enter') { closeSearchOverlay(); openWatchView(i, true); } };
   c.querySelector('.fav-b').onclick = (e) => {
     e.stopPropagation();
     const a = togList('favorites', i);
@@ -822,14 +885,14 @@ function mkCard(i) {
 }
 
 async function doSearch(q) {
-  if (typeof closeWatchView === 'function') closeWatchView();
-  lastQ = q; $('#hero-slot').innerHTML = ''; clearInterval(hTm);
-  const m = $('#main'); showCatalogLoading(m, `Buscando: "${q}"`);
+  if (!q || q.length < 2) return;
+  const area = $('#search-results-area');
+  showCatalogLoading(area, `Buscando: "${q}"`);
 
   try {
     if (appMode === 'anime') {
       const res = await fetchAniList({ search: q, sort: ['POPULARITY_DESC'] });
-      return renderGrid(res.filter(isAllowedItem), m, `Animes: "${q}"`, 'fa-search');
+      return renderGrid(res.filter(isAllowedItem), area, `Animes: "${q}"`, 'fa-search', true);
     }
     let res = [];
     const kidsParams = isKidsMode() ? '&genres=animation&certifications=g,pg,tv-y,tv-y7,tv-g' : '';
@@ -846,6 +909,6 @@ async function doSearch(q) {
       ]);
       res = [...a, ...b];
     }
-    renderGrid(res.filter(isAllowedItem), m, `Resultados: "${q}"`, 'fa-search');
-  } catch (_) { m.innerHTML = '<div class="empty">Erro na busca.</div>'; }
+    renderGrid(res.filter(isAllowedItem), area, `Resultados: "${q}"`, 'fa-search', true);
+  } catch (_) { area.innerHTML = '<div class="empty">Erro na busca.</div>'; }
 }

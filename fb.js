@@ -1,6 +1,6 @@
-/* FLOW MOVIES — fb.js (Firebase Auth Google + Realtime Database + Co-op + Voz) */
+/* FLOW MOVIES — fb.js (Auth Google + Realtime Database + Cinema Compartilhado + Voz) */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, set, get, push, update, remove, onValue, off, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const firebaseConfig = {
@@ -19,7 +19,7 @@ const db = getDatabase(app);
 const provider = new GoogleAuthProvider();
 
 const PEER_ID = 'peer_' + Math.random().toString(36).slice(2, 10);
-const CHAT_TTL = 600000; // 10 minutos
+const CHAT_TTL = 600000;
 const rKey = (s) => String(s || 'unknown').replace(/[.#$\[\]\/]/g, '_');
 
 let currentUser = null, activeRoom = null, roomListeners = [], chatTimer = null, rtcPC = null, localStream = null, isMuted = false;
@@ -31,16 +31,36 @@ const cleanMeta = (i) => ({
   title: i.title || 'Sem Título', year: i.year || '', poster: i.poster || '', backdrop: i.backdrop || '', rating: i.rating || '', overview: i.overview || ''
 });
 
-/* AUTH & NUVEM */
-async function signInGoogle() { const r = await signInWithPopup(auth, provider); currentUser = r.user; return r.user; }
+function formatAuthErr(e) {
+  const code = e?.code || '';
+  if (code === 'auth/unauthorized-domain') return `Domínio "${location.hostname || 'local'}" não autorizado no Firebase Auth.`;
+  if (code === 'auth/operation-not-allowed') return 'Ative o provedor Google em Authentication → Sign-in method no Firebase.';
+  if (code === 'auth/operation-not-supported-in-this-environment') return 'Abra o site via HTTPS ou localhost (não via file://).';
+  if (code === 'auth/popup-closed-by-user') return 'Janela de login fechada.';
+  return `Erro Google (${code || e?.message || 'desconhecido'})`;
+}
+
+async function signInGoogle() {
+  try {
+    const r = await signInWithPopup(auth, provider);
+    currentUser = r.user;
+    return r.user;
+  } catch (e) {
+    if (e?.code === 'auth/popup-blocked') { await signInWithRedirect(auth, provider); return null; }
+    throw new Error(formatAuthErr(e));
+  }
+}
+
+getRedirectResult(auth).catch((e) => { if (e) window.toast?.(formatAuthErr(e)); });
+
 const ensureUser = async () => auth.currentUser || await signInGoogle();
 async function signOutGoogle() { leaveCoopRoom(); await signOut(auth); currentUser = null; }
 async function loadUserCloud() { if (!auth.currentUser) return null; const s = await get(ref(db, `users/${auth.currentUser.uid}/flowData`)); return s.exists() ? s.val() : null; }
 async function saveUserCloud(payload) { if (!auth.currentUser) return; try { await set(ref(db, `users/${auth.currentUser.uid}/flowData`), { ...payload, updatedAt: Date.now() }); } catch (_) {} }
 
-/* CURTIDAS (SOMENTE LOGADOS) */
 async function toggleLike(item) {
-  const u = await ensureUser(), k = rKey(item.uid || item.imdbId || item.tmdbId || item.anilistId);
+  const u = await ensureUser(); if (!u) return false;
+  const k = rKey(item.uid || item.imdbId || item.tmdbId || item.anilistId);
   const uRef = ref(db, `userLikes/${k}/${u.uid}`), cRef = ref(db, `likes/${k}`);
   const already = (await get(uRef)).exists();
   if (already) {
@@ -71,9 +91,8 @@ async function getMostLiked(limit = 24) {
   return Object.values(s.val()).filter((e) => e && e.count > 0 && e.meta).sort((a, b) => b.count - a.count).slice(0, limit).map((e) => ({ ...e.meta, likesCount: e.count }));
 }
 
-/* COMENTÁRIOS 1-5 ESTRELAS (SOMENTE LOGADOS) */
 async function addComment(itemUid, { author, stars, text }) {
-  const u = await ensureUser();
+  const u = await ensureUser(); if (!u) return;
   await push(ref(db, `comments/${rKey(itemUid)}`), {
     author: author || u.displayName || 'Usuário',
     stars: Math.min(5, Math.max(1, Number(stars) || 5)),
@@ -92,7 +111,7 @@ function subscribeComments(itemUid, cb) {
   return () => off(cRef);
 }
 
-/* CO-OP: SALAS, SYNC, CHAT 10 MIN & VOZ (SOMENTE LOGADOS) */
+/* CINEMA - COMPARTILHADO */
 const genCode = () => 'FLW' + Array.from({ length: 3 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
 async function regPeer(code, name) {
@@ -103,11 +122,16 @@ async function regPeer(code, name) {
 
 async function createCoopRoom(item, state, authorName) {
   const u = await ensureUser();
+  if (!u) throw new Error('Redirecionando para login...');
   leaveCoopRoom();
   const code = genCode(), disp = authorName || u.displayName || 'Anfitrião';
   await set(ref(db, `coopRooms/${code}`), {
     hostId: PEER_ID, hostUid: u.uid, item: cleanMeta(item), createdAt: Date.now(),
-    sync: { seq: 1, action: 'init', season: state.season || 1, episode: state.episode || 1, catId: state.catId || null, srcName: state.srcName || null, by: disp, byPeer: PEER_ID, ts: Date.now() }
+    sync: {
+      seq: 1, action: 'init', season: state.season || 1, episode: state.episode || 1,
+      catId: state.catId || null, srcName: state.srcName || null, url: state.url || null,
+      by: disp, byPeer: PEER_ID, ts: Date.now()
+    }
   });
   await regPeer(code, disp);
   activeRoom = code;
@@ -116,6 +140,7 @@ async function createCoopRoom(item, state, authorName) {
 
 async function joinCoopRoom(codeIn, authorName) {
   const u = await ensureUser(), code = String(codeIn || '').trim().toUpperCase();
+  if (!u) throw new Error('Redirecionando para login...');
   if (!code) throw new Error('Digite o código da sala.');
   const s = await get(ref(db, `coopRooms/${code}`));
   if (!s.exists()) throw new Error('Sala não encontrada ou expirada.');
@@ -152,7 +177,7 @@ async function sendCoopSync(code, payload) {
 
 async function sendCoopChat(code, author, text) {
   const u = await ensureUser();
-  if (code && text.trim()) await push(ref(db, `coopRooms/${code}/chat`), { author: author || u.displayName || 'Amigo', text: text.trim().slice(0, 240), peerId: PEER_ID, ts: Date.now() });
+  if (u && code && text.trim()) await push(ref(db, `coopRooms/${code}/chat`), { author: author || u.displayName || 'Amigo', text: text.trim().slice(0, 240), peerId: PEER_ID, ts: Date.now() });
 }
 
 function clearRoomListeners() { roomListeners.forEach((r) => off(r)); roomListeners = []; clearInterval(chatTimer); }
@@ -164,10 +189,10 @@ function leaveCoopRoom() {
   activeRoom = null;
 }
 
-/* CALL DE VOZ WEBRTC */
+/* VOZ WEBRTC */
 async function startVoiceCall(code, remoteAudioEl, onState) {
-  await ensureUser();
-  if (!code) throw new Error('Entre em uma sala Co-op primeiro.');
+  const u = await ensureUser(); if (!u) return;
+  if (!code) throw new Error('Entre em uma sala primeiro.');
   if (rtcPC) { stopVoiceCall(); onState?.('idle'); return; }
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microfone indisponível (requer HTTPS).');
 

@@ -43,6 +43,7 @@
 
   <!-- APP PRINCIPAL -->
   <div id="app">
+    <!-- HEADER CLEAN ESTILO NETFLIX (1 LINHA NO MOBILE) -->
     <header>
       <div class="brand-wrap" id="logo-home" title="Voltar ao Início">
         <img src="logobg.png" alt="Flow Movies" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
@@ -62,27 +63,46 @@
         <button data-tab="mylist">Minha Lista</button>
       </nav>
 
-      <div class="s-bar">
-        <i class="fas fa-search s-ico"></i>
-        <input id="s-in" placeholder="Buscar filmes ou séries..." autocomplete="off">
-        <button class="s-clr" id="s-clr" title="Limpar"><i class="fas fa-times"></i></button>
-      </div>
-
       <div class="hdr-tools">
-        <button class="ic-btn" id="random-pick-btn" title="Surpreenda-me"><i class="fas fa-dice"></i></button>
-        <button class="ic-btn" id="coop-header-btn" title="Modo Cinema Co-op"><i class="fas fa-user-friends"></i></button>
-        <button class="ic-btn" id="funnel-btn" title="Filtrar por Categoria"><i class="fas fa-filter"></i></button>
+        <button class="ic-btn" id="search-open-btn" title="Buscar (Lupa + Teclado Virtual)"><i class="fas fa-search"></i></button>
         <button class="ic-btn" id="set-btn" title="Configurações"><i class="fas fa-sliders-h"></i></button>
+        <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil" tabindex="0">
       </div>
-
-      <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil">
     </header>
 
-    <!-- CATÁLOGO -->
+    <!-- OVERLAY DE BUSCA COM TECLADO VIRTUAL -->
+    <section id="search-overlay" class="search-overlay" style="display:none;">
+      <div class="so-top">
+        <button class="btn-pill" id="search-close-btn"><i class="fas fa-arrow-left"></i> Voltar</button>
+        <div class="s-bar so-bar">
+          <i class="fas fa-search s-ico"></i>
+          <input id="s-in" placeholder="Buscar filmes, séries ou animes..." autocomplete="off">
+          <button class="s-clr" id="s-clr" title="Limpar"><i class="fas fa-times"></i></button>
+        </div>
+        <button class="ic-btn active" id="vk-toggle-btn" title="Mostrar/Ocultar Teclado Virtual"><i class="fas fa-keyboard"></i></button>
+      </div>
+
+      <div class="so-layout">
+        <div class="virtual-kb" id="virtual-kb"></div>
+        <div class="so-results" id="search-results-area">
+          <div class="so-hint">Digite ou toque nas letras para buscar títulos.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO CLEAN -->
     <div id="browse-view">
       <div class="kids-banner" id="kids-banner" style="display:none;">
         <i class="fas fa-shield-alt"></i>
-        <span>Modo Infantil Ativo — Exibindo somente animações livres/infantis (Classificação L / 10+).</span>
+        <span>Modo Infantil Ativo — Somente animações livres e seguras.</span>
+      </div>
+
+      <!-- FAIXA RÁPIDA ESTILO NETFLIX -->
+      <div class="quick-strip" id="quick-strip">
+        <button class="q-chip" id="funnel-btn"><i class="fas fa-filter"></i> <span>Categorias</span></button>
+        <button class="q-chip" id="coop-header-btn"><i class="fas fa-broadcast-tower"></i> <span>Cinema - Compartilhado</span></button>
+        <button class="q-chip" id="random-pick-btn"><i class="fas fa-dice"></i> <span>Surpreenda-me</span></button>
+        <span class="q-chip q-tv-badge" id="tv-mode-pill" style="display:none;"><i class="fas fa-tv"></i> Modo TV</span>
       </div>
 
       <div class="funnel-bar" id="funnel-bar" style="display:none;">
@@ -97,7 +117,7 @@
       <main id="main"></main>
     </div>
 
-    <!-- TELA DO PLAYER -->
+    <!-- TELA DEDICADA DO PLAYER -->
     <section id="watch-view" class="watch-view" style="display:none;">
       <div class="watch-topbar">
         <button class="btn-pill" id="watch-back-btn"><i class="fas fa-arrow-left"></i> Voltar</button>
@@ -105,7 +125,9 @@
         <div class="watch-top-acts">
           <span class="cert-pill" id="watch-cert-pill" style="display:none;">L</span>
           <span class="quality-tag" id="watch-quality-pill">1080P</span>
-          <button class="btn-pill coop-launch-btn" id="watch-coop-btn" title="Assistir em Co-op"><i class="fas fa-user-friends"></i><span>Co-op</span></button>
+          <button class="btn-pill coop-launch-btn" id="watch-coop-btn" title="Transmitir tela em Cinema - Compartilhado">
+            <i class="fas fa-broadcast-tower"></i><span>Transmitir</span>
+          </button>
           <button class="btn-pill like-pill-btn" id="watch-like-btn" title="Curtir"><i class="fas fa-thumbs-up"></i><span id="watch-like-count">0</span></button>
           <button class="btn-ic" id="watch-fav-btn" title="Favoritar"><i class="fas fa-heart"></i></button>
           <button class="btn-ic" id="watch-save-btn" title="Minha Lista"><i class="fas fa-bookmark"></i></button>
@@ -114,7 +136,7 @@
 
       <div class="coop-guest-banner" id="coop-guest-banner" style="display:none;">
         <i class="fas fa-broadcast-tower"></i>
-        <span>Modo Espectador Co-op — Você está assistindo à tela compartilhada pelo Anfitrião.</span>
+        <span>Cinema - Compartilhado: você está assistindo exatamente ao Embed transmitido pelo Anfitrião.</span>
       </div>
 
       <div class="player-shell" id="player-shell">
@@ -157,6 +179,7 @@
           </div>
 
           <div class="uc-right">
+            <button class="uc-btn" id="ctrl-color" title="Correção de cor (saturação)"><i class="fas fa-adjust"></i><span>Cor</span></button>
             <button class="uc-btn" id="ctrl-adblock" title="Bloqueio de pop-ups no embed"><i class="fas fa-shield-alt"></i><span>Anti-Ads</span></button>
             <button class="uc-btn" id="ctrl-sleep" title="Temporizador"><i class="fas fa-moon"></i><span>Timer</span></button>
             <button class="uc-btn" id="ctrl-bookmark-time" title="Lembrar onde parei"><i class="fas fa-map-pin"></i><span>Onde Parei</span></button>
@@ -168,17 +191,18 @@
         </div>
       </div>
 
-      <!-- SALA CO-OP -->
+      <!-- SALA CINEMA - COMPARTILHADO -->
       <div class="coop-room-card" id="coop-room-card" style="display:none;">
         <div class="coop-room-head">
           <div class="coop-room-info">
             <span class="coop-live-dot"></span>
-            <b>Sala Co-op: <span id="coop-room-code-lbl">------</span></b>
+            <b>Cinema - Compartilhado: <span id="coop-room-code-lbl">------</span></b>
             <span class="coop-role-pill" id="coop-role-pill">ANFITRIÃO</span>
             <button class="coop-copy-btn" id="coop-copy-code"><i class="fas fa-copy"></i> Copiar</button>
-            <span class="coop-peers-pill" id="coop-peers-lbl"><i class="fas fa-users"></i> 1 na sala</span>
+            <span class="coop-peers-pill" id="coop-peers-lbl"><i class="fas fa-users"></i> 1 assistindo</span>
           </div>
           <div class="coop-voice-acts">
+            <button class="uc-btn uc-play" id="coop-broadcast-btn" style="display:none;"><i class="fas fa-broadcast-tower"></i><span>Transmitir Tela</span></button>
             <button class="uc-btn" id="coop-voice-btn"><i class="fas fa-phone"></i><span>Call de Voz</span></button>
             <button class="uc-btn" id="coop-mute-btn" style="display:none;"><i class="fas fa-microphone"></i><span>Mutar</span></button>
             <button class="uc-btn" id="coop-leave-btn" style="border-color:#ef4444;color:#ef4444;"><i class="fas fa-sign-out-alt"></i><span>Sair</span></button>
@@ -236,7 +260,7 @@
       <div class="watch-sources-card" id="watch-sources-card">
         <div class="sources-head">
           <h3><i class="fas fa-server" style="color:var(--acc)"></i> Fontes por Qualidade e Idioma</h3>
-          <span class="sources-tip" id="sources-mode-tip">No Modo Co-op apenas o Anfitrião altera a fonte.</span>
+          <span class="sources-tip" id="sources-mode-tip">No Cinema - Compartilhado apenas o Anfitrião altera a fonte.</span>
         </div>
         <div class="source-categories" id="source-categories"></div>
       </div>
@@ -267,7 +291,7 @@
       </div>
     </section>
 
-    <!-- BOTÃO FLUTUANTE DE CAFÉ (BUY ME A COFFEE - CANTO INFERIOR DIREITO) -->
+    <!-- BOTÃO FLUTUANTE DE CAFÉ -->
     <button class="floating-coffee-btn" id="floating-coffee-btn" title="Apoie o Flow Movies (Pix)" aria-label="Apoiar com um café">
       <i class="fas fa-mug-hot"></i>
     </button>
@@ -300,24 +324,24 @@
     </div>
   </div>
 
-  <!-- MODAL CO-OP -->
+  <!-- MODAL CINEMA - COMPARTILHADO -->
   <div class="modal" id="coop-modal">
     <div class="s-box" style="max-width:440px;">
       <button class="x-btn" id="coop-close">&times;</button>
-      <h3><i class="fas fa-user-friends" style="color:var(--acc)"></i> Modo Cinema Co-op</h3>
-      <p class="set-sub">O Anfitrião controla o filme/embed e os amigos assistem juntos com chat e voz.</p>
+      <h3><i class="fas fa-broadcast-tower" style="color:var(--acc)"></i> Cinema - Compartilhado</h3>
+      <p class="set-sub">Transmita o seu Embed para os amigos assistirem exatamente a mesma tela que você.</p>
       <div class="set-tabs" id="coop-tabs">
-        <button class="set-tab active" data-ctab="create">CRIAR</button>
+        <button class="set-tab active" data-ctab="create">TRANSMITIR (CRIAR)</button>
         <button class="set-tab" data-ctab="join">ENTRAR</button>
       </div>
       <div class="set-pane active" id="coop-pane-create">
-        <p class="coop-desc" id="coop-create-desc">Crie uma sala para o filme/série atual e envie o código gerado para seu amigo entrar.</p>
-        <button class="uc-btn uc-play" id="coop-create-btn" style="width:100%;justify-content:center;padding:12px;"><i class="fas fa-plus-circle"></i><span>Gerar Código e Criar Sala</span></button>
+        <p class="coop-desc" id="coop-create-desc">Transmita o filme/embed atual e envie o código gerado para seus amigos.</p>
+        <button class="uc-btn uc-play" id="coop-create-btn" style="width:100%;justify-content:center;padding:12px;"><i class="fas fa-broadcast-tower"></i><span>Transmitir Tela e Gerar Código</span></button>
       </div>
       <div class="set-pane" id="coop-pane-join">
-        <label class="f-lbl">Código da Sala do Amigo</label>
+        <label class="f-lbl">Código da Sala</label>
         <input class="f-in" id="coop-join-input" placeholder="Ex: FLW482" maxlength="10" style="text-transform:uppercase;letter-spacing:2px;font-weight:800;">
-        <button class="uc-btn uc-play" id="coop-join-btn" style="width:100%;justify-content:center;padding:12px;margin-top:14px;"><i class="fas fa-sign-in-alt"></i><span>Entrar na Sala</span></button>
+        <button class="uc-btn uc-play" id="coop-join-btn" style="width:100%;justify-content:center;padding:12px;margin-top:14px;"><i class="fas fa-sign-in-alt"></i><span>Entrar e Assistir</span></button>
       </div>
     </div>
   </div>
@@ -406,7 +430,7 @@
 
       <div class="set-tabs" id="set-tabs">
         <button class="set-tab active" data-stab="appearance"><i class="fas fa-palette"></i> Visual</button>
-        <button class="set-tab" data-stab="player"><i class="fas fa-film"></i> Filmes &amp; Player</button>
+        <button class="set-tab" data-stab="player"><i class="fas fa-film"></i> Filmes &amp; TV</button>
         <button class="set-tab" data-stab="account"><i class="fas fa-user-shield"></i> Conta</button>
         <button class="set-tab" data-stab="contact"><i class="fas fa-envelope"></i> Contato</button>
       </div>
@@ -432,116 +456,57 @@
         </div>
 
         <div class="set-lbl">LAYOUT, TIPOGRAFIA &amp; NAVEGAÇÃO</div>
-        <div class="sw-row">
-          <span>Fonte do App</span>
-          <select id="opt-font" class="sel-inp">
-            <option value="jakarta">Plus Jakarta (Padrão)</option>
-            <option value="outfit">Outfit (Moderna)</option>
-            <option value="grotesk">Space Grotesk (Tech)</option>
-            <option value="system">Sistema (Leve)</option>
-          </select>
-        </div>
-        <div class="sw-row">
-          <span>Estilo do cabeçalho</span>
-          <select id="opt-header-style" class="sel-inp">
-            <option value="glass">Glass Desfocado</option>
-            <option value="solid">Sólido Preto</option>
-            <option value="minimal">Transparente Minimal</option>
-          </select>
-        </div>
-        <div class="sw-row">
-          <span>Barra inferior (Mobile)</span>
-          <select id="opt-nav-style" class="sel-inp">
-            <option value="fixed">Fixa na base</option>
-            <option value="island">Ilha Flutuante</option>
-          </select>
-        </div>
-        <div class="sw-row">
-          <span>Intensidade Liquid Glass</span>
-          <select id="opt-glass-blur" class="sel-inp">
-            <option value="soft">Suave</option>
-            <option value="med">Médio</option>
-            <option value="max">Máximo (Ultra)</option>
-          </select>
-        </div>
-        <div class="sw-row">
-          <span>Carregamento do catálogo</span>
-          <select id="opt-catalog-loader" class="sel-inp">
-            <option value="skeleton">Esqueleto (Shimmer)</option>
-            <option value="fade">Fade de Títulos</option>
-          </select>
-        </div>
-        <div class="sw-row">
-          <span>Tamanho dos cartões</span>
-          <select id="opt-card-size" class="sel-inp">
-            <option value="compact">Compacto</option>
-            <option value="normal">Padrão</option>
-            <option value="large">Grande</option>
-          </select>
-        </div>
-        <div class="sw-row">
-          <span>Espaçamento entre capas</span>
-          <select id="opt-grid-gap" class="sel-inp">
-            <option value="tight">Junto</option>
-            <option value="normal">Normal</option>
-            <option value="wide">Espaçado</option>
-          </select>
-        </div>
-        <div class="sw-row">
-          <span>Cantos das capas</span>
-          <select id="opt-card-radius" class="sel-inp">
-            <option value="sharp">Reto</option>
-            <option value="smooth">Suave</option>
-            <option value="round">Arredondado</option>
-          </select>
-        </div>
-        <div class="sw-row"><span>Brilho e zoom ao passar nos cartões</span><input type="checkbox" class="tgl" id="tgl-card-glow" checked></div>
+        <div class="sw-row"><span>Fonte do App</span><select id="opt-font" class="sel-inp"><option value="jakarta">Plus Jakarta</option><option value="outfit">Outfit</option><option value="grotesk">Space Grotesk</option><option value="system">Sistema</option></select></div>
+        <div class="sw-row"><span>Estilo do cabeçalho</span><select id="opt-header-style" class="sel-inp"><option value="glass">Glass</option><option value="solid">Sólido Preto</option><option value="minimal">Minimal</option></select></div>
+        <div class="sw-row"><span>Barra inferior (Mobile)</span><select id="opt-nav-style" class="sel-inp"><option value="fixed">Fixa</option><option value="island">Ilha Flutuante</option></select></div>
+        <div class="sw-row"><span>Intensidade Liquid Glass</span><select id="opt-glass-blur" class="sel-inp"><option value="soft">Suave</option><option value="med">Médio</option><option value="max">Máximo</option></select></div>
+        <div class="sw-row"><span>Carregamento do catálogo</span><select id="opt-catalog-loader" class="sel-inp"><option value="skeleton">Esqueleto</option><option value="fade">Fade de Títulos</option></select></div>
+        <div class="sw-row"><span>Tamanho dos cartões</span><select id="opt-card-size" class="sel-inp"><option value="compact">Compacto</option><option value="normal">Padrão</option><option value="large">Grande</option></select></div>
+        <div class="sw-row"><span>Espaçamento entre capas</span><select id="opt-grid-gap" class="sel-inp"><option value="tight">Junto</option><option value="normal">Normal</option><option value="wide">Espaçado</option></select></div>
+        <div class="sw-row"><span>Cantos das capas</span><select id="opt-card-radius" class="sel-inp"><option value="sharp">Reto</option><option value="smooth">Suave</option><option value="round">Arredondado</option></select></div>
+        <div class="sw-row"><span>Brilho ao passar nos cartões</span><input type="checkbox" class="tgl" id="tgl-card-glow" checked></div>
         <div class="sw-row"><span>Exibir selos de qualidade e notas</span><input type="checkbox" class="tgl" id="tgl-badges" checked></div>
         <div class="sw-row"><span>Luz ambiente atrás do player</span><input type="checkbox" class="tgl" id="tgl-ambient" checked></div>
       </div>
 
-      <!-- ABA FILMES & PLAYER -->
+      <!-- ABA FILMES, TV & PLAYER -->
       <div class="set-pane" id="set-tab-player">
+        <div class="set-lbl">MODO TV (CONTROLE REMOTO / D-PAD)</div>
+        <div class="sw-row">
+          <div><b>Ativar Modo TV</b><div class="contact-addr">Navegação por setas do controle, foco ampliado e teclado virtual na busca.</div></div>
+          <input type="checkbox" class="tgl" id="tgl-tv-mode">
+        </div>
+
+        <div class="set-lbl">CORREÇÃO DE COR DO EMBED</div>
+        <div class="sw-row">
+          <div><b>Color Correction (Vívido)</b><div class="contact-addr">Aumenta a saturação e contraste do vídeo dentro do player.</div></div>
+          <input type="checkbox" class="tgl" id="tgl-color-fix">
+        </div>
+        <div class="sw-row"><span>Saturação (<b id="lbl-sat">125%</b>)</span><input type="range" id="opt-embed-sat" min="100" max="165" step="5" value="125" style="width:120px;accent-color:var(--acc);"></div>
+        <div class="sw-row"><span>Contraste (<b id="lbl-con">106%</b>)</span><input type="range" id="opt-embed-con" min="90" max="130" step="2" value="106" style="width:120px;accent-color:var(--acc);"></div>
+        <div class="sw-row"><span>Brilho (<b id="lbl-bri">103%</b>)</span><input type="range" id="opt-embed-bri" min="85" max="125" step="2" value="103" style="width:120px;accent-color:var(--acc);"></div>
+
         <div class="set-lbl">OPÇÕES SOBRE OS FILMES</div>
         <div class="sw-row">
-          <span>Classificação indicativa máxima</span>
-          <select id="opt-max-rating" class="sel-inp">
-            <option value="18">18+ (Tudo liberado)</option>
-            <option value="16">Até 16 anos</option>
-            <option value="14">Até 14 anos</option>
-            <option value="12">Até 12 anos</option>
-            <option value="10">Até 10 anos</option>
-            <option value="L">Livre (L)</option>
-          </select>
+          <span>Classificação máxima</span>
+          <select id="opt-max-rating" class="sel-inp"><option value="18">18+ (Tudo)</option><option value="16">Até 16</option><option value="14">Até 14</option><option value="12">Até 12</option><option value="10">Até 10</option><option value="L">Livre (L)</option></select>
         </div>
         <div class="sw-row">
-          <span>Proporção da tela do filme</span>
-          <select id="opt-video-fit" class="sel-inp">
-            <option value="16:9">Padrão (16:9)</option>
-            <option value="21:9">Cinema (21:9)</option>
-            <option value="fill">Preencher (Zoom)</option>
-            <option value="4:3">Clássico (4:3)</option>
-          </select>
+          <span>Proporção da tela</span>
+          <select id="opt-video-fit" class="sel-inp"><option value="16:9">Padrão (16:9)</option><option value="21:9">Cinema (21:9)</option><option value="fill">Preencher (Zoom)</option><option value="4:3">Clássico (4:3)</option></select>
         </div>
-        <div class="sw-row"><span>Iniciar vídeo automaticamente ao clicar</span><input type="checkbox" class="tgl" id="tgl-autoplay" checked></div>
-        <div class="sw-row"><span>Modo Anti-Spoiler (borra sinopse até clicar)</span><input type="checkbox" class="tgl" id="tgl-anti-spoiler"></div>
-        <div class="sw-row"><span>Exibir selo de Classificação Indicativa</span><input type="checkbox" class="tgl" id="tgl-cert-badge" checked></div>
+        <div class="sw-row"><span>Autoplay ao abrir título</span><input type="checkbox" class="tgl" id="tgl-autoplay" checked></div>
+        <div class="sw-row"><span>Modo Anti-Spoiler</span><input type="checkbox" class="tgl" id="tgl-anti-spoiler"></div>
+        <div class="sw-row"><span>Selo de Classificação Indicativa</span><input type="checkbox" class="tgl" id="tgl-cert-badge" checked></div>
 
-        <div class="set-lbl">PROTEÇÃO &amp; APK (WEBTOAPP)</div>
-        <div class="sw-row">
-          <div><b>Embed Adblocker (Anti-Popups)</b><div class="contact-addr">Bloqueia pop-ups e abas de anúncios via Sandbox.</div></div>
-          <input type="checkbox" class="tgl" id="tgl-adblock">
-        </div>
-        <div class="sw-row">
-          <div><b>Modo APK (Sem Cloudflare)</b><div class="contact-addr">Prioriza fontes livres de Captcha no APK WebToApp.</div></div>
-          <input type="checkbox" class="tgl" id="tgl-apk-mode" checked>
-        </div>
-
-        <div class="set-lbl">SONS &amp; CARREGAMENTO DO PLAYER</div>
+        <div class="set-lbl">PROTEÇÃO, APK &amp; SOM</div>
+        <div class="sw-row"><div><b>Embed Adblocker (Anti-Popups)</b><div class="contact-addr">Bloqueia pop-ups via Sandbox.</div></div><input type="checkbox" class="tgl" id="tgl-adblock"></div>
+        <div class="sw-row"><div><b>Modo APK (Sem Cloudflare)</b><div class="contact-addr">Prioriza fontes livres de Captcha.</div></div><input type="checkbox" class="tgl" id="tgl-apk-mode" checked></div>
         <div class="sw-row"><span>Som leve de clique (som.mp3)</span><input type="checkbox" class="tgl" id="tgl-click-sound" checked></div>
         <div class="sw-row"><span>Volume do som</span><input type="range" id="opt-sound-vol" min="0.05" max="1" step="0.05" value="0.35" style="width:120px;accent-color:var(--acc);"></div>
 
-        <div class="loader-choices" id="loader-choices" style="margin-top:10px;">
+        <div class="set-lbl">CARREGAMENTO DO PLAYER (1 A 5)</div>
+        <div class="loader-choices" id="loader-choices">
           <button class="l-choice" data-ldr="rings"><b>1. Anéis Cinema</b><span>Órbita + logo</span></button>
           <button class="l-choice" data-ldr="pulse"><b>2. Ondas Radar</b><span>Pulso concêntrico</span></button>
           <button class="l-choice" data-ldr="bars"><b>3. Equalizador</b><span>Barras rítmicas</span></button>
@@ -552,18 +517,13 @@
 
         <div class="set-lbl">IDIOMA &amp; ESPELHO PT-BR</div>
         <div class="sw-row">
-          <span>Idioma padrão ao abrir</span>
-          <select id="def-lang" class="sel-inp">
-            <option value="dub">PT-BR Dublado</option>
-            <option value="es">Espanhol / Latino</option>
-            <option value="leg">Legendado (PT-BR)</option>
-            <option value="orig">Áudio Original</option>
-          </select>
+          <span>Idioma padrão</span>
+          <select id="def-lang" class="sel-inp"><option value="dub">PT-BR Dublado</option><option value="es">Espanhol</option><option value="leg">Legendado PT-BR</option><option value="orig">Original</option></select>
         </div>
-        <label class="f-lbl">Espelho PT-BR personalizado (opcional)</label>
+        <label class="f-lbl">Espelho PT-BR personalizado</label>
         <input class="f-in" id="custom-br-domain" placeholder="Ex: https://superflixapi.best">
         <div class="sw-row"><span>Animação de entrada (Logo)</span><input type="checkbox" class="tgl" id="tgl-intro" checked></div>
-        <div class="sw-row"><span>Rotação automática do banner</span><input type="checkbox" class="tgl" id="tgl-hero-auto" checked></div>
+        <div class="sw-row"><span>Rotação do banner</span><input type="checkbox" class="tgl" id="tgl-hero-auto" checked></div>
       </div>
 
       <!-- ABA CONTA -->
