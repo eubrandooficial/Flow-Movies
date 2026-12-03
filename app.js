@@ -1,7 +1,7 @@
 /* =========================================================
    FLOW MOVIES & ANIME — app.js
-   Cinema Compartilhado (Embed do Host), Color Correction,
-   Modo TV, Busca c/ Teclado Virtual, Anti-Ads, Wikipedia & Pix
+   Logs v2.5, Tema Natalino, Compartilhar, Ordenação,
+   Cinema Compartilhado, Color Correction, Modo TV & Busca
 ========================================================= */
 
 const getCustomBr = () => (localStorage.getItem('flow_br_domain') || '').trim().replace(/\/+$/, '');
@@ -100,10 +100,7 @@ const ANIME_CATEGORIES = [
   }
 ];
 
-let pTm = null;
-let lockHintTm = null;
-let sleepInterval = null;
-let sleepRemaining = 0;
+let pTm = null, lockHintTm = null, sleepInterval = null, sleepRemaining = 0;
 let playerLoaderStyle = localStorage.getItem('flow_ldr') || 'rings';
 let adblockEnabled = localStorage.getItem('flow_adblock') === '1';
 let apkModeEnabled = localStorage.getItem('flow_apk_mode') !== '0';
@@ -115,11 +112,7 @@ let embedSat = Number(localStorage.getItem('flow_embed_sat') || 125);
 let embedCon = Number(localStorage.getItem('flow_embed_con') || 106);
 let embedBri = Number(localStorage.getItem('flow_embed_bri') || 103);
 
-let coopRole = 'none';
-let unsubLikes = null;
-let unsubComments = null;
-let selectedCommentStars = 5;
-let coopSyncSeq = 1;
+let coopRole = 'none', unsubLikes = null, unsubComments = null, selectedCommentStars = 5, coopSyncSeq = 1;
 const wikiActorCache = new Map();
 
 let watchState = {
@@ -162,9 +155,7 @@ function applyIframeSandbox(ifr, src) {
 }
 
 function sortSourcesByApkMode(sources) {
-  return apkModeEnabled
-    ? [...sources.filter((s) => !s.cf), ...sources.filter((s) => s.cf)]
-    : [...sources.filter((s) => s.cf), ...sources.filter((s) => !s.cf)];
+  return apkModeEnabled ? [...sources.filter((s) => !s.cf), ...sources.filter((s) => s.cf)] : [...sources.filter((s) => s.cf), ...sources.filter((s) => !s.cf)];
 }
 
 function setVideoFit(fit, notify = true) {
@@ -204,7 +195,7 @@ function setSleepTimer(mins) {
     sleepRemaining--;
     if (sleepRemaining <= 0) {
       clearInterval(sleepInterval); if (badge) badge.style.display = 'none'; btn?.classList.remove('is-on');
-      const ifr = $('#player-iframe'); if (ifr) ifr.src = 'about:blank'; setScreenLocked(false); toast('Temporizador concluído — Bom descanso!');
+      const ifr = $('#player-iframe'); if (ifr) ifr.src = 'about:blank'; setScreenLocked(false); toast('Temporizador concluído!');
     } else draw();
   }, 1000);
 }
@@ -419,7 +410,7 @@ function syncResumeBadge() {
 }
 
 /* =========================================================
-   WATCH VIEW + CINEMA COMPARTILHADO (HOST -> ESPECTADORES)
+   WATCH VIEW + COMPARTILHAR + CINEMA COMPARTILHADO
 ========================================================= */
 function updateCoopRoleUI() {
   const wv = $('#watch-view'), banner = $('#coop-guest-banner'), pill = $('#coop-role-pill'), bcast = $('#coop-broadcast-btn');
@@ -435,9 +426,7 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   clearInterval(hTm);
   setScreenLocked(false);
   if (!skipCoopClear && window.FlowFB?.activeRoom) {
-    window.FlowFB.leaveCoopRoom();
-    coopRole = 'none';
-    $('#coop-room-card').style.display = 'none';
+    window.FlowFB.leaveCoopRoom(); coopRole = 'none'; $('#coop-room-card').style.display = 'none';
   }
   updateCoopRoleUI();
   document.body.classList.add('in-watch');
@@ -472,11 +461,7 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
     if (fi.imdbId && (!fi.tmdbId || !fi.cast?.length || !fi.certification)) fi = await enrichFromTrakt(fi);
   }
 
-  if (!isAllowedItem(fi) && coopRole !== 'guest') {
-    toast('Título bloqueado pela Classificação Indicativa atual.');
-    closeWatchView();
-    return;
-  }
+  if (!isAllowedItem(fi) && coopRole !== 'guest') { toast('Título bloqueado pela Classificação Indicativa.'); closeWatchView(); return; }
 
   watchState.item = fi;
   watchState.season = item.season || 1;
@@ -517,6 +502,15 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
+  $('#watch-share-btn').onclick = async () => {
+    const idParam = fi.type === 'anime' ? fi.anilistId : (fi.imdbId || fi.tmdbId);
+    const shareUrl = idParam ? `${location.origin}${location.pathname}?watch=${fi.type}:${idParam}` : location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: fi.title, text: `Assista ${fi.title} no Flow Movies!`, url: shareUrl }); return; } catch (_) {}
+    }
+    navigator.clipboard?.writeText(shareUrl).then(() => toast('Link do título copiado!'), () => toast(shareUrl));
+  };
+
   loadCastSection(fi);
   syncResumeBadge();
   bindWatchFirebase(fi);
@@ -532,11 +526,7 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
 
   setupSeasonAndEpisodes();
 
-  if (coopRole === 'guest') {
-    renderSourceCategories();
-    return;
-  }
-
+  if (coopRole === 'guest') { renderSourceCategories(); return; }
   const initialSrc = pickDefaultSource(fi, watchState.season, watchState.episode);
   if (autoPlay && autoplayEnabled && initialSrc) startSourcePlayback(initialSrc.catId, initialSrc.src);
   else { renderSourceCategories(); $('#player-loader').classList.add('hide'); $('#watch-crumb').textContent = fi.title; }
@@ -573,8 +563,7 @@ function closeWatchView() {
   clearTimeout(pTm);
   unsubLikes?.(); unsubComments?.();
   window.FlowFB?.leaveCoopRoom();
-  coopRole = 'none';
-  updateCoopRoleUI();
+  coopRole = 'none'; updateCoopRoleUI();
   $('#coop-room-card').style.display = 'none';
   setScreenLocked(false);
   $('#screen-lock-btn').style.display = 'none';
@@ -744,9 +733,7 @@ function startSourcePlayback(catId, src) {
   const url = src.u(item, item.type === 'anime' ? episode : season, episode);
   if (!url) return toast('Fonte indisponível para este título.');
 
-  watchState.activeCatId = catId;
-  watchState.activeSrcName = src.n;
-
+  watchState.activeCatId = catId; watchState.activeSrcName = src.n;
   addCW(item, item.type === 'anime' ? { episode } : item.type === 'series' ? { season, episode } : {});
   syncResumeBadge();
   loadEmbedIntoPlayer(url, src);
@@ -760,25 +747,16 @@ function startSourcePlayback(catId, src) {
 }
 
 /* =========================================================
-   CINEMA - COMPARTILHADO (ESPELHA EXATAMENTE O EMBED DO HOST)
+   CINEMA - COMPARTILHADO
 ========================================================= */
 function loadHostSharedEmbed(sync) {
   if (!watchState.item || !sync) return;
-  if (!sync.url) {
-    $('#player-loader').classList.remove('hide');
-    $('#loader-status').textContent = 'Aguardando o Anfitrião transmitir a tela...';
-    return;
-  }
-  watchState.season = sync.season || 1;
-  watchState.episode = sync.episode || 1;
-  watchState.activeCatId = sync.catId || null;
-  watchState.activeSrcName = sync.srcName || 'Embed Transmitido';
-
+  if (!sync.url) { $('#player-loader').classList.remove('hide'); $('#loader-status').textContent = 'Aguardando o Anfitrião transmitir a tela...'; return; }
+  watchState.season = sync.season || 1; watchState.episode = sync.episode || 1;
+  watchState.activeCatId = sync.catId || null; watchState.activeSrcName = sync.srcName || 'Embed Transmitido';
   if (watchState.seasonNumbers.length) {
-    if (watchState.item.type === 'series') selectSeason(watchState.season);
-    else renderEpisodeGrid();
+    if (watchState.item.type === 'series') selectSeason(watchState.season); else renderEpisodeGrid();
   }
-  // Carrega EXATAMENTE a URL do embed compartilhado pelo Anfitrião
   loadEmbedIntoPlayer(sync.url, { n: sync.srcName || 'Embed Transmitido', q: '1080p', cf: false });
 }
 
@@ -793,8 +771,7 @@ function attachCoopRoom(code) {
     onPeers: (peers) => { $('#coop-peers-lbl').innerHTML = `<i class="fas fa-users"></i> ${peers.length} assistindo`; },
     onSync: (sync) => {
       if (coopRole !== 'guest' || !watchState.item) return;
-      loadHostSharedEmbed(sync);
-      toast(`${sync.by || 'Anfitrião'} transmitiu o Embed!`);
+      loadHostSharedEmbed(sync); toast(`${sync.by || 'Anfitrião'} transmitiu o Embed!`);
     },
     onChat: (msgs) => {
       const box = $('#coop-chat-msgs'); box.innerHTML = '';
@@ -836,20 +813,13 @@ function setupCoopHandlers() {
   $('#coop-create-btn').onclick = async () => {
     if (!watchState.item) return toast('Abra um filme ou série primeiro!');
     if (!window.FlowFB) return toast('Firebase ainda conectando...');
-    if (!watchState.currentUrl) {
-      const def = pickDefaultSource(watchState.item, watchState.season, watchState.episode);
-      if (def) startSourcePlayback(def.catId, def.src);
-    }
+    if (!watchState.currentUrl) { const def = pickDefaultSource(watchState.item, watchState.season, watchState.episode); if (def) startSourcePlayback(def.catId, def.src); }
     try {
       const code = await window.FlowFB.createCoopRoom(
-        watchState.item,
-        { season: watchState.season, episode: watchState.episode, catId: watchState.activeCatId, srcName: watchState.activeSrcName, url: watchState.currentUrl },
+        watchState.item, { season: watchState.season, episode: watchState.episode, catId: watchState.activeCatId, srcName: watchState.activeSrcName, url: watchState.currentUrl },
         curP()?.name || 'Anfitrião'
       );
-      coopRole = 'host';
-      $('#coop-modal').classList.remove('open');
-      attachCoopRoom(code);
-      toast(`Transmitindo! Envie o código: ${code}`);
+      coopRole = 'host'; $('#coop-modal').classList.remove('open'); attachCoopRoom(code); toast(`Transmitindo! Código: ${code}`);
     } catch (e) { toast(e?.message || 'Erro ao criar sala.'); }
   };
 
@@ -860,7 +830,7 @@ function setupCoopHandlers() {
       seq: ++coopSyncSeq, action: 'broadcast', season: watchState.season, episode: watchState.episode,
       catId: watchState.activeCatId, srcName: watchState.activeSrcName, url: watchState.currentUrl, by: curP()?.name || 'Anfitrião'
     });
-    toast('Tela transmitida para todos na sala!');
+    toast('Tela transmitida para todos!');
   };
 
   $('#coop-join-btn').onclick = async () => {
@@ -869,12 +839,10 @@ function setupCoopHandlers() {
     if (!window.FlowFB) return toast('Firebase ainda conectando...');
     try {
       const { code: roomCode, data } = await window.FlowFB.joinCoopRoom(code, curP()?.name || 'Amigo');
-      coopRole = 'guest';
-      $('#coop-modal').classList.remove('open');
+      coopRole = 'guest'; $('#coop-modal').classList.remove('open');
       await openWatchView(data.item, false, true);
       if (data.sync) loadHostSharedEmbed(data.sync);
-      attachCoopRoom(roomCode);
-      toast(`Assistindo sala ${roomCode} do Anfitrião!`);
+      attachCoopRoom(roomCode); toast(`Assistindo sala ${roomCode} do Anfitrião!`);
     } catch (e) { toast(e?.message || 'Sala não encontrada.'); }
   };
 
@@ -906,13 +874,12 @@ function setupCoopHandlers() {
   };
 
   $('#coop-leave-btn').onclick = () => {
-    window.FlowFB?.leaveCoopRoom(); coopRole = 'none'; updateCoopRoleUI();
-    $('#coop-room-card').style.display = 'none'; toast('Você saiu da sala.');
+    window.FlowFB?.leaveCoopRoom(); coopRole = 'none'; updateCoopRoleUI(); $('#coop-room-card').style.display = 'none'; toast('Você saiu da sala.');
   };
 }
 
 /* =========================================================
-   BUY ME A COFFEE + GOOGLE AUTH
+   CHANGELOG (LOGS), BUY ME A COFFEE & GOOGLE AUTH
 ========================================================= */
 function openCoffeeModal(directPix = false) {
   $('#coffee-ask-pane').style.display = directPix ? 'none' : 'block';
@@ -923,6 +890,15 @@ function openCoffeeModal(directPix = false) {
 function checkCoffee24h() {
   const last = Number(localStorage.getItem('flow_coffee_last') || 0);
   if (!last || Date.now() - last >= 86400000) openCoffeeModal(false);
+}
+
+function checkStartupModals() {
+  const seenVer = localStorage.getItem('flow_changelog_ver');
+  if (seenVer !== APP_VERSION) {
+    $('#changelog-modal').classList.add('open');
+  } else {
+    checkCoffee24h();
+  }
 }
 
 function refreshAuthUI(user) {
@@ -952,21 +928,16 @@ function setupWatchControls() {
   $('#screen-lock-btn').onclick = (e) => { e.stopPropagation(); toggleLock(); };
   $('#ctrl-lock-mini').onclick = toggleLock;
   $('#touch-lock-shield').onclick = (e) => { e.stopPropagation(); flashLockHint(); };
-
   $('#watch-plot').onclick = () => { if (antiSpoilerEnabled) $('#watch-plot').classList.toggle('revealed'); };
 
   $('#ctrl-color').onclick = () => {
-    colorFixEnabled = !colorFixEnabled;
-    localStorage.setItem('flow_color_fix', colorFixEnabled ? '1' : '0');
-    applyEmbedColorFilter(); scheduleCloudSave();
-    toast(colorFixEnabled ? 'Color Correction ativada!' : 'Color Correction desativada.');
+    colorFixEnabled = !colorFixEnabled; localStorage.setItem('flow_color_fix', colorFixEnabled ? '1' : '0');
+    applyEmbedColorFilter(); scheduleCloudSave(); toast(colorFixEnabled ? 'Color Correction ativada!' : 'Color Correction desativada.');
   };
 
   $('#ctrl-adblock').onclick = () => {
-    adblockEnabled = !adblockEnabled;
-    localStorage.setItem('flow_adblock', adblockEnabled ? '1' : '0');
-    syncAdblockUI(); scheduleCloudSave();
-    toast(adblockEnabled ? 'Anti-Ads ativado!' : 'Anti-Ads desativado!');
+    adblockEnabled = !adblockEnabled; localStorage.setItem('flow_adblock', adblockEnabled ? '1' : '0');
+    syncAdblockUI(); scheduleCloudSave(); toast(adblockEnabled ? 'Anti-Ads ativado!' : 'Anti-Ads desativado!');
     if (coopRole === 'guest' && watchState.currentUrl) loadEmbedIntoPlayer(watchState.currentUrl, { n: watchState.activeSrcName, q: '1080p' });
     else { const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src); }
   };
@@ -1032,6 +1003,7 @@ function setupContactLinks() {
 }
 
 function initApp() {
+  setXmasMode(xmasModeEnabled, false);
   setTheme(localStorage.getItem('flow_th') || 'bw', false);
   setPalette(localStorage.getItem('flow_pal') || 'mono', false);
   setFont(localStorage.getItem('flow_font') || 'jakarta', false);
@@ -1079,12 +1051,25 @@ function initApp() {
 
   const introEl = $('#intro');
   if (showIn) {
-    const t = setTimeout(() => { introEl.classList.add('hide'); checkCoffee24h(); }, 2650);
-    $('#skip-intro').onclick = () => { clearTimeout(t); introEl.classList.add('hide'); checkCoffee24h(); };
+    const t = setTimeout(() => { introEl.classList.add('hide'); checkStartupModals(); }, 2650);
+    $('#skip-intro').onclick = () => { clearTimeout(t); introEl.classList.add('hide'); checkStartupModals(); };
   } else {
-    introEl.style.display = 'none'; setTimeout(checkCoffee24h, 700);
+    introEl.style.display = 'none'; setTimeout(checkStartupModals, 550);
   }
 
+  // Modal Logs de Atualização (Changelog)
+  const closeChangelog = () => {
+    const firstTime = localStorage.getItem('flow_changelog_ver') !== APP_VERSION;
+    localStorage.setItem('flow_changelog_ver', APP_VERSION);
+    $('#changelog-modal').classList.remove('open');
+    if (firstTime) setTimeout(checkCoffee24h, 350);
+  };
+  $('#changelog-ok-btn').onclick = closeChangelog;
+  $('#changelog-close').onclick = closeChangelog;
+  $('#quick-changelog-btn').onclick = () => $('#changelog-modal').classList.add('open');
+  $('#open-changelog-btn').onclick = () => { $('#set-mod').classList.remove('open'); $('#changelog-modal').classList.add('open'); };
+
+  // Buy Me a Coffee
   const dismissCoffee = () => { localStorage.setItem('flow_coffee_last', String(Date.now())); $('#coffee-modal').classList.remove('open'); };
   $('#coffee-yes-btn').onclick = () => { localStorage.setItem('flow_coffee_last', String(Date.now())); $('#coffee-ask-pane').style.display = 'none'; $('#coffee-pix-pane').style.display = 'block'; };
   $('#coffee-no-btn').onclick = dismissCoffee; $('#coffee-close').onclick = dismissCoffee;
@@ -1092,6 +1077,14 @@ function initApp() {
   $('#settings-coffee-btn').onclick = () => openCoffeeModal(true);
   $('#floating-coffee-btn').onclick = () => openCoffeeModal(true);
 
+  // Voltar ao Topo
+  window.addEventListener('scroll', () => {
+    const btn = $('#scroll-top-btn');
+    if (btn) btn.style.display = window.scrollY > 420 ? 'flex' : 'none';
+  }, { passive: true });
+  $('#scroll-top-btn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Google Auth
   const doGoogleLogin = async () => {
     if (!window.FlowFB) return toast('Aguarde o Firebase carregar...');
     try {
@@ -1101,6 +1094,7 @@ function initApp() {
       if (cloud?.profiles?.length) { profiles = cloud.profiles; saveP(); renderP(); toast('Dados restaurados da nuvem!'); }
       else scheduleCloudSave();
       if (cloud?.prefs) {
+        if (typeof cloud.prefs.xmas === 'boolean') setXmasMode(cloud.prefs.xmas, false);
         if (cloud.prefs.th) setTheme(cloud.prefs.th, false);
         if (cloud.prefs.pal) setPalette(cloud.prefs.pal, false);
         if (cloud.prefs.font) setFont(cloud.prefs.font, false);
@@ -1135,12 +1129,10 @@ function initApp() {
     b.onclick = () => { if (appMode !== b.dataset.mode) { applyMode(b.dataset.mode, true); toast(b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!'); } };
   });
 
-  // Lupa -> Tela de Busca com Teclado Virtual
   $('#search-open-btn').onclick = openSearchOverlay;
   $('#search-close-btn').onclick = closeSearchOverlay;
   $('#vk-toggle-btn').onclick = () => {
-    const kb = $('#virtual-kb');
-    const hid = kb.classList.toggle('hidden');
+    const kb = $('#virtual-kb'), hid = kb.classList.toggle('hidden');
     $('#vk-toggle-btn').classList.toggle('active', !hid);
   };
   $('#s-in').oninput = (e) => {
@@ -1154,7 +1146,8 @@ function initApp() {
 
   $('#random-pick-btn').onclick = pickRandomTitle;
   $('#funnel-btn').onclick = () => { const bar = $('#funnel-bar'); bar.style.display = bar.style.display === 'none' ? 'block' : 'none'; renderFunnelPills(); };
-  $('#funnel-clear').onclick = () => selectGenre('all');
+  $('#funnel-clear').onclick = () => { sortBy = 'default'; $('#sort-select').value = 'default'; selectGenre('all'); };
+  $('#sort-select').onchange = (e) => { sortBy = e.target.value; renderFunnelPills(); loadTab(curTab); };
 
   $('#add-p').onclick = () => openPE(null);
   $('#x-pe').onclick = $('#pe-can').onclick = () => $('#pe-mod').classList.remove('open');
@@ -1184,6 +1177,7 @@ function initApp() {
 
   $('#set-btn').onclick = $('#set-btn-p').onclick = () => $('#set-mod').classList.add('open');
   $('#x-set').onclick = () => $('#set-mod').classList.remove('open');
+  $('#tgl-xmas-mode').onchange = (e) => setXmasMode(e.target.checked);
   $$('.t-opt').forEach((b) => { b.onclick = () => setTheme(b.dataset.th); });
   $$('.pal-btn').forEach((b) => { b.onclick = () => setPalette(b.dataset.pal); });
   $$('.l-choice').forEach((b) => { b.onclick = () => setPlayerLoaderStyle(b.dataset.ldr); });
@@ -1218,6 +1212,7 @@ function initApp() {
     if ($('#watch-plot')) $('#watch-plot').className = 'watch-plot' + (antiSpoilerEnabled ? ' anti-spoiler' : '');
   };
   $('#tgl-cert-badge').onchange = (e) => setCertsVisible(e.target.checked);
+  $('#btn-clear-cw').onclick = clearAllCW;
 
   $('#tgl-adblock').onchange = (e) => {
     adblockEnabled = e.target.checked; localStorage.setItem('flow_adblock', adblockEnabled ? '1' : '0');
@@ -1240,8 +1235,8 @@ function initApp() {
   $('#tgl-hero-auto').onchange = (e) => { localStorage.setItem('flow_hero_auto', e.target.checked ? '1' : '0'); if (!e.target.checked) clearInterval(hTm); };
 
   $('#actor-close').onclick = () => $('#actor-modal').classList.remove('open');
-  ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal', 'coop-modal', 'pin-modal', 'sleep-modal'].forEach((id) => {
-    $('#' + id).onclick = (e) => { if (e.target.id === id) e.target.classList.remove('open'); };
+  ['set-mod', 'pe-mod', 'actor-modal', 'resume-modal', 'coop-modal', 'pin-modal', 'sleep-modal', 'changelog-modal'].forEach((id) => {
+    $('#' + id).onclick = (e) => { if (e.target.id === id) (id === 'changelog-modal' ? closeChangelog() : e.target.classList.remove('open')); };
   });
 }
 
