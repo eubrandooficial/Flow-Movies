@@ -1,7 +1,7 @@
 /* =========================================================
    FLOW MOVIES & ANIME — app.js
-   Logs v2.5, Tema Natalino, Compartilhar, Ordenação,
-   Cinema Compartilhado, Color Correction, Modo TV & Busca
+   Fontes 4K/1080p (BingeAPI, VidCore, MegaEmbed, MyEmbed, SuperFlix),
+   Dock 4 Abas, Central do Perfil, Cinema Compartilhado, TV & Natal
 ========================================================= */
 
 const getCustomBr = () => (localStorage.getItem('flow_br_domain') || '').trim().replace(/\/+$/, '');
@@ -9,20 +9,25 @@ const getCustomBr = () => (localStorage.getItem('flow_br_domain') || '').trim().
 const STREAM_CATEGORIES = [
   {
     id: 'dub',
-    title: 'PT-BR Dublado — 1080p Full HD',
+    title: 'PT-BR Dublado — 1080p / 4K',
     icon: 'fa-closed-captioning',
     sources: [
-      { n: 'MyEmbed PT-BR (IMDb)', q: '1080p', cf: false, u: (i, s, e) => (!i.imdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.imdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.imdbId}`) },
-      { n: 'MyEmbed PT-BR (TMDB)', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.tmdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.tmdbId}`) },
-      { n: 'SuperFlix (.best)', q: '1080p', cf: true, u: (i, s, e) => { const base = getCustomBr() || 'https://superflixapi.best'; const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `${base}/serie/${id}/${s}/${e}` : `${base}/filme/${id}`; } },
+      { n: 'MyEmbed PT-BR (IMDb)', q: '4K', cf: false, u: (i, s, e) => (!i.imdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.imdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.imdbId}`) },
+      { n: 'MyEmbed PT-BR (TMDB)', q: '4K', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://myembed.biz/serie/${i.tmdbId}/${s}/${e}` : `https://myembed.biz/filme/${i.tmdbId}`) },
+      { n: 'MegaEmbed (IMDb)', q: '1080p', cf: false, u: (i, s, e) => (!i.imdbId ? null : i.type === 'series' ? `https://megaembedapi.site/embed/series?imdb=${i.imdbId}&sea=${s}&epi=${e}` : `https://megaembedapi.site/embed/movie?imdb=${i.imdbId}`) },
+      { n: 'MegaEmbed (TMDB)', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://megaembedapi.site/embed/series?tmdb=${i.tmdbId}&sea=${s}&epi=${e}` : `https://megaembedapi.site/embed/movie?tmdb=${i.tmdbId}`) },
+      { n: 'SuperFlix (.monster)', q: '1080p', cf: true, u: (i, s, e) => { const base = getCustomBr() || 'https://superflixapi.monster'; const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `${base}/serie/${id}/${s}/${e}` : `${base}/filme/${id}`; } },
+      { n: 'SuperFlix (.best)', q: '1080p', cf: true, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://superflixapi.best/serie/${id}/${s}/${e}` : `https://superflixapi.best/filme/${id}`; } },
       { n: 'SuperFlix (.online)', q: '1080p', cf: true, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://superflixapi.online/serie/${id}/${s}/${e}` : `https://superflixapi.online/filme/${id}`; } }
     ]
   },
   {
     id: 'leg',
-    title: 'Global & Legendado PT-BR — 1080p / 4K',
+    title: '4K & 1080p Sem Anúncios (Legendado PT-BR / Multi)',
     icon: 'fa-language',
     sources: [
+      { n: 'BingeAPI 4K (12 Srvs)', q: '4K', cf: false, u: (i, s, e) => { const id = i.tmdbId || i.imdbId; return !id ? null : i.type === 'series' ? `https://bingeapi.st/embed/tv/${id}/${s}/${e}?sub_lang=por&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?sub_lang=por&autoplay=1`; } },
+      { n: 'VidCore 4K', q: '4K', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidcore.org/embed/tv/${i.tmdbId}/${s}/${e}?autoplay=true&theme=ffffff` : `https://vidcore.org/embed/movie/${i.tmdbId}?autoplay=true&theme=ffffff`) },
       { n: 'VixSrc 1080p', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vixsrc.to/tv/${i.tmdbId}/${s}/${e}?lang=pt` : `https://vixsrc.to/movie/${i.tmdbId}?lang=pt`) },
       { n: 'VidLink Pro', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vidlink.pro/tv/${i.tmdbId}/${s}/${e}` : `https://vidlink.pro/movie/${i.tmdbId}`) },
       { n: 'VidFast Pro', q: '1080p', cf: false, u: (i, s, e) => { const id = i.tmdbId || i.imdbId; return !id ? null : i.type === 'series' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true`; } },
@@ -34,11 +39,11 @@ const STREAM_CATEGORIES = [
   },
   {
     id: 'orig',
-    title: 'Multi / Alternativos — 720p HD',
+    title: 'Multi / Alternativos — 4K & 720p',
     icon: 'fa-film',
     sources: [
-      { n: 'EmbedMaster', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://embedmaster.link/tv/${id}/${s}/${e}` : `https://embedmaster.link/movie/${id}`; } },
-      { n: 'MoviesAPI', q: '720p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://moviesapi.club/tv/${i.tmdbId}-${s}-${e}` : `https://moviesapi.club/movie/${i.tmdbId}`) },
+      { n: 'EmbedMaster 4K', q: '4K', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://embedmaster.link/tv/${id}/${s}/${e}` : `https://embedmaster.link/movie/${id}`; } },
+      { n: 'MoviesAPI', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://moviesapi.club/tv/${i.tmdbId}-${s}-${e}` : `https://moviesapi.club/movie/${i.tmdbId}`) },
       { n: '2Embed', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}`; } },
       { n: 'AutoEmbed', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}` : `https://player.autoembed.cc/embed/movie/${id}`; } },
       { n: 'MultiEmbed', q: '720p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; if (!id) return null; const t = i.imdbId ? '' : '&tmdb=1'; return i.type === 'series' ? `https://multiembed.mov/?video_id=${id}${t}&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}${t}`; } }
@@ -50,6 +55,7 @@ const STREAM_CATEGORIES = [
     icon: 'fa-globe-americas',
     sources: [
       { n: 'TukiPlay', q: '1080p', cf: false, u: (i, s, e) => (i.type === 'series' ? `https://tukiplay.com/embed/tv/${i.tmdbId || i.imdbId}/${s}/${e}` : `https://tukiplay.com/embed/movie/${i.tmdbId || i.imdbId}`) },
+      { n: 'BingeAPI 4K (ES)', q: '4K', cf: false, u: (i, s, e) => { const id = i.tmdbId || i.imdbId; return !id ? null : i.type === 'series' ? `https://bingeapi.st/embed/tv/${id}/${s}/${e}?sub_lang=spa&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?sub_lang=spa&autoplay=1`; } },
       { n: 'VixSrc (ES)', q: '1080p', cf: false, u: (i, s, e) => (!i.tmdbId ? null : i.type === 'series' ? `https://vixsrc.to/tv/${i.tmdbId}/${s}/${e}?lang=es` : `https://vixsrc.to/movie/${i.tmdbId}?lang=es`) },
       { n: 'VidSrcMe (ES)', q: '1080p', cf: false, u: (i, s, e) => { const id = i.imdbId || i.tmdbId; return !id ? null : i.type === 'series' ? `https://vidsrcme.ru/embed/tv/${id}/${s}/${e}?ds_lang=es` : `https://vidsrcme.ru/embed/movie/${id}?ds_lang=es`; } }
     ]
@@ -59,11 +65,12 @@ const STREAM_CATEGORIES = [
 const ANIME_CATEGORIES = [
   {
     id: 'dub',
-    title: 'PT-BR (Animes Mapeados 1080p)',
+    title: 'PT-BR (Animes Mapeados 1080p / 4K)',
     icon: 'fa-closed-captioning',
     sources: [
-      { n: 'MyEmbed PT-BR', q: '1080p', cf: false, u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://myembed.biz/filme/${id}` : `https://myembed.biz/serie/${id}/1/${ep}`) : null; } },
-      { n: 'SuperFlix (.best)', q: '1080p', cf: true, u: (i, ep) => { const base = getCustomBr() || 'https://superflixapi.best'; const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `${base}/filme/${id}` : `${base}/serie/${id}/1/${ep}`) : null; } }
+      { n: 'MyEmbed PT-BR', q: '4K', cf: false, u: (i, ep) => { const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `https://myembed.biz/filme/${id}` : `https://myembed.biz/serie/${id}/1/${ep}`) : null; } },
+      { n: 'MegaEmbed PT-BR', q: '1080p', cf: false, u: (i, ep) => { const p = i.imdbId ? `imdb=${i.imdbId}` : i.tmdbId ? `tmdb=${i.tmdbId}` : null; return !p ? null : i.format === 'MOVIE' ? `https://megaembedapi.site/embed/movie?${p}` : `https://megaembedapi.site/embed/series?${p}&sea=1&epi=${ep}`; } },
+      { n: 'SuperFlix (.monster)', q: '1080p', cf: true, u: (i, ep) => { const base = getCustomBr() || 'https://superflixapi.monster'; const id = i.imdbId || i.tmdbId; return id ? (i.format === 'MOVIE' ? `${base}/filme/${id}` : `${base}/serie/${id}/1/${ep}`) : null; } }
     ]
   },
   {
@@ -422,7 +429,6 @@ function updateCoopRoleUI() {
 }
 
 async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
-  closeSearchOverlay();
   clearInterval(hTm);
   setScreenLocked(false);
   if (!skipCoopClear && window.FlowFB?.activeRoom) {
@@ -430,22 +436,26 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   }
   updateCoopRoleUI();
   document.body.classList.add('in-watch');
+  document.body.classList.remove('in-search');
 
   $('#screen-lock-btn').style.display = 'none';
   $('#browse-view').style.display = 'none';
+  $('#search-overlay').style.display = 'none';
+  $('#library-view').style.display = 'none';
+  $('#profile-hub-view').style.display = 'none';
   $('#watch-view').style.display = 'flex';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   $('#watch-crumb').textContent = `Carregando ${item.title}...`;
   $('#watch-cert-pill').style.display = 'none';
-  $('#watch-quality-pill').textContent = item.type === 'anime' ? 'ANIME HD' : '1080P';
+  $('#watch-quality-pill').textContent = item.type === 'anime' ? 'ANIME HD' : '4K / 1080P';
   $('#watch-title').textContent = item.title || 'Carregando...';
   $('#watch-poster').src = item.poster || PH;
   $('#watch-plot').textContent = item.overview || 'Buscando detalhes completos...';
   $('#watch-plot').className = 'watch-plot' + (antiSpoilerEnabled ? ' anti-spoiler' : '');
   $('#watch-meta').innerHTML = ''; $('#watch-credits').innerHTML = '';
   $('#watch-cast-wrap').style.display = 'none'; $('#watch-episodes-card').style.display = 'none';
-  $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes...</div>';
+  $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes 4K / 1080p...</div>';
   $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   $('#player-loader').classList.remove('hide');
   $('#loader-status').textContent = coopRole === 'guest' ? 'Aguardando transmissão do Anfitrião...' : 'Carregando detalhes e fontes...';
@@ -497,17 +507,18 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   $('#watch-meta').innerHTML = metaBits.join('');
   $('#watch-credits').innerHTML = Array.isArray(fi.director) && fi.director.length ? `<strong>Direção:</strong> ${esc(fi.director.join(', '))}` : '';
 
+  $('#watch-play-now-btn').onclick = () => {
+    const def = findActiveSource() || pickDefaultSource(fi, watchState.season, watchState.episode);
+    if (def) startSourcePlayback(def.catId, def.src);
+  };
   $('#watch-trailer-btn').onclick = () => {
     const url = fi.trailerUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(`${fi.title} ${fi.year || ''} trailer dublado`)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
-
   $('#watch-share-btn').onclick = async () => {
     const idParam = fi.type === 'anime' ? fi.anilistId : (fi.imdbId || fi.tmdbId);
     const shareUrl = idParam ? `${location.origin}${location.pathname}?watch=${fi.type}:${idParam}` : location.href;
-    if (navigator.share) {
-      try { await navigator.share({ title: fi.title, text: `Assista ${fi.title} no Flow Movies!`, url: shareUrl }); return; } catch (_) {}
-    }
+    if (navigator.share) { try { await navigator.share({ title: fi.title, text: `Assista ${fi.title} no Flow Movies!`, url: shareUrl }); return; } catch (_) {} }
     navigator.clipboard?.writeText(shareUrl).then(() => toast('Link do título copiado!'), () => toast(shareUrl));
   };
 
@@ -571,9 +582,12 @@ function closeWatchView() {
   if (ifr) ifr.src = 'about:blank';
   $('#player-shell').classList.remove('cinema-mode');
   wv.style.display = 'none';
-  $('#browse-view').style.display = 'block';
   document.body.classList.remove('in-watch');
   watchState.item = null;
+  if (curDock === 'home') $('#browse-view').style.display = 'block';
+  else if (curDock === 'library') { $('#library-view').style.display = 'block'; renderLibraryTab(curLibTab); }
+  else if (curDock === 'profile') { $('#profile-hub-view').style.display = 'block'; refreshProfileHub(); }
+  else $('#browse-view').style.display = 'block';
 }
 
 /* =========================================================
@@ -705,7 +719,7 @@ function loadEmbedIntoPlayer(url, srcObj) {
   const epBadge = item.type === 'anime' ? ` • Episódio ${episode}` : item.type === 'series' ? ` • T${season} : E${episode}` : '';
   const qual = srcObj?.q || '1080p';
   $('#watch-crumb').textContent = `${item.title}${epBadge}`;
-  $('#watch-quality-pill').textContent = qual === '1080p' ? '1080P' : '720P';
+  $('#watch-quality-pill').textContent = qual === '4K' ? '4K ULTRA HD' : qual === '1080p' ? '1080P' : '720P';
   $('#ctrl-srv-badge').textContent = `${srcObj?.n || 'Embed Transmitido'}${epBadge}`;
 
   const totalEps = (seasonsMap.get(season) || []).length;
@@ -893,12 +907,8 @@ function checkCoffee24h() {
 }
 
 function checkStartupModals() {
-  const seenVer = localStorage.getItem('flow_changelog_ver');
-  if (seenVer !== APP_VERSION) {
-    $('#changelog-modal').classList.add('open');
-  } else {
-    checkCoffee24h();
-  }
+  if (localStorage.getItem('flow_changelog_ver') !== APP_VERSION) $('#changelog-modal').classList.add('open');
+  else checkCoffee24h();
 }
 
 function refreshAuthUI(user) {
@@ -911,6 +921,7 @@ function refreshAuthUI(user) {
   $('#btn-google-login').style.display = isLog ? 'none' : 'inline-flex';
   $('#btn-google-sync').style.display = isLog ? 'inline-flex' : 'none';
   $('#btn-google-logout').style.display = isLog ? 'inline-flex' : 'none';
+  if (curDock === 'profile') refreshProfileHub();
 }
 
 window.onFlowAuthChanged = (user) => { refreshAuthUI(user); if (watchState.item) bindWatchFirebase(watchState.item); };
@@ -1009,7 +1020,7 @@ function initApp() {
   setFont(localStorage.getItem('flow_font') || 'jakarta', false);
   setGlassIntensity(localStorage.getItem('flow_glass') || 'max', false);
   setHeaderStyle(localStorage.getItem('flow_hdr_style') || 'glass', false);
-  setNavStyle(localStorage.getItem('flow_nav_style') || 'fixed', false);
+  setNavStyle(localStorage.getItem('flow_nav_style') || 'island', false);
   setGridGap(localStorage.getItem('flow_grid_gap') || 'normal', false);
   setCatalogLoader(localStorage.getItem('flow_cat_loader') || 'skeleton', false);
   setPlayerLoaderStyle(playerLoaderStyle, false);
@@ -1057,7 +1068,6 @@ function initApp() {
     introEl.style.display = 'none'; setTimeout(checkStartupModals, 550);
   }
 
-  // Modal Logs de Atualização (Changelog)
   const closeChangelog = () => {
     const firstTime = localStorage.getItem('flow_changelog_ver') !== APP_VERSION;
     localStorage.setItem('flow_changelog_ver', APP_VERSION);
@@ -1066,10 +1076,8 @@ function initApp() {
   };
   $('#changelog-ok-btn').onclick = closeChangelog;
   $('#changelog-close').onclick = closeChangelog;
-  $('#quick-changelog-btn').onclick = () => $('#changelog-modal').classList.add('open');
   $('#open-changelog-btn').onclick = () => { $('#set-mod').classList.remove('open'); $('#changelog-modal').classList.add('open'); };
 
-  // Buy Me a Coffee
   const dismissCoffee = () => { localStorage.setItem('flow_coffee_last', String(Date.now())); $('#coffee-modal').classList.remove('open'); };
   $('#coffee-yes-btn').onclick = () => { localStorage.setItem('flow_coffee_last', String(Date.now())); $('#coffee-ask-pane').style.display = 'none'; $('#coffee-pix-pane').style.display = 'block'; };
   $('#coffee-no-btn').onclick = dismissCoffee; $('#coffee-close').onclick = dismissCoffee;
@@ -1077,14 +1085,13 @@ function initApp() {
   $('#settings-coffee-btn').onclick = () => openCoffeeModal(true);
   $('#floating-coffee-btn').onclick = () => openCoffeeModal(true);
 
-  // Voltar ao Topo
   window.addEventListener('scroll', () => {
+    $('#main-header')?.classList.toggle('scrolled', window.scrollY > 40);
     const btn = $('#scroll-top-btn');
     if (btn) btn.style.display = window.scrollY > 420 ? 'flex' : 'none';
   }, { passive: true });
   $('#scroll-top-btn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // Google Auth
   const doGoogleLogin = async () => {
     if (!window.FlowFB) return toast('Aguarde o Firebase carregar...');
     try {
@@ -1129,7 +1136,26 @@ function initApp() {
     b.onclick = () => { if (appMode !== b.dataset.mode) { applyMode(b.dataset.mode, true); toast(b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!'); } };
   });
 
-  $('#search-open-btn').onclick = openSearchOverlay;
+  // Dock & Abas
+  $$('#bottom-dock button').forEach((b) => { b.onclick = () => switchDock(b.dataset.dock); });
+  $$('#cat-tabs-strip .cat-tab').forEach((b) => { b.onclick = () => selectCatTab(b.dataset.ct); });
+  $$('#lib-tabs .lib-pill').forEach((b) => { b.onclick = () => renderLibraryTab(b.dataset.ltab); });
+  $('#logo-home').onclick = () => switchDock('home');
+
+  // Hub de Perfil
+  const openSetTab = (tabName) => {
+    $('#set-mod').classList.add('open');
+    $$('#set-tabs .set-tab').forEach((x) => x.classList.toggle('active', x.dataset.stab === tabName));
+    $$('.set-pane').forEach((p) => p.classList.toggle('active', p.id === `set-tab-${tabName}`));
+  };
+  $('#hub-switch-prof').onclick = () => { closeWatchView(); clearInterval(hTm); $('#app').classList.remove('active'); $('#prof-scr').style.display = 'flex'; renderP(); };
+  $('#hub-open-settings').onclick = () => openSetTab('appearance');
+  $('#hub-open-coop').onclick = () => { $('#coop-header-btn').click(); };
+  $('#hub-open-changelog').onclick = () => $('#changelog-modal').classList.add('open');
+  $('#hub-open-coffee').onclick = () => openCoffeeModal(true);
+  $('#hub-open-contact').onclick = () => openSetTab('contact');
+
+  // Busca
   $('#search-close-btn').onclick = closeSearchOverlay;
   $('#vk-toggle-btn').onclick = () => {
     const kb = $('#virtual-kb'), hid = kb.classList.toggle('hidden');
@@ -1145,9 +1171,8 @@ function initApp() {
   $('#s-clr').onclick = () => { $('#s-in').value = ''; $('#s-clr').classList.remove('show'); $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar títulos.</div>'; };
 
   $('#random-pick-btn').onclick = pickRandomTitle;
-  $('#funnel-btn').onclick = () => { const bar = $('#funnel-bar'); bar.style.display = bar.style.display === 'none' ? 'block' : 'none'; renderFunnelPills(); };
   $('#funnel-clear').onclick = () => { sortBy = 'default'; $('#sort-select').value = 'default'; selectGenre('all'); };
-  $('#sort-select').onchange = (e) => { sortBy = e.target.value; renderFunnelPills(); loadTab(curTab); };
+  $('#sort-select').onchange = (e) => { sortBy = e.target.value; renderFunnelPills(); loadCatTab(curCatTab); };
 
   $('#add-p').onclick = () => openPE(null);
   $('#x-pe').onclick = $('#pe-can').onclick = () => $('#pe-mod').classList.remove('open');
@@ -1164,18 +1189,16 @@ function initApp() {
     if (editPid) { const p = profiles.find((x) => x.id === editPid); if (p) { p.name = nm; p.photo = ph; p.isKids = isKids; p.pin = pin; p.borderColor = borderColor; } }
     else profiles.push({ id: 'p_' + Date.now(), name: nm, photo: ph, isKids, pin, borderColor, favorites: [], watchlist: [], continueWatching: [] });
     saveP(); renderP(); $('#pe-mod').classList.remove('open'); toast('Perfil salvo!');
+    if (curDock === 'profile') refreshProfileHub();
   };
   $('#pe-del').onclick = () => { profiles = profiles.filter((x) => x.id !== editPid); saveP(); renderP(); $('#pe-mod').classList.remove('open'); toast('Perfil excluído.'); };
-  $('#cur-av').onclick = () => { closeSearchOverlay(); closeWatchView(); clearInterval(hTm); $('#app').classList.remove('active'); $('#prof-scr').style.display = 'flex'; renderP(); };
-
-  $$('.b-nav button, .d-nav button').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
-  $('#logo-home').onclick = () => switchTab('movies');
+  $('#cur-av').onclick = () => switchDock('profile');
 
   $$('#set-tabs .set-tab').forEach((tb) => {
     tb.onclick = () => { $$('#set-tabs .set-tab').forEach((x) => x.classList.remove('active')); $$('.set-pane').forEach((p) => p.classList.remove('active')); tb.classList.add('active'); $(`#set-tab-${tb.dataset.stab}`).classList.add('active'); };
   });
 
-  $('#set-btn').onclick = $('#set-btn-p').onclick = () => $('#set-mod').classList.add('open');
+  $('#set-btn-p').onclick = () => $('#set-mod').classList.add('open');
   $('#x-set').onclick = () => $('#set-mod').classList.remove('open');
   $('#tgl-xmas-mode').onchange = (e) => setXmasMode(e.target.checked);
   $$('.t-opt').forEach((b) => { b.onclick = () => setTheme(b.dataset.th); });
@@ -1203,7 +1226,7 @@ function initApp() {
   $('#opt-max-rating').onchange = (e) => {
     maxRatingPref = e.target.value; localStorage.setItem('flow_max_rating', maxRatingPref); scheduleCloudSave();
     toast(`Classificação máxima: ${maxRatingPref}`);
-    if ($('#app').classList.contains('active') && $('#browse-view').style.display !== 'none') loadTab(curTab);
+    if ($('#app').classList.contains('active') && curDock === 'home') loadCatTab(curCatTab);
   };
   $('#opt-video-fit').onchange = (e) => setVideoFit(e.target.value);
   $('#tgl-autoplay').onchange = (e) => { autoplayEnabled = e.target.checked; localStorage.setItem('flow_autoplay', autoplayEnabled ? '1' : '0'); };

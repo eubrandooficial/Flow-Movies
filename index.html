@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="xmas-mode" data-theme="bw" data-palette="mono" data-density="normal" data-radius="smooth" data-font="jakarta" data-glass="max" data-gap="normal" data-hdr="glass" data-nav="fixed">
+<html lang="pt-BR" class="xmas-mode" data-theme="bw" data-palette="mono" data-density="normal" data-radius="smooth" data-font="jakarta" data-glass="max" data-gap="normal" data-hdr="glass" data-nav="island">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -13,7 +13,6 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="streaming">
-  <!-- ORBS & NEVE NATALINA -->
   <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
   <div class="xmas-snow" id="xmas-snow" aria-hidden="true"></div>
 
@@ -30,8 +29,7 @@
   <div id="prof-scr">
     <div class="p-top">
       <div class="brand-wrap">
-        <img src="logobg.png" alt="Flow Movies" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
-        <span class="brand" style="display:none;">FLOW MOVIES</span>
+        <span class="brand-spaced">FLOW MOVIES</span>
         <span class="xmas-chip" title="Edição de Natal"><i class="fas fa-snowflake"></i></span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
@@ -46,34 +44,63 @@
 
   <!-- APP PRINCIPAL -->
   <div id="app">
-    <header>
-      <div class="brand-wrap" id="logo-home" title="Voltar ao Início">
-        <img src="logobg.png" alt="Flow Movies" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
-        <span class="brand" style="display:none;">FLOW</span>
-        <span class="xmas-chip" title="Edição de Natal"><i class="fas fa-snowflake"></i></span>
+    <!-- TOPO FLUTUANTE TRANSPARENTE ESTILO REFERÊNCIA -->
+    <header id="main-header">
+      <div class="brand-wrap" id="logo-home" title="Início">
+        <span class="brand-spaced">FLOW MOVIES</span>
+        <span class="xmas-chip" title="Natal"><i class="fas fa-snowflake"></i></span>
       </div>
 
-      <div class="mode-switch" id="mode-switch" role="group" aria-label="Alternar modo">
-        <button class="mode-btn active" data-mode="streaming"><i class="fas fa-film"></i><span>Streaming</span></button>
-        <button class="mode-btn" data-mode="anime"><i class="fas fa-bolt"></i><span>Anime</span></button>
-      </div>
-
-      <nav class="d-nav" id="d-nav">
-        <button class="active" data-tab="movies">Início</button>
-        <button data-tab="shows" id="nav-shows">Séries</button>
-        <button data-tab="popular">Populares</button>
-        <button data-tab="liked">Mais Curtidos</button>
-        <button data-tab="mylist">Minha Lista</button>
-      </nav>
-
-      <div class="hdr-tools">
-        <button class="ic-btn" id="search-open-btn" title="Buscar"><i class="fas fa-search"></i></button>
-        <button class="ic-btn" id="set-btn" title="Configurações"><i class="fas fa-sliders-h"></i></button>
-        <img class="cur-av" id="cur-av" alt="Perfil" title="Trocar Perfil" tabindex="0">
+      <div class="hdr-right">
+        <div class="mode-switch" id="mode-switch" role="group" aria-label="Alternar modo">
+          <button class="mode-btn active" data-mode="streaming"><span>Filmes</span></button>
+          <button class="mode-btn" data-mode="anime"><span>Anime</span></button>
+        </div>
+        <button class="ic-btn" id="coop-header-btn" title="Cinema - Compartilhado"><i class="fas fa-broadcast-tower"></i></button>
+        <img class="cur-av" id="cur-av" alt="Perfil" title="Central de Perfil" tabindex="0">
       </div>
     </header>
 
-    <!-- OVERLAY DE BUSCA COM TECLADO VIRTUAL -->
+    <!-- ABA 1: INÍCIO / CATÁLOGO -->
+    <div id="browse-view">
+      <div class="kids-banner" id="kids-banner" style="display:none;">
+        <i class="fas fa-shield-alt"></i>
+        <span>Modo Infantil Ativo — Somente animações livres e seguras.</span>
+      </div>
+
+      <section id="hero-slot"></section>
+
+      <!-- ABAS MINIMALISTAS ESTILO REFERÊNCIA (All •  Filmes  Séries...) -->
+      <div class="cat-tabs-strip" id="cat-tabs-strip">
+        <button class="cat-tab active" data-ct="all">Todos</button>
+        <button class="cat-tab" data-ct="movies" id="ct-movies">Filmes</button>
+        <button class="cat-tab" data-ct="shows" id="ct-shows">Séries</button>
+        <button class="cat-tab" data-ct="popular">Populares</button>
+        <button class="cat-tab" data-ct="liked">Curtidos</button>
+        <button class="cat-tab" data-ct="filter" id="funnel-btn"><i class="fas fa-sliders-h"></i> Filtros</button>
+      </div>
+
+      <div class="funnel-bar" id="funnel-bar" style="display:none;">
+        <div class="funnel-head">
+          <span><i class="fas fa-filter"></i> Gêneros &amp; Ordenação</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="sort-select" class="sel-inp" style="padding:4px 8px;font-size:0.74rem;">
+              <option value="default">Ordenar: Padrão</option>
+              <option value="rating">Melhor Nota</option>
+              <option value="year">Mais Recentes</option>
+              <option value="az">A – Z</option>
+            </select>
+            <button class="funnel-clear" id="random-pick-btn"><i class="fas fa-dice"></i> Aleatório</button>
+            <button class="funnel-clear" id="funnel-clear">Limpar</button>
+          </div>
+        </div>
+        <div class="genre-pills" id="genre-pills"></div>
+      </div>
+
+      <main id="main"></main>
+    </div>
+
+    <!-- ABA 2: BUSCA COM TECLADO VIRTUAL -->
     <section id="search-overlay" class="search-overlay" style="display:none;">
       <div class="so-top">
         <button class="btn-pill" id="search-close-btn"><i class="fas fa-arrow-left"></i> Voltar</button>
@@ -93,40 +120,40 @@
       </div>
     </section>
 
-    <!-- CATÁLOGO -->
-    <div id="browse-view">
-      <div class="kids-banner" id="kids-banner" style="display:none;">
-        <i class="fas fa-shield-alt"></i>
-        <span>Modo Infantil Ativo — Somente animações livres e seguras.</span>
+    <!-- ABA 3: BIBLIOTECA (MINHA LISTA, FAVORITOS, CURTIDOS, HISTÓRICO) -->
+    <section id="library-view" class="page-view" style="display:none;">
+      <div class="pv-header">
+        <div class="sec-head-bar"><span class="sec-bar-accent"></span><h2>Sua Biblioteca</h2></div>
+        <div class="lib-pills" id="lib-tabs">
+          <button class="lib-pill active" data-ltab="watchlist">Minha Lista</button>
+          <button class="lib-pill" data-ltab="favorites">Favoritos</button>
+          <button class="lib-pill" data-ltab="history">Histórico</button>
+          <button class="lib-pill" data-ltab="liked">Mais Curtidos</button>
+        </div>
       </div>
+      <div id="lib-content"></div>
+    </section>
 
-      <div class="quick-strip" id="quick-strip">
-        <button class="q-chip" id="funnel-btn"><i class="fas fa-filter"></i> <span>Categorias</span></button>
-        <button class="q-chip" id="coop-header-btn"><i class="fas fa-broadcast-tower"></i> <span>Cinema - Compartilhado</span></button>
-        <button class="q-chip" id="random-pick-btn"><i class="fas fa-dice"></i> <span>Surpreenda-me</span></button>
-        <button class="q-chip" id="quick-changelog-btn"><i class="fas fa-bell"></i> <span>Novidades</span></button>
-        <span class="q-chip q-tv-badge" id="tv-mode-pill" style="display:none;"><i class="fas fa-tv"></i> Modo TV</span>
-      </div>
-
-      <div class="funnel-bar" id="funnel-bar" style="display:none;">
-        <div class="funnel-head">
-          <span><i class="fas fa-filter"></i> Filtrar &amp; Ordenar</span>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <select id="sort-select" class="sel-inp" style="padding:4px 8px;font-size:0.74rem;">
-              <option value="default">Ordenar: Padrão</option>
-              <option value="rating">Melhor Nota</option>
-              <option value="year">Mais Recentes</option>
-              <option value="az">A – Z</option>
-            </select>
-            <button class="funnel-clear" id="funnel-clear">Limpar</button>
+    <!-- ABA 4: CENTRAL DO PERFIL & CONFIGURAÇÕES -->
+    <section id="profile-hub-view" class="page-view" style="display:none;">
+      <div class="hub-card">
+        <div class="hub-user">
+          <img id="hub-avatar" src="" alt="">
+          <div>
+            <h2 id="hub-name">Perfil</h2>
+            <div class="contact-addr" id="hub-status">Modo Streaming</div>
           </div>
         </div>
-        <div class="genre-pills" id="genre-pills"></div>
+        <div class="hub-actions-grid">
+          <button class="hub-tile" id="hub-switch-prof"><i class="fas fa-users"></i><b>Trocar Perfil</b><span>Adulto / Kids</span></button>
+          <button class="hub-tile" id="hub-open-settings"><i class="fas fa-sliders-h"></i><b>Configurações</b><span>Temas, TV e Cor</span></button>
+          <button class="hub-tile" id="hub-open-coop"><i class="fas fa-broadcast-tower"></i><b>Cinema - Compartilhado</b><span>Assistir com amigos</span></button>
+          <button class="hub-tile" id="hub-open-changelog"><i class="fas fa-bell"></i><b>Novidades (v2.6)</b><span>Logs da atualização</span></button>
+          <button class="hub-tile" id="hub-open-coffee"><i class="fas fa-mug-hot"></i><b>Buy Me a Coffee</b><span>Apoiar via Pix</span></button>
+          <button class="hub-tile" id="hub-open-contact"><i class="fas fa-envelope"></i><b>Contato</b><span>eubrandooficial@gmail.com</span></button>
+        </div>
       </div>
-
-      <section id="hero-slot"></section>
-      <main id="main"></main>
-    </div>
+    </section>
 
     <!-- TELA DEDICADA DO PLAYER -->
     <section id="watch-view" class="watch-view" style="display:none;">
@@ -135,10 +162,10 @@
         <div class="watch-crumb" id="watch-crumb">Carregando...</div>
         <div class="watch-top-acts">
           <span class="cert-pill" id="watch-cert-pill" style="display:none;">L</span>
-          <span class="quality-tag" id="watch-quality-pill">1080P</span>
+          <span class="quality-tag" id="watch-quality-pill">4K / 1080P</span>
           <button class="btn-pill coop-launch-btn" id="watch-coop-btn" title="Transmitir em Cinema - Compartilhado"><i class="fas fa-broadcast-tower"></i><span>Transmitir</span></button>
           <button class="btn-pill like-pill-btn" id="watch-like-btn" title="Curtir"><i class="fas fa-thumbs-up"></i><span id="watch-like-count">0</span></button>
-          <button class="btn-ic" id="watch-share-btn" title="Compartilhar título"><i class="fas fa-share-alt"></i></button>
+          <button class="btn-ic" id="watch-share-btn" title="Compartilhar"><i class="fas fa-share-alt"></i></button>
           <button class="btn-ic" id="watch-fav-btn" title="Favoritar"><i class="fas fa-heart"></i></button>
           <button class="btn-ic" id="watch-save-btn" title="Minha Lista"><i class="fas fa-bookmark"></i></button>
         </div>
@@ -242,7 +269,8 @@
             <div class="watch-meta" id="watch-meta"></div>
             <p class="watch-plot" id="watch-plot">Sinopse...</p>
             <div class="watch-credits" id="watch-credits"></div>
-            <div style="margin-top:12px;">
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-pill" id="watch-play-now-btn"><i class="fas fa-play"></i> Carregar Vídeo</button>
               <button class="btn-pill" id="watch-trailer-btn"><i class="fab fa-youtube"></i> Ver Trailer</button>
             </div>
           </div>
@@ -269,7 +297,7 @@
       <!-- FONTES -->
       <div class="watch-sources-card" id="watch-sources-card">
         <div class="sources-head">
-          <h3><i class="fas fa-server" style="color:var(--acc)"></i> Fontes por Qualidade e Idioma</h3>
+          <h3><i class="fas fa-server" style="color:var(--acc)"></i> Fontes 4K / 1080p por Idioma</h3>
           <span class="sources-tip" id="sources-mode-tip">No Cinema - Compartilhado apenas o Anfitrião altera a fonte.</span>
         </div>
         <div class="source-categories" id="source-categories"></div>
@@ -302,42 +330,36 @@
     </section>
 
     <!-- BOTÃO VOLTAR AO TOPO & CAFÉ FLUTUANTE -->
-    <button class="scroll-top-btn" id="scroll-top-btn" title="Voltar ao topo" aria-label="Voltar ao topo" style="display:none;"><i class="fas fa-arrow-up"></i></button>
-    <button class="floating-coffee-btn" id="floating-coffee-btn" title="Apoie o Flow Movies (Pix)" aria-label="Apoiar com um café"><i class="fas fa-mug-hot"></i></button>
+    <button class="scroll-top-btn" id="scroll-top-btn" title="Voltar ao topo" style="display:none;"><i class="fas fa-arrow-up"></i></button>
+    <button class="floating-coffee-btn" id="floating-coffee-btn" title="Apoie o Flow Movies (Pix)"><i class="fas fa-mug-hot"></i></button>
 
-    <!-- BARRA INFERIOR MOBILE -->
-    <nav class="b-nav" id="b-nav">
-      <button class="active" data-tab="movies"><i class="fas fa-home"></i><span>Início</span></button>
-      <button data-tab="shows" id="bnav-shows"><i class="fas fa-tv"></i><span>Séries</span></button>
-      <button data-tab="popular"><i class="fas fa-fire"></i><span>Populares</span></button>
-      <button data-tab="liked"><i class="fas fa-thumbs-up"></i><span>Curtidos</span></button>
-      <button data-tab="mylist"><i class="fas fa-bookmark"></i><span>Lista</span></button>
+    <!-- DOCK INFERIOR FLUTUANTE LIQUID GLASS (4 ITENS IGUAL À FOTO) -->
+    <nav class="b-nav" id="bottom-dock">
+      <button class="active" data-dock="home"><i class="fas fa-home"></i><span>Início</span></button>
+      <button data-dock="search"><i class="fas fa-search"></i><span>Buscar</span></button>
+      <button data-dock="library"><i class="fas fa-layer-group"></i><span>Biblioteca</span></button>
+      <button data-dock="profile"><i class="fas fa-user"></i><span>Perfil</span></button>
     </nav>
   </div>
 
-  <!-- MODAL LOGS DE ATUALIZAÇÃO (CHANGELOG) -->
+  <!-- MODAL LOGS DE ATUALIZAÇÃO -->
   <div class="modal" id="changelog-modal">
     <div class="s-box s-box-lg">
       <button class="x-btn" id="changelog-close">&times;</button>
       <div class="changelog-head">
         <div class="coffee-mini-ic"><i class="fas fa-rocket"></i></div>
         <div>
-          <h3>Novidades da Atualização <span class="cert-pill cert-L" id="changelog-ver-badge">v2.5</span></h3>
-          <div class="contact-addr">Confira as melhorias e novos recursos adicionados ao Flow Movies:</div>
+          <h3>Novidades da Atualização <span class="cert-pill cert-L" id="changelog-ver-badge">v2.6</span></h3>
+          <div class="contact-addr">Confira tudo que mudou nesta versão do Flow Movies:</div>
         </div>
       </div>
-
       <div class="changelog-list">
-        <div class="cl-item"><i class="fas fa-snowflake"></i><div><b>Tema Natalino Inicial</b><p>Clima de Natal ativado com neve leve e detalhes festivos (pode desativar em Configurações → Visual).</p></div></div>
-        <div class="cl-item"><i class="fas fa-tv"></i><div><b>Modo TV + Busca com Teclado Virtual</b><p>Reconhece controle remoto (setas, OK e Voltar) e abre teclado virtual integrado na lupa de pesquisa.</p></div></div>
-        <div class="cl-item"><i class="fas fa-broadcast-tower"></i><div><b>Cinema - Compartilhado</b><p>O Anfitrião escolhe o filme e transmite exatamente o seu Embed para todos os amigos na sala, com chat de 10 min e call de voz.</p></div></div>
-        <div class="cl-item"><i class="fas fa-adjust"></i><div><b>Correção de Cor (Color Correction)</b><p>Controle a saturação, contraste e brilho do player ao vivo ou pelo botão rápido Cor.</p></div></div>
-        <div class="cl-item"><i class="fas fa-shield-alt"></i><div><b>Classificação Indicativa + Modo Infantil Blindado</b><p>Selos de idade (L a 18), filtro rigoroso para crianças, Anti-Ads no embed, compartilhamento por link e mais.</p></div></div>
+        <div class="cl-item"><i class="fas fa-mobile-alt"></i><div><b>Novo Design Cinema Liquid Glass</b><p>Topo transparente flutuante, logos oficiais dos filmes no Hero, cards widescreen em Continuar Assistindo e Dock flutuante com 4 abas.</p></div></div>
+        <div class="cl-item"><i class="fas fa-film"></i><div><b>Novas Fontes 1080p &amp; 4K (PT-BR e Global)</b><p>Adicionadas BingeAPI 4K (12 servidores sem anúncios), VidCore 4K, MegaEmbedAPI PT-BR, MyEmbed PT-BR e SuperFlix (.monster).</p></div></div>
+        <div class="cl-item"><i class="fas fa-snowflake"></i><div><b>Tema Natalino Inicial</b><p>Efeito de neve leve e detalhes de Natal ativados (desativável em Configurações → Visual).</p></div></div>
+        <div class="cl-item"><i class="fas fa-broadcast-tower"></i><div><b>Cinema - Compartilhado &amp; Modo TV</b><p>Transmita exatamente o seu Embed para os amigos assistirem junto, navegue por controle remoto (Modo TV) e use o Teclado Virtual na busca.</p></div></div>
       </div>
-
-      <div class="ed-acts">
-        <button id="changelog-ok-btn" style="background:var(--acc);color:var(--acc-txt);">Ok, entendi!</button>
-      </div>
+      <div class="ed-acts"><button id="changelog-ok-btn" style="background:var(--acc);color:var(--acc-txt);">Ok, entendi!</button></div>
     </div>
   </div>
 
@@ -498,8 +520,8 @@
 
         <div class="set-lbl">LAYOUT, TIPOGRAFIA &amp; NAVEGAÇÃO</div>
         <div class="sw-row"><span>Fonte do App</span><select id="opt-font" class="sel-inp"><option value="jakarta">Plus Jakarta</option><option value="outfit">Outfit</option><option value="grotesk">Space Grotesk</option><option value="system">Sistema</option></select></div>
-        <div class="sw-row"><span>Estilo do cabeçalho</span><select id="opt-header-style" class="sel-inp"><option value="glass">Glass</option><option value="solid">Sólido Preto</option><option value="minimal">Minimal</option></select></div>
-        <div class="sw-row"><span>Barra inferior (Mobile)</span><select id="opt-nav-style" class="sel-inp"><option value="fixed">Fixa</option><option value="island">Ilha Flutuante</option></select></div>
+        <div class="sw-row"><span>Estilo do cabeçalho</span><select id="opt-header-style" class="sel-inp"><option value="glass">Transparente</option><option value="solid">Sólido Preto</option><option value="minimal">Minimal</option></select></div>
+        <div class="sw-row"><span>Barra inferior</span><select id="opt-nav-style" class="sel-inp"><option value="island">Ilha Flutuante</option><option value="fixed">Fixa na base</option></select></div>
         <div class="sw-row"><span>Intensidade Liquid Glass</span><select id="opt-glass-blur" class="sel-inp"><option value="soft">Suave</option><option value="med">Médio</option><option value="max">Máximo</option></select></div>
         <div class="sw-row"><span>Carregamento do catálogo</span><select id="opt-catalog-loader" class="sel-inp"><option value="skeleton">Esqueleto</option><option value="fade">Fade de Títulos</option></select></div>
         <div class="sw-row"><span>Tamanho dos cartões</span><select id="opt-card-size" class="sel-inp"><option value="compact">Compacto</option><option value="normal">Padrão</option><option value="large">Grande</option></select></div>
@@ -513,7 +535,7 @@
       <!-- ABA FILMES, TV & PLAYER -->
       <div class="set-pane" id="set-tab-player">
         <div class="set-lbl">MODO TV (CONTROLE REMOTO / D-PAD)</div>
-        <div class="sw-row"><div><b>Ativar Modo TV</b><div class="contact-addr">Navegação por setas do controle, foco ampliado e teclado virtual na busca.</div></div><input type="checkbox" class="tgl" id="tgl-tv-mode"></div>
+        <div class="sw-row"><div><b>Ativar Modo TV</b><div class="contact-addr">Navegação por setas do controle e teclado virtual.</div></div><input type="checkbox" class="tgl" id="tgl-tv-mode"></div>
 
         <div class="set-lbl">CORREÇÃO DE COR DO EMBED</div>
         <div class="sw-row"><div><b>Color Correction (Vívido)</b><div class="contact-addr">Aumenta saturação e contraste do player.</div></div><input type="checkbox" class="tgl" id="tgl-color-fix"></div>
@@ -548,7 +570,7 @@
         <div class="set-lbl">IDIOMA &amp; ESPELHO PT-BR</div>
         <div class="sw-row"><span>Idioma padrão</span><select id="def-lang" class="sel-inp"><option value="dub">PT-BR Dublado</option><option value="es">Espanhol</option><option value="leg">Legendado PT-BR</option><option value="orig">Original</option></select></div>
         <label class="f-lbl">Espelho PT-BR personalizado</label>
-        <input class="f-in" id="custom-br-domain" placeholder="Ex: https://superflixapi.best">
+        <input class="f-in" id="custom-br-domain" placeholder="Ex: https://superflixapi.monster">
         <div class="sw-row"><span>Animação de entrada (Logo)</span><input type="checkbox" class="tgl" id="tgl-intro" checked></div>
         <div class="sw-row"><span>Rotação do banner</span><input type="checkbox" class="tgl" id="tgl-hero-auto" checked></div>
       </div>
@@ -570,7 +592,7 @@
 
         <div class="set-lbl" style="margin-top:20px;">ATUALIZAÇÕES &amp; APOIO</div>
         <div class="coffee-settings-card" style="margin-bottom:10px;">
-          <button class="uc-btn" id="open-changelog-btn" style="width:100%;justify-content:center;"><i class="fas fa-history"></i><span>Ver Logs de Atualização (v2.5)</span></button>
+          <button class="uc-btn" id="open-changelog-btn" style="width:100%;justify-content:center;"><i class="fas fa-history"></i><span>Ver Logs de Atualização (v2.6)</span></button>
         </div>
         <div class="coffee-settings-card">
           <div style="display:flex;align-items:center;gap:12px;">
