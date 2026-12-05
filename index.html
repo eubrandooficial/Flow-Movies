@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>FLOW MOVIES — Cinema &amp; Anime</title>
+  <title>FLOW MOVIES — Cinema, Anime &amp; TV</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
 <body data-mode="streaming">
   <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
@@ -44,7 +45,7 @@
 
   <!-- APP PRINCIPAL -->
   <div id="app">
-    <!-- TOPO FLUTUANTE TRANSPARENTE ESTILO REFERÊNCIA -->
+    <!-- TOPO FLUTUANTE TRANSPARENTE -->
     <header id="main-header">
       <div class="brand-wrap" id="logo-home" title="Início">
         <span class="brand-spaced">FLOW MOVIES</span>
@@ -55,28 +56,29 @@
         <div class="mode-switch" id="mode-switch" role="group" aria-label="Alternar modo">
           <button class="mode-btn active" data-mode="streaming"><span>Filmes</span></button>
           <button class="mode-btn" data-mode="anime"><span>Anime</span></button>
+          <button class="mode-btn" data-mode="tv"><span>TV</span></button>
         </div>
         <button class="ic-btn" id="coop-header-btn" title="Cinema - Compartilhado"><i class="fas fa-broadcast-tower"></i></button>
         <img class="cur-av" id="cur-av" alt="Perfil" title="Central de Perfil" tabindex="0">
       </div>
     </header>
 
-    <!-- ABA 1: INÍCIO / CATÁLOGO -->
+    <!-- ABA 1: INÍCIO / CATÁLOGO / TV -->
     <div id="browse-view">
       <div class="kids-banner" id="kids-banner" style="display:none;">
         <i class="fas fa-shield-alt"></i>
-        <span>Modo Infantil Ativo — Somente animações livres e seguras.</span>
+        <span>Modo Infantil Ativo — Somente animações e desenhos seguros.</span>
       </div>
 
       <section id="hero-slot"></section>
 
-      <!-- ABAS MINIMALISTAS ESTILO REFERÊNCIA (All •  Filmes  Séries...) -->
+      <!-- ABAS MINIMALISTAS -->
       <div class="cat-tabs-strip" id="cat-tabs-strip">
         <button class="cat-tab active" data-ct="all">Todos</button>
         <button class="cat-tab" data-ct="movies" id="ct-movies">Filmes</button>
         <button class="cat-tab" data-ct="shows" id="ct-shows">Séries</button>
-        <button class="cat-tab" data-ct="popular">Populares</button>
-        <button class="cat-tab" data-ct="liked">Curtidos</button>
+        <button class="cat-tab" data-ct="popular" id="ct-popular">Populares</button>
+        <button class="cat-tab" data-ct="liked" id="ct-liked">Curtidos</button>
         <button class="cat-tab" data-ct="filter" id="funnel-btn"><i class="fas fa-sliders-h"></i> Filtros</button>
       </div>
 
@@ -106,7 +108,7 @@
         <button class="btn-pill" id="search-close-btn"><i class="fas fa-arrow-left"></i> Voltar</button>
         <div class="s-bar so-bar">
           <i class="fas fa-search s-ico"></i>
-          <input id="s-in" placeholder="Buscar filmes, séries ou animes..." autocomplete="off">
+          <input id="s-in" placeholder="Buscar filmes, séries, animes ou canais..." autocomplete="off">
           <button class="s-clr" id="s-clr" title="Limpar"><i class="fas fa-times"></i></button>
         </div>
         <button class="ic-btn active" id="vk-toggle-btn" title="Teclado Virtual"><i class="fas fa-keyboard"></i></button>
@@ -115,12 +117,12 @@
       <div class="so-layout">
         <div class="virtual-kb" id="virtual-kb"></div>
         <div class="so-results" id="search-results-area">
-          <div class="so-hint">Digite ou toque nas letras para buscar títulos.</div>
+          <div class="so-hint">Digite ou toque nas letras para buscar títulos ou canais de TV.</div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 3: BIBLIOTECA (MINHA LISTA, FAVORITOS, CURTIDOS, HISTÓRICO) -->
+    <!-- ABA 3: BIBLIOTECA -->
     <section id="library-view" class="page-view" style="display:none;">
       <div class="pv-header">
         <div class="sec-head-bar"><span class="sec-bar-accent"></span><h2>Sua Biblioteca</h2></div>
@@ -134,7 +136,7 @@
       <div id="lib-content"></div>
     </section>
 
-    <!-- ABA 4: CENTRAL DO PERFIL & CONFIGURAÇÕES -->
+    <!-- ABA 4: CENTRAL DO PERFIL -->
     <section id="profile-hub-view" class="page-view" style="display:none;">
       <div class="hub-card">
         <div class="hub-user">
@@ -146,9 +148,9 @@
         </div>
         <div class="hub-actions-grid">
           <button class="hub-tile" id="hub-switch-prof"><i class="fas fa-users"></i><b>Trocar Perfil</b><span>Adulto / Kids</span></button>
-          <button class="hub-tile" id="hub-open-settings"><i class="fas fa-sliders-h"></i><b>Configurações</b><span>Temas, TV e Cor</span></button>
+          <button class="hub-tile" id="hub-open-settings"><i class="fas fa-sliders-h"></i><b>Configurações</b><span>Temas, TV e M3U</span></button>
           <button class="hub-tile" id="hub-open-coop"><i class="fas fa-broadcast-tower"></i><b>Cinema - Compartilhado</b><span>Assistir com amigos</span></button>
-          <button class="hub-tile" id="hub-open-changelog"><i class="fas fa-bell"></i><b>Novidades (v2.6)</b><span>Logs da atualização</span></button>
+          <button class="hub-tile" id="hub-open-changelog"><i class="fas fa-bell"></i><b>Novidades (v2.7)</b><span>Logs da atualização</span></button>
           <button class="hub-tile" id="hub-open-coffee"><i class="fas fa-mug-hot"></i><b>Buy Me a Coffee</b><span>Apoiar via Pix</span></button>
           <button class="hub-tile" id="hub-open-contact"><i class="fas fa-envelope"></i><b>Contato</b><span>eubrandooficial@gmail.com</span></button>
         </div>
@@ -173,7 +175,7 @@
 
       <div class="coop-guest-banner" id="coop-guest-banner" style="display:none;">
         <i class="fas fa-broadcast-tower"></i>
-        <span>Cinema - Compartilhado: você está assistindo exatamente ao Embed transmitido pelo Anfitrião.</span>
+        <span>Cinema - Compartilhado: você está assistindo exatamente ao sinal transmitido pelo Anfitrião.</span>
       </div>
 
       <div class="player-shell" id="player-shell">
@@ -198,6 +200,8 @@
             <span class="lock-btn-txt" id="screen-lock-txt">Bloquear</span>
           </button>
 
+          <!-- PLAYER HLS NATIVO PARA TV AO VIVO (.m3u8) + IFRAME PARA EMBEDS -->
+          <video id="tv-video-player" controls playsinline style="display:none;"></video>
           <iframe id="player-iframe" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
 
@@ -297,7 +301,7 @@
       <!-- FONTES -->
       <div class="watch-sources-card" id="watch-sources-card">
         <div class="sources-head">
-          <h3><i class="fas fa-server" style="color:var(--acc)"></i> Fontes 4K / 1080p por Idioma</h3>
+          <h3><i class="fas fa-server" style="color:var(--acc)"></i> Fontes / Sinais de Transmissão</h3>
           <span class="sources-tip" id="sources-mode-tip">No Cinema - Compartilhado apenas o Anfitrião altera a fonte.</span>
         </div>
         <div class="source-categories" id="source-categories"></div>
@@ -333,7 +337,7 @@
     <button class="scroll-top-btn" id="scroll-top-btn" title="Voltar ao topo" style="display:none;"><i class="fas fa-arrow-up"></i></button>
     <button class="floating-coffee-btn" id="floating-coffee-btn" title="Apoie o Flow Movies (Pix)"><i class="fas fa-mug-hot"></i></button>
 
-    <!-- DOCK INFERIOR FLUTUANTE LIQUID GLASS (4 ITENS IGUAL À FOTO) -->
+    <!-- DOCK INFERIOR FLUTUANTE LIQUID GLASS -->
     <nav class="b-nav" id="bottom-dock">
       <button class="active" data-dock="home"><i class="fas fa-home"></i><span>Início</span></button>
       <button data-dock="search"><i class="fas fa-search"></i><span>Buscar</span></button>
@@ -349,15 +353,15 @@
       <div class="changelog-head">
         <div class="coffee-mini-ic"><i class="fas fa-rocket"></i></div>
         <div>
-          <h3>Novidades da Atualização <span class="cert-pill cert-L" id="changelog-ver-badge">v2.6</span></h3>
+          <h3>Novidades da Atualização <span class="cert-pill cert-L" id="changelog-ver-badge">v2.7</span></h3>
           <div class="contact-addr">Confira tudo que mudou nesta versão do Flow Movies:</div>
         </div>
       </div>
       <div class="changelog-list">
-        <div class="cl-item"><i class="fas fa-mobile-alt"></i><div><b>Novo Design Cinema Liquid Glass</b><p>Topo transparente flutuante, logos oficiais dos filmes no Hero, cards widescreen em Continuar Assistindo e Dock flutuante com 4 abas.</p></div></div>
-        <div class="cl-item"><i class="fas fa-film"></i><div><b>Novas Fontes 1080p &amp; 4K (PT-BR e Global)</b><p>Adicionadas BingeAPI 4K (12 servidores sem anúncios), VidCore 4K, MegaEmbedAPI PT-BR, MyEmbed PT-BR e SuperFlix (.monster).</p></div></div>
-        <div class="cl-item"><i class="fas fa-snowflake"></i><div><b>Tema Natalino Inicial</b><p>Efeito de neve leve e detalhes de Natal ativados (desativável em Configurações → Visual).</p></div></div>
-        <div class="cl-item"><i class="fas fa-broadcast-tower"></i><div><b>Cinema - Compartilhado &amp; Modo TV</b><p>Transmita exatamente o seu Embed para os amigos assistirem junto, navegue por controle remoto (Modo TV) e use o Teclado Virtual na busca.</p></div></div>
+        <div class="cl-item"><i class="fas fa-broadcast-tower"></i><div><b>Nova Aba TV Ao Vivo (HLS + Embed)</b><p>Canais abertos brasileiros, Pluto TV Brasil (Filmes, Desenhos, Esportes, Notícias) e suporte a sua própria lista M3U nas configurações.</p></div></div>
+        <div class="cl-item"><i class="fas fa-mobile-alt"></i><div><b>Visual Cinema Liquid Glass</b><p>Topo transparente flutuante, logos oficiais no Hero, Continuar Assistindo widescreen e Dock flutuante com 4 abas.</p></div></div>
+        <div class="cl-item"><i class="fas fa-film"></i><div><b>Novas Fontes 1080p &amp; 4K</b><p>Adicionadas BingeAPI 4K, VidCore 4K, MegaEmbedAPI PT-BR, MyEmbed PT-BR e SuperFlix (.monster).</p></div></div>
+        <div class="cl-item"><i class="fas fa-snowflake"></i><div><b>Tema Natalino Inicial &amp; Modo TV</b><p>Neve festiva (desativável em Configurações → Visual), controle remoto por setas e teclado virtual na busca.</p></div></div>
       </div>
       <div class="ed-acts"><button id="changelog-ok-btn" style="background:var(--acc);color:var(--acc-txt);">Ok, entendi!</button></div>
     </div>
@@ -386,13 +390,13 @@
     <div class="s-box" style="max-width:440px;">
       <button class="x-btn" id="coop-close">&times;</button>
       <h3><i class="fas fa-broadcast-tower" style="color:var(--acc)"></i> Cinema - Compartilhado</h3>
-      <p class="set-sub">Transmita o seu Embed para os amigos assistirem exatamente a mesma tela que você.</p>
+      <p class="set-sub">Transmita o seu Embed ou Canal para os amigos assistirem exatamente a mesma tela.</p>
       <div class="set-tabs" id="coop-tabs">
         <button class="set-tab active" data-ctab="create">TRANSMITIR (CRIAR)</button>
         <button class="set-tab" data-ctab="join">ENTRAR</button>
       </div>
       <div class="set-pane active" id="coop-pane-create">
-        <p class="coop-desc" id="coop-create-desc">Transmita o filme/embed atual e envie o código gerado para seus amigos.</p>
+        <p class="coop-desc" id="coop-create-desc">Transmita o título atual e envie o código gerado para seus amigos.</p>
         <button class="uc-btn uc-play" id="coop-create-btn" style="width:100%;justify-content:center;padding:12px;"><i class="fas fa-broadcast-tower"></i><span>Transmitir Tela e Gerar Código</span></button>
       </div>
       <div class="set-pane" id="coop-pane-join">
@@ -487,7 +491,7 @@
 
       <div class="set-tabs" id="set-tabs">
         <button class="set-tab active" data-stab="appearance"><i class="fas fa-palette"></i> Visual</button>
-        <button class="set-tab" data-stab="player"><i class="fas fa-film"></i> Filmes &amp; TV</button>
+        <button class="set-tab" data-stab="player"><i class="fas fa-tv"></i> Filmes &amp; TV</button>
         <button class="set-tab" data-stab="account"><i class="fas fa-user-shield"></i> Conta</button>
         <button class="set-tab" data-stab="contact"><i class="fas fa-envelope"></i> Contato</button>
       </div>
@@ -534,6 +538,13 @@
 
       <!-- ABA FILMES, TV & PLAYER -->
       <div class="set-pane" id="set-tab-player">
+        <div class="set-lbl">LISTA IPTV / M3U PERSONALIZADA (CANAIS EXTRAS)</div>
+        <label class="f-lbl">URL da sua lista .M3U / .M3U8 (opcional)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="f-in" id="custom-m3u-url" placeholder="https://.../playlist.m3u">
+          <button type="button" class="uc-btn uc-play" id="btn-save-m3u">Salvar</button>
+        </div>
+
         <div class="set-lbl">MODO TV (CONTROLE REMOTO / D-PAD)</div>
         <div class="sw-row"><div><b>Ativar Modo TV</b><div class="contact-addr">Navegação por setas do controle e teclado virtual.</div></div><input type="checkbox" class="tgl" id="tgl-tv-mode"></div>
 
@@ -592,7 +603,7 @@
 
         <div class="set-lbl" style="margin-top:20px;">ATUALIZAÇÕES &amp; APOIO</div>
         <div class="coffee-settings-card" style="margin-bottom:10px;">
-          <button class="uc-btn" id="open-changelog-btn" style="width:100%;justify-content:center;"><i class="fas fa-history"></i><span>Ver Logs de Atualização (v2.6)</span></button>
+          <button class="uc-btn" id="open-changelog-btn" style="width:100%;justify-content:center;"><i class="fas fa-history"></i><span>Ver Logs de Atualização (v2.7)</span></button>
         </div>
         <div class="coffee-settings-card">
           <div style="display:flex;align-items:center;gap:12px;">

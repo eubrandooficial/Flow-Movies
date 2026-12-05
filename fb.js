@@ -1,4 +1,4 @@
-/* FLOW MOVIES — fb.js (Auth Google + Realtime Database + Cinema Compartilhado + Voz) */
+/* FLOW MOVIES — fb.js (Auth Google + Realtime Database + Cinema Compartilhado + TV + Voz) */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, set, get, push, update, remove, onValue, off, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
@@ -28,6 +28,8 @@ const cleanMeta = (i) => ({
   uid: i.uid || rKey(i.imdbId || i.tmdbId || i.anilistId),
   imdbId: i.imdbId || null, tmdbId: i.tmdbId || null, anilistId: i.anilistId || null, malId: i.malId || null,
   type: i.type || 'movie', format: i.format || '', episodes: i.episodes || null,
+  streams: Array.isArray(i.streams) ? i.streams.slice(0, 6) : null,
+  category: i.category || '', logo: i.logo || null,
   title: i.title || 'Sem Título', year: i.year || '', poster: i.poster || '', backdrop: i.backdrop || '', rating: i.rating || '', overview: i.overview || ''
 });
 
