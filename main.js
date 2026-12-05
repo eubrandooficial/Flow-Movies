@@ -103,6 +103,8 @@ let selectedGenre = 'all';
 let sortBy = 'default';
 let currentCatalogPool = [];
 let tvChannelsCache = null;
+let tvChannelsFetchedAt = 0;
+const TV_CHANNEL_CACHE_TTL = 3 * 60 * 1000;
 let pendingDeepLink = new URLSearchParams(location.search).get('watch');
 let sTm = null;
 let cloudSaveTm = null;
@@ -668,20 +670,55 @@ function parseM3U(text, sourceName, forceCat = null, limit = 140) {
   return items;
 }
 
+async function fetchM3UText(url, attempts = 2) {
+  // Lista de canais é metadado público; não reutiliza cache HTTP para evitar URLs HLS antigas.
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: { 'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, audio/mpegurl, text/plain, */*' }
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status} ao buscar lista M3U`);
+      const body = await response.text();
+      if (!body.trim() || (!body.includes('#EXTM3U') && !body.includes('#EXTINF:'))) {
+        throw new Error('A resposta da fonte não parece ser uma lista M3U válida.');
+      }
+      return body;
+    } catch (error) {
+      lastError = error;
+      if (attempt + 1 < attempts) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  throw lastError || new Error('Não foi possível atualizar a lista M3U.');
+}
+
 async function fetchLiveTVChannels(forceRefresh = false) {
-  if (tvChannelsCache && !forceRefresh) return tvChannelsCache;
+  const cacheFresh = tvChannelsCache && (Date.now() - tvChannelsFetchedAt < TV_CHANNEL_CACHE_TTL);
+  if (cacheFresh && !forceRefresh) return tvChannelsCache;
   const customM3u = (localStorage.getItem('flow_custom_m3u') || '').trim();
 
+  const loadSource = (url, name, category, limit) => fetchM3UText(url)
+    .then(text => parseM3U(text, name, category, limit))
+    .catch(error => { console.warn(`[Flow TV] Falha ao atualizar ${name}:`, error); return []; });
+
   const tasks = [
-    fetch(TV_SOURCES.plutoBr).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Pluto TV BR', null, 120)).catch(() => []),
-    fetch(TV_SOURCES.iptvBr).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'IPTV-org BR', null, 120)).catch(() => []),
-    fetch(TV_SOURCES.iptvKids).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Kids Global', 'desenhos', 35)).catch(() => []),
-    fetch(TV_SOURCES.iptvAnim).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Animação Global', 'desenhos', 30)).catch(() => []),
-    fetch(TV_SOURCES.iptvSports).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Esportes Global', 'esportes', 40)).catch(() => [])
+    loadSource(TV_SOURCES.plutoBr, 'Pluto TV BR', null, 120),
+    loadSource(TV_SOURCES.iptvBr, 'IPTV-org BR', null, 120),
+    loadSource(TV_SOURCES.iptvKids, 'Kids Global', 'desenhos', 35),
+    loadSource(TV_SOURCES.iptvAnim, 'Animação Global', 'desenhos', 30),
+    loadSource(TV_SOURCES.iptvSports, 'Esportes Global', 'esportes', 40)
   ];
-  if (customM3u) {
-    tasks.push(fetch(customM3u).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Minha Lista M3U', 'custom', 200)).catch(() => []));
-  }
+  if (customM3u) tasks.push(loadSource(customM3u, 'Minha Lista M3U', 'custom', 200));
 
   const results = await Promise.all(tasks);
   const map = new Map();
@@ -704,6 +741,7 @@ async function fetchLiveTVChannels(forceRefresh = false) {
     const bHttps = b.streams.some((s) => s.url.startsWith('https://')) ? 1 : 0;
     return (bHttps - aHttps) || (Boolean(b.poster) - Boolean(a.poster));
   });
+  tvChannelsFetchedAt = Date.now();
   return tvChannelsCache;
 }
 

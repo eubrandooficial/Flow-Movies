@@ -763,12 +763,13 @@ function getHlsFailureMessage(data) {
   const status = data?.response?.code || data?.networkDetails?.status || 0;
   const detail = String(data?.details || '').toLowerCase();
   const type = String(data?.type || '').toLowerCase();
+  const reason = String(data?.response?.text || data?.networkDetails?.statusText || '').slice(0, 120);
 
   if (status === 401 || status === 403) {
-    return `A fonte recusou a reprodução (HTTP ${status}). Verifique autorização, token ou restrição de origem do provedor.`;
+    return `A fonte recusou a reprodução (HTTP ${status}). O link pode ter expirado ou exigir autorização do provedor.${reason ? ` Detalhe: ${reason}` : ''}`;
   }
-  if (status === 404) return 'Playlist ou segmento não encontrado (HTTP 404).';
-  if (status >= 500) return `O servidor da transmissão respondeu com HTTP ${status}.`;
+  if (status === 404) return 'Playlist ou segmento não encontrado (HTTP 404). A fonte pode ter mudado ou removido este canal.';
+  if (status >= 500) return `O servidor da transmissão respondeu com HTTP ${status}. Tente novamente mais tarde.`;
   if (detail.includes('manifest') || detail.includes('level') || detail.includes('frag') || type.includes('network')) {
     return 'Falha de rede ao buscar playlist/segmento. Pode ser CORS no servidor da transmissão, URL expirada, bloqueio por Referer ou instabilidade.';
   }
@@ -856,9 +857,14 @@ function loadEmbedIntoPlayer(url, srcObj) {
         enableWorker: true,
         lowLatencyMode: true,
         backBufferLength: 30,
-        manifestLoadingMaxRetry: 2,
-        levelLoadingMaxRetry: 2,
-        fragLoadingMaxRetry: 3
+        manifestLoadingMaxRetry: 4,
+        manifestLoadingRetryDelay: 1000,
+        manifestLoadingMaxRetryTimeout: 20000,
+        levelLoadingMaxRetry: 4,
+        levelLoadingRetryDelay: 1000,
+        fragLoadingMaxRetry: 5,
+        fragLoadingRetryDelay: 1000,
+        fragLoadingMaxRetryTimeout: 30000,
       });
       currentHlsInstance = hls;
       let mediaRecoveryAttempted = false;
