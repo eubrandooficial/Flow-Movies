@@ -437,7 +437,14 @@ function destroyCurrentVideo() {
     currentHlsInstance = null;
   }
   const v = $('#tv-video-player');
-  if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.style.display = 'none'; }
+  if (v) {
+    v.onerror = null;
+    v.onplaying = null;
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+    v.style.display = 'none';
+  }
   const ifr = $('#player-iframe');
   if (ifr) { ifr.src = 'about:blank'; ifr.style.display = 'none'; }
 }
@@ -752,6 +759,25 @@ function renderSourceCategories() {
   if (!container.children.length) container.innerHTML = '<div class="empty">Nenhuma transmissão disponível.</div>';
 }
 
+function getHlsFailureMessage(data) {
+  const status = data?.response?.code || data?.networkDetails?.status || 0;
+  const detail = String(data?.details || '').toLowerCase();
+  const type = String(data?.type || '').toLowerCase();
+
+  if (status === 401 || status === 403) {
+    return `A fonte recusou a reprodução (HTTP ${status}). Verifique autorização, token ou restrição de origem do provedor.`;
+  }
+  if (status === 404) return 'Playlist ou segmento não encontrado (HTTP 404).';
+  if (status >= 500) return `O servidor da transmissão respondeu com HTTP ${status}.`;
+  if (detail.includes('manifest') || detail.includes('level') || detail.includes('frag') || type.includes('network')) {
+    return 'Falha de rede ao buscar playlist/segmento. Pode ser CORS no servidor da transmissão, URL expirada, bloqueio por Referer ou instabilidade.';
+  }
+  if (type.includes('media') || detail.includes('buffer') || detail.includes('codec')) {
+    return 'Falha ao decodificar a mídia. O formato/codec pode não ser compatível ou o segmento pode estar danificado.';
+  }
+  return 'Não foi possível reproduzir este HLS. Confira a URL e o console/rede do navegador para identificar a resposta do servidor.';
+}
+
 function loadEmbedIntoPlayer(url, srcObj) {
   const { item, season, episode, seasonsMap } = watchState;
   watchState.currentUrl = url;
@@ -772,58 +798,116 @@ function loadEmbedIntoPlayer(url, srcObj) {
   const loader = $('#player-loader'), ifr = $('#player-iframe'), video = $('#tv-video-player');
   $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   loader.classList.remove('hide');
-  $('#loader-status').textContent = coopRole === 'guest' ? `Assistindo sinal do Anfitrião (${srcObj?.n || 'Compartilhado'})...` : isLiveTV ? `Sintonizando ${srcObj?.n || 'Canal'}...` : `Conectando a ${srcObj?.n || 'Servidor'}...`;
+  $('#loader-status').textContent = coopRole === 'guest'
+    ? `Assistindo sinal do Anfitrião (${srcObj?.n || 'Compartilhado'})...`
+    : isLiveTV ? `Sintonizando ${srcObj?.n || 'Canal'}...` : `Conectando a ${srcObj?.n || 'Servidor'}...`;
   $('#loader-sub').textContent = `${item.title}${epBadge}`;
 
   clearTimeout(pTm);
-  const hideLoader = () => { clearTimeout(pTm); setTimeout(() => loader.classList.add('hide'), 400); };
-  pTm = setTimeout(() => loader.classList.add('hide'), 3800);
+  let loaderHidden = false;
+  const hideLoader = () => {
+    if (loaderHidden) return;
+    loaderHidden = true;
+    clearTimeout(pTm);
+    setTimeout(() => loader.classList.add('hide'), 350);
+  };
+  const showPlayerError = (message) => {
+    clearTimeout(pTm);
+    loader.classList.remove('hide');
+    $('#loader-status').textContent = message;
+    $('#loader-sub').textContent = 'Tente outra fonte ou verifique a transmissão.';
+  };
+  pTm = setTimeout(() => {
+    if (!loaderHidden) {
+      $('#loader-status').textContent = 'A transmissão ainda está conectando...';
+    }
+  }, 12000);
 
-  const isHls = srcObj?.kind === 'hls' || url.includes('.m3u8');
+  const isHls = srcObj?.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(url);
+
+  // Encerra a instância anterior antes de trocar a fonte.
+  if (currentHlsInstance) {
+    try { currentHlsInstance.destroy(); } catch (_) {}
+    currentHlsInstance = null;
+  }
 
   if (isHls && video) {
+    ifr.onload = null;
     ifr.style.display = 'none';
     ifr.src = 'about:blank';
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
     video.style.display = 'block';
 
-    if (currentHlsInstance) { currentHlsInstance.destroy(); currentHlsInstance = null; }
+    video.onerror = () => {
+      const mediaError = video.error;
+      const code = mediaError?.code;
+      const reason = code === 2 ? 'Erro de rede ao carregar a mídia.'
+        : code === 3 ? 'O navegador não conseguiu decodificar o vídeo.'
+        : code === 4 ? 'Formato ou URL HLS não suportado por este navegador.'
+        : 'Falha ao carregar a transmissão.';
+      showPlayerError(`${reason} Se a URL for válida, confira CORS no servidor de origem.`);
+    };
+    video.onplaying = hideLoader;
 
     if (window.Hls && window.Hls.isSupported()) {
-      const hls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+      const hls = new window.Hls({
+        enableWorker: true,
+        lowLatencyMode: true,
+        backBufferLength: 30,
+        manifestLoadingMaxRetry: 2,
+        levelLoadingMaxRetry: 2,
+        fragLoadingMaxRetry: 3
+      });
       currentHlsInstance = hls;
-      hls.loadSource(url);
-      hls.attachMedia(video);
+      let mediaRecoveryAttempted = false;
+
+      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(url));
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-        video.play().catch(() => {});
-        hideLoader();
+        video.play().then(hideLoader).catch(() => {
+          showPlayerError('Toque em reproduzir para iniciar o vídeo. O navegador pode bloquear autoplay.');
+        });
       });
       hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) {
-          loader.classList.remove('hide');
-          $('#loader-status').textContent = 'Sinal offline ou bloqueado por CORS. Tente outro canal/fonte.';
+        if (!data?.fatal) return;
+
+        // Recuperação única para falhas de decodificação; não mascara falhas CORS/rede.
+        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && !mediaRecoveryAttempted) {
+          mediaRecoveryAttempted = true;
+          try { hls.recoverMediaError(); return; } catch (_) {}
         }
+
+        showPlayerError(getHlsFailureMessage(data));
+        try { hls.destroy(); } catch (_) {}
+        if (currentHlsInstance === hls) currentHlsInstance = null;
       });
+      hls.attachMedia(video);
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      // Safari/iOS pode reproduzir HLS nativamente; outros navegadores precisam de Hls.js.
       video.src = url;
-      video.addEventListener('loadedmetadata', () => { video.play().catch(() => {}); hideLoader(); }, { once: true });
+      video.addEventListener('loadedmetadata', () => {
+        video.play().then(hideLoader).catch(() => showPlayerError('Toque em reproduzir para iniciar a transmissão.'));
+      }, { once: true });
     } else {
-      // Fallback para iframe caso o navegador não suporte HLS
       video.style.display = 'none';
-      ifr.style.display = 'block';
-      applyIframeSandbox(ifr, srcObj);
-      ifr.src = url;
-      ifr.onload = hideLoader;
+      showPlayerError('Este navegador não oferece suporte HLS nativo e a biblioteca Hls.js não está carregada/suportada.');
     }
   } else {
-    if (currentHlsInstance) { currentHlsInstance.destroy(); currentHlsInstance = null; }
-    if (video) { video.pause(); video.style.display = 'none'; }
+    if (video) {
+      video.onerror = null;
+      video.onplaying = null;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video.style.display = 'none';
+    }
     ifr.style.display = 'block';
     ifr.onload = hideLoader;
     applyIframeSandbox(ifr, srcObj);
     ifr.src = url;
   }
 }
-
 function startSourcePlayback(catId, src) {
   const { item, season, episode } = watchState;
   if (!item) return;
