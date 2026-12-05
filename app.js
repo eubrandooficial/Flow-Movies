@@ -1,7 +1,7 @@
 /* =========================================================
    FLOW MOVIES & ANIME — app.js
-   Player HLS Nativo (TV Ao Vivo) + Embeds 4K/1080p,
-   Cinema Compartilhado, Custom M3U, Color Correction & Pix
+   Fontes 4K/1080p (BingeAPI, VidCore, MegaEmbed, MyEmbed, SuperFlix),
+   Dock 4 Abas, Central do Perfil, Cinema Compartilhado, TV & Natal
 ========================================================= */
 
 const getCustomBr = () => (localStorage.getItem('flow_br_domain') || '').trim().replace(/\/+$/, '');
@@ -120,7 +120,6 @@ let embedCon = Number(localStorage.getItem('flow_embed_con') || 106);
 let embedBri = Number(localStorage.getItem('flow_embed_bri') || 103);
 
 let coopRole = 'none', unsubLikes = null, unsubComments = null, selectedCommentStars = 5, coopSyncSeq = 1;
-let currentHlsInstance = null;
 const wikiActorCache = new Map();
 
 let watchState = {
@@ -203,8 +202,7 @@ function setSleepTimer(mins) {
     sleepRemaining--;
     if (sleepRemaining <= 0) {
       clearInterval(sleepInterval); if (badge) badge.style.display = 'none'; btn?.classList.remove('is-on');
-      destroyCurrentVideo();
-      setScreenLocked(false); toast('Temporizador concluído!');
+      const ifr = $('#player-iframe'); if (ifr) ifr.src = 'about:blank'; setScreenLocked(false); toast('Temporizador concluído!');
     } else draw();
   }, 1000);
 }
@@ -310,7 +308,6 @@ function paintCastList(castItems) {
 }
 
 async function loadCastSection(fi) {
-  if (fi.type === 'tv') { $('#watch-cast-wrap').style.display = 'none'; return; }
   if (fi.type === 'anime') { paintCastList(fi.castList || []); return; }
   const names = Array.isArray(fi.cast) ? fi.cast.slice(0, 12) : [];
   if (!names.length) { $('#watch-cast-wrap').style.display = 'none'; return; }
@@ -420,7 +417,7 @@ function syncResumeBadge() {
 }
 
 /* =========================================================
-   WATCH VIEW + PLAYERS (HLS NATIVO & IFRAME EMBED)
+   WATCH VIEW + COMPARTILHAR + CINEMA COMPARTILHADO
 ========================================================= */
 function updateCoopRoleUI() {
   const wv = $('#watch-view'), banner = $('#coop-guest-banner'), pill = $('#coop-role-pill'), bcast = $('#coop-broadcast-btn');
@@ -431,35 +428,15 @@ function updateCoopRoleUI() {
   if (bcast) bcast.style.display = isHost ? 'inline-flex' : 'none';
 }
 
-function destroyCurrentVideo() {
-  if (currentHlsInstance) {
-    try { currentHlsInstance.destroy(); } catch (_) {}
-    currentHlsInstance = null;
-  }
-  const v = $('#tv-video-player');
-  if (v) {
-    v.onerror = null;
-    v.onplaying = null;
-    v.pause();
-    v.removeAttribute('src');
-    v.load();
-    v.style.display = 'none';
-  }
-  const ifr = $('#player-iframe');
-  if (ifr) { ifr.src = 'about:blank'; ifr.style.display = 'none'; }
-}
-
 async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
-  closeSearchOverlay();
   clearInterval(hTm);
   setScreenLocked(false);
-  destroyCurrentVideo();
-
   if (!skipCoopClear && window.FlowFB?.activeRoom) {
     window.FlowFB.leaveCoopRoom(); coopRole = 'none'; $('#coop-room-card').style.display = 'none';
   }
   updateCoopRoleUI();
   document.body.classList.add('in-watch');
+  document.body.classList.remove('in-search');
 
   $('#screen-lock-btn').style.display = 'none';
   $('#browse-view').style.display = 'none';
@@ -469,37 +446,32 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   $('#watch-view').style.display = 'flex';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  const isLiveTV = item.type === 'tv';
   $('#watch-crumb').textContent = `Carregando ${item.title}...`;
   $('#watch-cert-pill').style.display = 'none';
-  $('#watch-quality-pill').textContent = isLiveTV ? 'AO VIVO' : item.type === 'anime' ? 'ANIME HD' : '4K / 1080P';
+  $('#watch-quality-pill').textContent = item.type === 'anime' ? 'ANIME HD' : '4K / 1080P';
   $('#watch-title').textContent = item.title || 'Carregando...';
   $('#watch-poster').src = item.poster || PH;
   $('#watch-plot').textContent = item.overview || 'Buscando detalhes completos...';
   $('#watch-plot').className = 'watch-plot' + (antiSpoilerEnabled ? ' anti-spoiler' : '');
   $('#watch-meta').innerHTML = ''; $('#watch-credits').innerHTML = '';
   $('#watch-cast-wrap').style.display = 'none'; $('#watch-episodes-card').style.display = 'none';
-  $('#watch-trailer-btn').style.display = isLiveTV ? 'none' : 'inline-flex';
-  $('#ctrl-bookmark-time').style.display = isLiveTV ? 'none' : 'inline-flex';
-  $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes...</div>';
+  $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes 4K / 1080p...</div>';
   $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   $('#player-loader').classList.remove('hide');
-  $('#loader-status').textContent = coopRole === 'guest' ? 'Aguardando transmissão do Anfitrião...' : isLiveTV ? 'Sintonizando canal ao vivo...' : 'Carregando detalhes e fontes...';
+  $('#loader-status').textContent = coopRole === 'guest' ? 'Aguardando transmissão do Anfitrião...' : 'Carregando detalhes e fontes...';
   $('#loader-sub').textContent = item.title;
 
   let fi = { ...item };
-  if (!isLiveTV) {
-    if (fi.type === 'anime') fi = await resolveAniMap(fi);
-    else {
-      if (fi.imdbId) {
-        const meta = await fMeta(fi.imdbId, fi.type);
-        if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId, certification: fi.certification || meta.certification };
-      }
-      if (fi.imdbId && (!fi.tmdbId || !fi.cast?.length || !fi.certification)) fi = await enrichFromTrakt(fi);
+  if (fi.type === 'anime') fi = await resolveAniMap(fi);
+  else {
+    if (fi.imdbId) {
+      const meta = await fMeta(fi.imdbId, fi.type);
+      if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId, certification: fi.certification || meta.certification };
     }
+    if (fi.imdbId && (!fi.tmdbId || !fi.cast?.length || !fi.certification)) fi = await enrichFromTrakt(fi);
   }
 
-  if (!isAllowedItem(fi) && coopRole !== 'guest') { toast('Bloqueado pela Classificação Indicativa.'); closeWatchView(); return; }
+  if (!isAllowedItem(fi) && coopRole !== 'guest') { toast('Título bloqueado pela Classificação Indicativa.'); closeWatchView(); return; }
 
   watchState.item = fi;
   watchState.season = item.season || 1;
@@ -518,25 +490,20 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
     if (total > 1) { watchState.seasonsMap.set(1, list); watchState.seasonNumbers = [1]; }
   }
 
-  $('#watch-poster').src = fi.poster || (isLiveTV ? PH_WIDE : PH);
-  $('#watch-poster').onerror = () => { $('#watch-poster').src = isLiveTV ? PH_WIDE : PH; };
+  $('#watch-poster').src = fi.poster || PH;
+  $('#watch-poster').onerror = () => { $('#watch-poster').src = PH; };
   $('#watch-title').textContent = fi.title;
-  $('#watch-plot').textContent = fi.overview || (isLiveTV ? 'Sintonize para assistir ao vivo.' : 'Sinopse indisponível.');
+  $('#watch-plot').textContent = fi.overview || 'Sinopse indisponível.';
 
   const cert = parseCert(fi.certification);
   if (cert) { const cp = $('#watch-cert-pill'); cp.className = `cert-pill ${cert.cls}`; cp.textContent = cert.code; cp.style.display = 'inline-flex'; }
 
   const metaBits = [];
-  if (isLiveTV) {
-    metaBits.push('<span class="h-pill" style="color:#ef4444;"><i class="fas fa-circle" style="font-size:0.55rem;"></i> AO VIVO</span>');
-    if (fi.groupLabel) metaBits.push(`<span class="pill">${esc(fi.groupLabel)}</span>`);
-  } else {
-    if (fi.year) metaBits.push(`<span>${esc(fi.year)}</span>`);
-    if (fi.rating) metaBits.push(`<span style="color:#fbbf24;font-weight:700;"><i class="fas fa-star"></i> ${esc(fi.rating)}</span>`);
-    if (fi.runtime) metaBits.push(`<span><i class="far fa-clock"></i> ${esc(fi.runtime)}</span>`);
-    if (fi.studio) metaBits.push(`<span class="pill">${esc(fi.studio)}</span>`);
-    (fi.genres || []).slice(0, 4).forEach((g) => metaBits.push(`<span class="pill">${esc(g)}</span>`));
-  }
+  if (fi.year) metaBits.push(`<span>${esc(fi.year)}</span>`);
+  if (fi.rating) metaBits.push(`<span style="color:#fbbf24;font-weight:700;"><i class="fas fa-star"></i> ${esc(fi.rating)}</span>`);
+  if (fi.runtime) metaBits.push(`<span><i class="far fa-clock"></i> ${esc(fi.runtime)}</span>`);
+  if (fi.studio) metaBits.push(`<span class="pill">${esc(fi.studio)}</span>`);
+  (fi.genres || []).slice(0, 4).forEach((g) => metaBits.push(`<span class="pill">${esc(g)}</span>`));
   $('#watch-meta').innerHTML = metaBits.join('');
   $('#watch-credits').innerHTML = Array.isArray(fi.director) && fi.director.length ? `<strong>Direção:</strong> ${esc(fi.director.join(', '))}` : '';
 
@@ -549,10 +516,10 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
   $('#watch-share-btn').onclick = async () => {
-    const idParam = isLiveTV ? fi.uid : fi.type === 'anime' ? fi.anilistId : (fi.imdbId || fi.tmdbId);
+    const idParam = fi.type === 'anime' ? fi.anilistId : (fi.imdbId || fi.tmdbId);
     const shareUrl = idParam ? `${location.origin}${location.pathname}?watch=${fi.type}:${idParam}` : location.href;
     if (navigator.share) { try { await navigator.share({ title: fi.title, text: `Assista ${fi.title} no Flow Movies!`, url: shareUrl }); return; } catch (_) {} }
-    navigator.clipboard?.writeText(shareUrl).then(() => toast('Link copiado!'), () => toast(shareUrl));
+    navigator.clipboard?.writeText(shareUrl).then(() => toast('Link do título copiado!'), () => toast(shareUrl));
   };
 
   loadCastSection(fi);
@@ -605,13 +572,14 @@ function closeWatchView() {
   const wv = $('#watch-view');
   if (!wv || wv.style.display === 'none') return;
   clearTimeout(pTm);
-  destroyCurrentVideo();
   unsubLikes?.(); unsubComments?.();
   window.FlowFB?.leaveCoopRoom();
   coopRole = 'none'; updateCoopRoleUI();
   $('#coop-room-card').style.display = 'none';
   setScreenLocked(false);
   $('#screen-lock-btn').style.display = 'none';
+  const ifr = $('#player-iframe');
+  if (ifr) ifr.src = 'about:blank';
   $('#player-shell').classList.remove('cinema-mode');
   wv.style.display = 'none';
   document.body.classList.remove('in-watch');
@@ -629,7 +597,7 @@ function setupSeasonAndEpisodes() {
   const card = $('#watch-episodes-card'), { item, seasonNumbers } = watchState, isEp = seasonNumbers.length > 0;
   $('#ctrl-prev-ep').style.display = isEp ? 'inline-flex' : 'none';
   $('#ctrl-next-ep').style.display = isEp ? 'inline-flex' : 'none';
-  if (!isEp || item.type === 'tv') { card.style.display = 'none'; return; }
+  if (!isEp) { card.style.display = 'none'; return; }
   card.style.display = 'block';
   const tabsWrap = $('#watch-season-tabs'), sel = $('#watch-season-select');
   tabsWrap.innerHTML = ''; sel.innerHTML = '';
@@ -694,26 +662,10 @@ function stepEpisode(delta) {
   if (active) startSourcePlayback(active.catId, active.src);
 }
 
-function getCategoriesForItem(item) {
-  if (item.type === 'tv') {
-    const srcs = (item.streams || []).map((s, idx) => ({
-      n: s.n || `Sinal ${idx + 1}`,
-      q: 'HD',
-      cf: false,
-      kind: s.kind || (s.url.includes('.m3u8') ? 'hls' : 'iframe'),
-      u: () => s.url
-    }));
-    return [{ id: 'live', title: 'Sinais de Transmissão Ao Vivo', icon: 'fa-broadcast-tower', sources: srcs }];
-  }
-  return item.type === 'anime' ? ANIME_CATEGORIES : STREAM_CATEGORIES;
-}
+const getCategoriesForItem = (item) => (item.type === 'anime' ? ANIME_CATEGORIES : STREAM_CATEGORIES);
 
 function pickDefaultSource(item, season, episode) {
   const cats = getCategoriesForItem(item);
-  if (item.type === 'tv') {
-    const first = cats[0]?.sources?.[0];
-    return first ? { catId: 'live', src: first } : null;
-  }
   const targetCatId = item.type === 'anime' ? (prefLang === 'dub' ? 'dub' : prefLang === 'es' ? 'es' : 'leg') : prefLang;
   const ordered = [...cats.filter((c) => c.id === targetCatId), ...cats.filter((c) => c.id !== targetCatId)];
   for (const cat of ordered) {
@@ -749,34 +701,14 @@ function renderSourceCategories() {
       btn.className = `src-btn${activeCatId === cat.id && activeSrcName === src.n ? ' active' : ''}`;
       btn.innerHTML = `<i class="fas fa-play"></i><span>${esc(src.n)}</span><span class="q-pill">${esc(src.q || 'HD')}</span>${src.cf ? '<span class="cf-pill">CF</span>' : ''}`;
       btn.onclick = () => {
-        if (coopRole === 'guest') return toast('No Cinema - Compartilhado apenas o Anfitrião altera o sinal.');
+        if (coopRole === 'guest') return toast('No Cinema - Compartilhado apenas o Anfitrião altera a fonte.');
         startSourcePlayback(cat.id, src);
       };
       grid.appendChild(btn);
     });
     container.appendChild(block);
   });
-  if (!container.children.length) container.innerHTML = '<div class="empty">Nenhuma transmissão disponível.</div>';
-}
-
-function getHlsFailureMessage(data) {
-  const status = data?.response?.code || data?.networkDetails?.status || 0;
-  const detail = String(data?.details || '').toLowerCase();
-  const type = String(data?.type || '').toLowerCase();
-  const reason = String(data?.response?.text || data?.networkDetails?.statusText || '').slice(0, 120);
-
-  if (status === 401 || status === 403) {
-    return `A fonte recusou a reprodução (HTTP ${status}). O link pode ter expirado ou exigir autorização do provedor.${reason ? ` Detalhe: ${reason}` : ''}`;
-  }
-  if (status === 404) return 'Playlist ou segmento não encontrado (HTTP 404). A fonte pode ter mudado ou removido este canal.';
-  if (status >= 500) return `O servidor da transmissão respondeu com HTTP ${status}. Tente novamente mais tarde.`;
-  if (detail.includes('manifest') || detail.includes('level') || detail.includes('frag') || type.includes('network')) {
-    return 'Falha de rede ao buscar playlist/segmento. Pode ser CORS no servidor da transmissão, URL expirada, bloqueio por Referer ou instabilidade.';
-  }
-  if (type.includes('media') || detail.includes('buffer') || detail.includes('codec')) {
-    return 'Falha ao decodificar a mídia. O formato/codec pode não ser compatível ou o segmento pode estar danificado.';
-  }
-  return 'Não foi possível reproduzir este HLS. Confira a URL e o console/rede do navegador para identificar a resposta do servidor.';
+  if (!container.children.length) container.innerHTML = '<div class="empty">Nenhuma fonte disponível.</div>';
 }
 
 function loadEmbedIntoPlayer(url, srcObj) {
@@ -784,141 +716,36 @@ function loadEmbedIntoPlayer(url, srcObj) {
   watchState.currentUrl = url;
   $('#screen-lock-btn').style.display = 'inline-flex';
 
-  const isLiveTV = item.type === 'tv';
-  const epBadge = isLiveTV ? ' • AO VIVO' : item.type === 'anime' ? ` • Episódio ${episode}` : item.type === 'series' ? ` • T${season} : E${episode}` : '';
-  const qual = srcObj?.q || (isLiveTV ? 'AO VIVO' : '1080p');
+  const epBadge = item.type === 'anime' ? ` • Episódio ${episode}` : item.type === 'series' ? ` • T${season} : E${episode}` : '';
+  const qual = srcObj?.q || '1080p';
   $('#watch-crumb').textContent = `${item.title}${epBadge}`;
-  $('#watch-quality-pill').textContent = isLiveTV ? 'AO VIVO' : qual === '4K' ? '4K ULTRA HD' : qual === '1080p' ? '1080P' : '720P';
-  $('#ctrl-srv-badge').textContent = `${srcObj?.n || 'Sinal Transmitido'}${epBadge}`;
+  $('#watch-quality-pill').textContent = qual === '4K' ? '4K ULTRA HD' : qual === '1080p' ? '1080P' : '720P';
+  $('#ctrl-srv-badge').textContent = `${srcObj?.n || 'Embed Transmitido'}${epBadge}`;
 
   const totalEps = (seasonsMap.get(season) || []).length;
-  $('#ctrl-track-fill').style.width = isLiveTV ? '100%' : `${Math.max(12, totalEps > 1 ? Math.round((episode / totalEps) * 100) : 100)}%`;
+  $('#ctrl-track-fill').style.width = `${Math.max(12, totalEps > 1 ? Math.round((episode / totalEps) * 100) : 100)}%`;
 
   renderSourceCategories();
 
-  const loader = $('#player-loader'), ifr = $('#player-iframe'), video = $('#tv-video-player');
+  const loader = $('#player-loader'), ifr = $('#player-iframe');
   $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   loader.classList.remove('hide');
-  $('#loader-status').textContent = coopRole === 'guest'
-    ? `Assistindo sinal do Anfitrião (${srcObj?.n || 'Compartilhado'})...`
-    : isLiveTV ? `Sintonizando ${srcObj?.n || 'Canal'}...` : `Conectando a ${srcObj?.n || 'Servidor'}...`;
+  $('#loader-status').textContent = coopRole === 'guest' ? `Assistindo Embed do Anfitrião (${srcObj?.n || 'Compartilhado'})...` : `Conectando a ${srcObj?.n || 'Servidor'}...`;
   $('#loader-sub').textContent = `${item.title}${epBadge}`;
 
   clearTimeout(pTm);
-  let loaderHidden = false;
-  const hideLoader = () => {
-    if (loaderHidden) return;
-    loaderHidden = true;
-    clearTimeout(pTm);
-    setTimeout(() => loader.classList.add('hide'), 350);
-  };
-  const showPlayerError = (message) => {
-    clearTimeout(pTm);
-    loader.classList.remove('hide');
-    $('#loader-status').textContent = message;
-    $('#loader-sub').textContent = 'Tente outra fonte ou verifique a transmissão.';
-  };
-  pTm = setTimeout(() => {
-    if (!loaderHidden) {
-      $('#loader-status').textContent = 'A transmissão ainda está conectando...';
-    }
-  }, 12000);
+  ifr.onload = () => { clearTimeout(pTm); setTimeout(() => loader.classList.add('hide'), 450); };
+  pTm = setTimeout(() => loader.classList.add('hide'), 3800);
 
-  const isHls = srcObj?.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(url);
-
-  // Encerra a instância anterior antes de trocar a fonte.
-  if (currentHlsInstance) {
-    try { currentHlsInstance.destroy(); } catch (_) {}
-    currentHlsInstance = null;
-  }
-
-  if (isHls && video) {
-    ifr.onload = null;
-    ifr.style.display = 'none';
-    ifr.src = 'about:blank';
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-    video.style.display = 'block';
-
-    video.onerror = () => {
-      const mediaError = video.error;
-      const code = mediaError?.code;
-      const reason = code === 2 ? 'Erro de rede ao carregar a mídia.'
-        : code === 3 ? 'O navegador não conseguiu decodificar o vídeo.'
-        : code === 4 ? 'Formato ou URL HLS não suportado por este navegador.'
-        : 'Falha ao carregar a transmissão.';
-      showPlayerError(`${reason} Se a URL for válida, confira CORS no servidor de origem.`);
-    };
-    video.onplaying = hideLoader;
-
-    if (window.Hls && window.Hls.isSupported()) {
-      const hls = new window.Hls({
-        enableWorker: true,
-        lowLatencyMode: true,
-        backBufferLength: 30,
-        manifestLoadingMaxRetry: 4,
-        manifestLoadingRetryDelay: 1000,
-        manifestLoadingMaxRetryTimeout: 20000,
-        levelLoadingMaxRetry: 4,
-        levelLoadingRetryDelay: 1000,
-        fragLoadingMaxRetry: 5,
-        fragLoadingRetryDelay: 1000,
-        fragLoadingMaxRetryTimeout: 30000,
-      });
-      currentHlsInstance = hls;
-      let mediaRecoveryAttempted = false;
-
-      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(url));
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-        video.play().then(hideLoader).catch(() => {
-          showPlayerError('Toque em reproduzir para iniciar o vídeo. O navegador pode bloquear autoplay.');
-        });
-      });
-      hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (!data?.fatal) return;
-
-        // Recuperação única para falhas de decodificação; não mascara falhas CORS/rede.
-        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && !mediaRecoveryAttempted) {
-          mediaRecoveryAttempted = true;
-          try { hls.recoverMediaError(); return; } catch (_) {}
-        }
-
-        showPlayerError(getHlsFailureMessage(data));
-        try { hls.destroy(); } catch (_) {}
-        if (currentHlsInstance === hls) currentHlsInstance = null;
-      });
-      hls.attachMedia(video);
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      // Safari/iOS pode reproduzir HLS nativamente; outros navegadores precisam de Hls.js.
-      video.src = url;
-      video.addEventListener('loadedmetadata', () => {
-        video.play().then(hideLoader).catch(() => showPlayerError('Toque em reproduzir para iniciar a transmissão.'));
-      }, { once: true });
-    } else {
-      video.style.display = 'none';
-      showPlayerError('Este navegador não oferece suporte HLS nativo e a biblioteca Hls.js não está carregada/suportada.');
-    }
-  } else {
-    if (video) {
-      video.onerror = null;
-      video.onplaying = null;
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      video.style.display = 'none';
-    }
-    ifr.style.display = 'block';
-    ifr.onload = hideLoader;
-    applyIframeSandbox(ifr, srcObj);
-    ifr.src = url;
-  }
+  applyIframeSandbox(ifr, srcObj);
+  ifr.src = url;
 }
+
 function startSourcePlayback(catId, src) {
   const { item, season, episode } = watchState;
   if (!item) return;
   const url = src.u(item, item.type === 'anime' ? episode : season, episode);
-  if (!url) return toast('Sinal indisponível.');
+  if (!url) return toast('Fonte indisponível para este título.');
 
   watchState.activeCatId = catId; watchState.activeSrcName = src.n;
   addCW(item, item.type === 'anime' ? { episode } : item.type === 'series' ? { season, episode } : {});
@@ -928,7 +755,7 @@ function startSourcePlayback(catId, src) {
   if (coopRole === 'host' && window.FlowFB?.activeRoom) {
     coopSyncSeq++;
     window.FlowFB.sendCoopSync(window.FlowFB.activeRoom, {
-      seq: coopSyncSeq, action: 'play', season, episode, catId, srcName: src.n, url, kind: src.kind || (url.includes('.m3u8') ? 'hls' : 'iframe'), by: curP()?.name || 'Anfitrião'
+      seq: coopSyncSeq, action: 'play', season, episode, catId, srcName: src.n, url, by: curP()?.name || 'Anfitrião'
     });
   }
 }
@@ -940,11 +767,11 @@ function loadHostSharedEmbed(sync) {
   if (!watchState.item || !sync) return;
   if (!sync.url) { $('#player-loader').classList.remove('hide'); $('#loader-status').textContent = 'Aguardando o Anfitrião transmitir a tela...'; return; }
   watchState.season = sync.season || 1; watchState.episode = sync.episode || 1;
-  watchState.activeCatId = sync.catId || null; watchState.activeSrcName = sync.srcName || 'Sinal Transmitido';
+  watchState.activeCatId = sync.catId || null; watchState.activeSrcName = sync.srcName || 'Embed Transmitido';
   if (watchState.seasonNumbers.length) {
     if (watchState.item.type === 'series') selectSeason(watchState.season); else renderEpisodeGrid();
   }
-  loadEmbedIntoPlayer(sync.url, { n: sync.srcName || 'Sinal Transmitido', q: '1080p', kind: sync.kind || (sync.url.includes('.m3u8') ? 'hls' : 'iframe'), cf: false });
+  loadEmbedIntoPlayer(sync.url, { n: sync.srcName || 'Embed Transmitido', q: '1080p', cf: false });
 }
 
 function attachCoopRoom(code) {
@@ -958,7 +785,7 @@ function attachCoopRoom(code) {
     onPeers: (peers) => { $('#coop-peers-lbl').innerHTML = `<i class="fas fa-users"></i> ${peers.length} assistindo`; },
     onSync: (sync) => {
       if (coopRole !== 'guest' || !watchState.item) return;
-      loadHostSharedEmbed(sync); toast(`${sync.by || 'Anfitrião'} transmitiu o sinal!`);
+      loadHostSharedEmbed(sync); toast(`${sync.by || 'Anfitrião'} transmitiu o Embed!`);
     },
     onChat: (msgs) => {
       const box = $('#coop-chat-msgs'); box.innerHTML = '';
@@ -980,8 +807,8 @@ function setupCoopHandlers() {
     $('#coop-pane-create').classList.toggle('active', defaultTab === 'create');
     $('#coop-pane-join').classList.toggle('active', defaultTab === 'join');
     $('#coop-create-desc').textContent = watchState.item
-      ? `Transmitir "${watchState.item.title}" para seus amigos assistirem exatamente a mesma tela.`
-      : 'Abra qualquer filme, série, anime ou canal primeiro para transmitir, ou vá em ENTRAR com o código do seu amigo.';
+      ? `Transmitir "${watchState.item.title}" para seus amigos assistirem exatamente o mesmo Embed.`
+      : 'Abra qualquer filme ou série primeiro para transmitir, ou vá em ENTRAR com o código do seu amigo.';
     $('#coop-modal').classList.add('open');
   };
 
@@ -998,7 +825,7 @@ function setupCoopHandlers() {
   });
 
   $('#coop-create-btn').onclick = async () => {
-    if (!watchState.item) return toast('Abra um título primeiro!');
+    if (!watchState.item) return toast('Abra um filme ou série primeiro!');
     if (!window.FlowFB) return toast('Firebase ainda conectando...');
     if (!watchState.currentUrl) { const def = pickDefaultSource(watchState.item, watchState.season, watchState.episode); if (def) startSourcePlayback(def.catId, def.src); }
     try {
@@ -1012,12 +839,12 @@ function setupCoopHandlers() {
 
   $('#coop-broadcast-btn').onclick = async () => {
     if (coopRole !== 'host' || !window.FlowFB?.activeRoom || !watchState.item) return;
-    if (!watchState.currentUrl) return toast('Selecione uma transmissão primeiro.');
+    if (!watchState.currentUrl) return toast('Selecione uma fonte de vídeo primeiro.');
     await window.FlowFB.sendCoopSync(window.FlowFB.activeRoom, {
       seq: ++coopSyncSeq, action: 'broadcast', season: watchState.season, episode: watchState.episode,
       catId: watchState.activeCatId, srcName: watchState.activeSrcName, url: watchState.currentUrl, by: curP()?.name || 'Anfitrião'
     });
-    toast('Sinal transmitido para todos na sala!');
+    toast('Tela transmitida para todos!');
   };
 
   $('#coop-join-btn').onclick = async () => {
@@ -1029,7 +856,7 @@ function setupCoopHandlers() {
       coopRole = 'guest'; $('#coop-modal').classList.remove('open');
       await openWatchView(data.item, false, true);
       if (data.sync) loadHostSharedEmbed(data.sync);
-      attachCoopRoom(roomCode); toast(`Conectado à transmissão ${roomCode}!`);
+      attachCoopRoom(roomCode); toast(`Assistindo sala ${roomCode} do Anfitrião!`);
     } catch (e) { toast(e?.message || 'Sala não encontrada.'); }
   };
 
@@ -1061,12 +888,12 @@ function setupCoopHandlers() {
   };
 
   $('#coop-leave-btn').onclick = () => {
-    window.FlowFB?.leaveCoopRoom(); coopRole = 'none'; updateCoopRoleUI(); $('#coop-room-card').style.display = 'none'; toast('Você saiu da transmissão.');
+    window.FlowFB?.leaveCoopRoom(); coopRole = 'none'; updateCoopRoleUI(); $('#coop-room-card').style.display = 'none'; toast('Você saiu da sala.');
   };
 }
 
 /* =========================================================
-   CHANGELOG, PIX & GOOGLE AUTH
+   CHANGELOG (LOGS), BUY ME A COFFEE & GOOGLE AUTH
 ========================================================= */
 function openCoffeeModal(directPix = false) {
   $('#coffee-ask-pane').style.display = directPix ? 'none' : 'block';
@@ -1131,7 +958,7 @@ function setupWatchControls() {
   $$('.sleep-opt').forEach((b) => { b.onclick = () => { setSleepTimer(Number(b.dataset.min)); $('#sleep-modal').classList.remove('open'); }; });
 
   $('#ctrl-bookmark-time').onclick = () => {
-    if (!watchState.item || watchState.item.type === 'tv') return;
+    if (!watchState.item) return;
     const entry = getCWEntry(watchState.item);
     $('#resume-time-input').value = entry?.resumeTime || ''; $('#resume-note-input').value = entry?.resumeNote || '';
     $('#resume-modal').classList.add('open');
@@ -1139,7 +966,7 @@ function setupWatchControls() {
   $('#resume-close').onclick = () => $('#resume-modal').classList.remove('open');
   $$('.time-preset').forEach((b) => { b.onclick = () => { $('#resume-time-input').value = b.dataset.time; }; });
   $('#resume-save-btn').onclick = () => {
-    if (!watchState.item || watchState.item.type === 'tv') return;
+    if (!watchState.item) return;
     const tm = $('#resume-time-input').value.trim(), nt = $('#resume-note-input').value.trim();
     if (!tm) return toast('Digite ou escolha um minuto!');
     const extra = watchState.item.type === 'anime' ? { episode: watchState.episode } : watchState.item.type === 'series' ? { season: watchState.season, episode: watchState.episode } : {};
@@ -1148,16 +975,15 @@ function setupWatchControls() {
   $('#resume-clear-btn').onclick = () => { if (!watchState.item) return; updateResumePoint(watchState.item, '', ''); syncResumeBadge(); $('#resume-modal').classList.remove('open'); toast('Marcador removido.'); };
 
   $('#ctrl-reload').onclick = () => {
-    if (coopRole === 'guest') return toast('Apenas o Anfitrião recarrega a transmissão.');
+    if (coopRole === 'guest') return toast('Apenas o Anfitrião recarrega a sala.');
     const active = findActiveSource(); if (active) startSourcePlayback(active.catId, active.src);
   };
   $('#ctrl-cinema').onclick = () => $('#player-shell').classList.toggle('cinema-mode');
   $('#ctrl-ext').onclick = () => { if (watchState.currentUrl) window.open(watchState.currentUrl, '_blank', 'noopener,noreferrer'); };
   $('#ctrl-fs').onclick = () => {
-    const box = $('#player-box'), ifr = $('#player-iframe'), video = $('#tv-video-player');
-    const target = (video && video.style.display !== 'none') ? video : box;
+    const box = $('#player-box'), ifr = $('#player-iframe');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else (target.requestFullscreen || target.webkitRequestFullscreen || ifr.requestFullscreen).call(target);
+    else (box.requestFullscreen || box.webkitRequestFullscreen || ifr.requestFullscreen).call(box);
   };
 
   $$('#comment-stars button').forEach((b) => {
@@ -1216,7 +1042,6 @@ function initApp() {
   $('#opt-max-rating').value = maxRatingPref;
   $('#def-lang').value = prefLang;
   $('#custom-br-domain').value = localStorage.getItem('flow_br_domain') || '';
-  $('#custom-m3u-url').value = localStorage.getItem('flow_custom_m3u') || '';
   $('#tgl-intro').checked = showIn;
   $('#tgl-hero-auto').checked = heroAutoOn;
   $('#tgl-badges').checked = badgesOn;
@@ -1285,7 +1110,6 @@ function initApp() {
         if (cloud.prefs.nav) setNavStyle(cloud.prefs.nav, false);
         if (cloud.prefs.gap) setGridGap(cloud.prefs.gap, false);
         if (typeof cloud.prefs.tvMode === 'boolean') setTvMode(cloud.prefs.tvMode, false);
-        if (cloud.prefs.customM3u) { localStorage.setItem('flow_custom_m3u', cloud.prefs.customM3u); $('#custom-m3u-url').value = cloud.prefs.customM3u; }
         if (cloud.prefs.lang) { prefLang = cloud.prefs.lang; $('#def-lang').value = prefLang; localStorage.setItem('flow_lang', prefLang); }
       }
     } catch (e) { toast(e?.message || 'Erro no login Google.'); }
@@ -1309,14 +1133,16 @@ function initApp() {
   $('#pin-close').onclick = () => { pendingPinProfile = null; $('#pin-modal').classList.remove('open'); };
 
   $$('.mode-btn').forEach((b) => {
-    b.onclick = () => { if (appMode !== b.dataset.mode) { applyMode(b.dataset.mode, true); toast(b.dataset.mode === 'tv' ? 'TV Ao Vivo ativada!' : b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!'); } };
+    b.onclick = () => { if (appMode !== b.dataset.mode) { applyMode(b.dataset.mode, true); toast(b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!'); } };
   });
 
+  // Dock & Abas
   $$('#bottom-dock button').forEach((b) => { b.onclick = () => switchDock(b.dataset.dock); });
   $$('#cat-tabs-strip .cat-tab').forEach((b) => { b.onclick = () => selectCatTab(b.dataset.ct); });
   $$('#lib-tabs .lib-pill').forEach((b) => { b.onclick = () => renderLibraryTab(b.dataset.ltab); });
   $('#logo-home').onclick = () => switchDock('home');
 
+  // Hub de Perfil
   const openSetTab = (tabName) => {
     $('#set-mod').classList.add('open');
     $$('#set-tabs .set-tab').forEach((x) => x.classList.toggle('active', x.dataset.stab === tabName));
@@ -1329,7 +1155,7 @@ function initApp() {
   $('#hub-open-coffee').onclick = () => openCoffeeModal(true);
   $('#hub-open-contact').onclick = () => openSetTab('contact');
 
-  $('#search-open-btn').onclick = openSearchOverlay;
+  // Busca
   $('#search-close-btn').onclick = closeSearchOverlay;
   $('#vk-toggle-btn').onclick = () => {
     const kb = $('#virtual-kb'), hid = kb.classList.toggle('hidden');
@@ -1339,10 +1165,10 @@ function initApp() {
     clearTimeout(sTm);
     const q = e.target.value.trim();
     $('#s-clr').classList.toggle('show', q.length > 0);
-    if (q.length < 2) { $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar.</div>'; return; }
+    if (q.length < 2) { $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar títulos.</div>'; return; }
     sTm = setTimeout(() => doSearch(q), 380);
   };
-  $('#s-clr').onclick = () => { $('#s-in').value = ''; $('#s-clr').classList.remove('show'); $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar.</div>'; };
+  $('#s-clr').onclick = () => { $('#s-in').value = ''; $('#s-clr').classList.remove('show'); $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar títulos.</div>'; };
 
   $('#random-pick-btn').onclick = pickRandomTitle;
   $('#funnel-clear').onclick = () => { sortBy = 'default'; $('#sort-select').value = 'default'; selectGenre('all'); };
@@ -1372,7 +1198,7 @@ function initApp() {
     tb.onclick = () => { $$('#set-tabs .set-tab').forEach((x) => x.classList.remove('active')); $$('.set-pane').forEach((p) => p.classList.remove('active')); tb.classList.add('active'); $(`#set-tab-${tb.dataset.stab}`).classList.add('active'); };
   });
 
-  $('#set-btn').onclick = $('#set-btn-p').onclick = () => $('#set-mod').classList.add('open');
+  $('#set-btn-p').onclick = () => $('#set-mod').classList.add('open');
   $('#x-set').onclick = () => $('#set-mod').classList.remove('open');
   $('#tgl-xmas-mode').onchange = (e) => setXmasMode(e.target.checked);
   $$('.t-opt').forEach((b) => { b.onclick = () => setTheme(b.dataset.th); });
@@ -1390,15 +1216,6 @@ function initApp() {
   $('#tgl-card-glow').onchange = (e) => setCardGlow(e.target.checked);
   $('#tgl-badges').onchange = (e) => setBadgesVisible(e.target.checked);
   $('#tgl-ambient').onchange = (e) => setAmbientVisible(e.target.checked);
-
-  $('#btn-save-m3u').onclick = () => {
-    const val = $('#custom-m3u-url').value.trim();
-    localStorage.setItem('flow_custom_m3u', val);
-    tvChannelsCache = null;
-    toast('Lista M3U salva!');
-    scheduleCloudSave();
-    if (appMode === 'tv') loadCatTab(curCatTab);
-  };
 
   $('#tgl-tv-mode').onchange = (e) => setTvMode(e.target.checked);
   $('#tgl-color-fix').onchange = (e) => { colorFixEnabled = e.target.checked; localStorage.setItem('flow_color_fix', colorFixEnabled ? '1' : '0'); applyEmbedColorFilter(); scheduleCloudSave(); };
