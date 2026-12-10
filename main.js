@@ -1,6 +1,6 @@
 /* =========================================================
    FLOW MOVIES & ANIME — main.js
-   Cinema Liquid Glass, Seletor 4K, Modo TV D-Pad, Natal & Kids
+   Novo Layout Cinema, Dock 4 Abas, TV D-Pad, Natal & Kids
 ========================================================= */
 
 const TRAKT_ID = '-KuK7V0AKxGKrQga25LIor3r52njL40Voi5remeeFsI';
@@ -10,7 +10,7 @@ const ANILIST = 'https://graphql.anilist.co';
 const JIKAN = 'https://api.jikan.moe/v4';
 const PH = 'https://placehold.co/300x450/08080a/888?text=Sem+Capa';
 const PH_WIDE = 'https://placehold.co/480x300/08080a/888?text=Flow+Movies';
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.6.0';
 
 const AVS = [
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowMono&backgroundColor=18181b',
@@ -74,10 +74,7 @@ let curCatTab = 'all';
 let curLibTab = 'watchlist';
 let curDock = 'home';
 let appMode = localStorage.getItem('flow_mode') || 'streaming';
-// Safety: se o modo salvo era "tv" (removido nesta versão), reseta para streaming
-if (appMode === 'tv') { appMode = 'streaming'; localStorage.setItem('flow_mode', 'streaming'); }
 let prefLang = localStorage.getItem('flow_lang') || 'dub';
-let targetResPref = localStorage.getItem('flow_target_res') || '1080p';
 let catalogLoader = localStorage.getItem('flow_cat_loader') || 'skeleton';
 let maxRatingPref = localStorage.getItem('flow_max_rating') || '18';
 let tvModeEnabled = localStorage.getItem('flow_tv_mode') === '1';
@@ -115,7 +112,7 @@ function toast(msg) {
 }
 
 /* =========================================================
-   TEMA NATALINO & SOM DE CLIQUE
+   TEMA NATALINO INICIAL
 ========================================================= */
 let snowBuilt = false;
 function buildSnowflakes() {
@@ -141,6 +138,9 @@ function setXmasMode(on, notify = true) {
   if (notify) { toast(on ? 'Tema Natalino ativado!' : 'Tema Natalino desativado.'); scheduleCloudSave(); }
 }
 
+/* =========================================================
+   SOM DE CLIQUE (som.mp3)
+========================================================= */
 let clickSoundEnabled = localStorage.getItem('flow_click_snd') !== '0';
 let clickSoundVol = Number(localStorage.getItem('flow_click_vol') || 0.35);
 const baseClickAudio = new Audio('som.mp3');
@@ -169,7 +169,7 @@ function setTvMode(on, notify = true) {
   localStorage.setItem('flow_tv_mode', on ? '1' : '0');
   document.documentElement.classList.toggle('tv-mode', on);
   if ($('#tgl-tv-mode')) $('#tgl-tv-mode').checked = on;
-  if (notify) { toast(on ? 'Modo TV ativado! Use as setas e OK.' : 'Modo TV desativado.'); scheduleCloudSave(); }
+  if (notify) { toast(on ? 'Modo TV ativado! Use as setas do controle e OK.' : 'Modo TV desativado.'); scheduleCloudSave(); }
 }
 
 function getFocusableElements() {
@@ -237,7 +237,7 @@ function setupTVNavigation() {
 }
 
 /* =========================================================
-   TEMAS, LAYOUT, RESOLUÇÃO & NUVEM
+   TEMAS, LAYOUT & NUVEM
 ========================================================= */
 function scheduleCloudSave() {
   if (!window.FlowFB?.user) return;
@@ -246,14 +246,14 @@ function scheduleCloudSave() {
     window.FlowFB.saveUserCloud({
       profiles,
       prefs: {
-        xmas: xmasModeEnabled, th: localStorage.getItem('flow_th') || 'bw', pal: localStorage.getItem('flow_pal') || 'mono',
+        xmas: xmasModeEnabled,
+        th: localStorage.getItem('flow_th') || 'bw', pal: localStorage.getItem('flow_pal') || 'mono',
         font: localStorage.getItem('flow_font') || 'jakarta', glass: localStorage.getItem('flow_glass') || 'max',
         hdr: localStorage.getItem('flow_hdr_style') || 'glass', nav: localStorage.getItem('flow_nav_style') || 'island',
         gap: localStorage.getItem('flow_grid_gap') || 'normal', maxRating: maxRatingPref, tvMode: tvModeEnabled,
-        lang: prefLang, targetRes: targetResPref, dens: localStorage.getItem('flow_dens') || 'normal', rad: localStorage.getItem('flow_rad') || 'smooth',
+        lang: prefLang, dens: localStorage.getItem('flow_dens') || 'normal', rad: localStorage.getItem('flow_rad') || 'smooth',
         ldr: localStorage.getItem('flow_ldr') || 'rings', catLoader: catalogLoader,
-        brDomain: localStorage.getItem('flow_br_domain') || '', customM3u: localStorage.getItem('flow_custom_m3u') || '',
-        adblock: localStorage.getItem('flow_adblock') === '1', apkMode: localStorage.getItem('flow_apk_mode') !== '0'
+        brDomain: localStorage.getItem('flow_br_domain') || '', adblock: localStorage.getItem('flow_adblock') === '1', apkMode: localStorage.getItem('flow_apk_mode') !== '0'
       }
     });
   }, 600);
@@ -269,12 +269,6 @@ function setGridGap(gp, notify = true) { document.documentElement.setAttribute('
 function setCatalogLoader(mode, notify = true) { catalogLoader = mode; localStorage.setItem('flow_cat_loader', mode); if ($('#opt-catalog-loader')) $('#opt-catalog-loader').value = mode; if (notify) { toast('Carregamento atualizado!'); scheduleCloudSave(); } }
 function setDensity(d, notify = true) { document.documentElement.setAttribute('data-density', d); localStorage.setItem('flow_dens', d); if ($('#opt-card-size')) $('#opt-card-size').value = d; if (notify) { toast('Tamanho atualizado!'); scheduleCloudSave(); } }
 function setRadius(r, notify = true) { document.documentElement.setAttribute('data-radius', r); localStorage.setItem('flow_rad', r); if ($('#opt-card-radius')) $('#opt-card-radius').value = r; if (notify) { toast('Cantos atualizados!'); scheduleCloudSave(); } }
-function setTargetRes(res, notify = true) {
-  targetResPref = res;
-  localStorage.setItem('flow_target_res', res);
-  if ($('#opt-target-res')) $('#opt-target-res').value = res;
-  if (notify) { toast(`Resolução alvo: ${res.toUpperCase()}`); scheduleCloudSave(); }
-}
 function setCardGlow(on) { document.documentElement.classList.toggle('no-card-glow', !on); localStorage.setItem('flow_card_glow', on ? '1' : '0'); }
 function setBadgesVisible(on) { document.documentElement.classList.toggle('hide-badges', !on); localStorage.setItem('flow_badges', on ? '1' : '0'); }
 function setCertsVisible(on) { document.documentElement.classList.toggle('hide-certs', !on); localStorage.setItem('flow_certs', on ? '1' : '0'); }
@@ -283,21 +277,10 @@ function setAmbientVisible(on) { document.documentElement.classList.toggle('no-a
 function applyMode(mode, reload = true) {
   appMode = mode; selectedGenre = 'all'; localStorage.setItem('flow_mode', mode); document.body.dataset.mode = mode;
   $$('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
-
-  if (mode === 'anime') {
-    if ($('#ct-movies')) $('#ct-movies').textContent = 'Em Alta';
-    if ($('#ct-shows')) $('#ct-shows').textContent = 'Lançando';
-    if ($('#ct-popular')) $('#ct-popular').textContent = 'Populares';
-    if ($('#ct-liked')) $('#ct-liked').textContent = 'Curtidos';
-    $('#s-in').placeholder = 'Buscar animes...';
-  } else {
-    if ($('#ct-movies')) $('#ct-movies').textContent = 'Filmes';
-    if ($('#ct-shows')) $('#ct-shows').textContent = 'Séries';
-    if ($('#ct-popular')) $('#ct-popular').textContent = 'Populares';
-    if ($('#ct-liked')) $('#ct-liked').textContent = 'Curtidos';
-    $('#s-in').placeholder = 'Buscar filmes ou séries...';
-  }
-
+  const isA = mode === 'anime';
+  if ($('#ct-movies')) $('#ct-movies').textContent = isA ? 'Em Alta' : 'Filmes';
+  if ($('#ct-shows')) $('#ct-shows').textContent = isA ? 'Lançando' : 'Séries';
+  $('#s-in').placeholder = isA ? 'Buscar animes...' : 'Buscar filmes ou séries...';
   renderFunnelPills();
   if (reload && $('#app').classList.contains('active')) {
     if (typeof closeWatchView === 'function') closeWatchView();
@@ -307,32 +290,41 @@ function applyMode(mode, reload = true) {
 }
 
 /* =========================================================
-   DOCK DE 4 ABAS
+   DOCK DE 4 ABAS (INÍCIO | BUSCAR | BIBLIOTECA | PERFIL)
 ========================================================= */
 function switchDock(dock, loadContent = true) {
   curDock = dock;
   if (typeof closeWatchView === 'function') closeWatchView();
   $$('#bottom-dock button').forEach((b) => b.classList.toggle('active', b.dataset.dock === dock));
+
   $('#browse-view').style.display = 'none';
   $('#search-overlay').style.display = 'none';
   $('#library-view').style.display = 'none';
   $('#profile-hub-view').style.display = 'none';
   document.body.classList.remove('in-search');
 
-  if (dock === 'home') { $('#browse-view').style.display = 'block'; if (loadContent) loadCatTab(curCatTab); }
-  else if (dock === 'search') openSearchOverlay();
-  else if (dock === 'library') { $('#library-view').style.display = 'block'; renderLibraryTab(curLibTab); }
-  else if (dock === 'profile') { $('#profile-hub-view').style.display = 'block'; refreshProfileHub(); }
+  if (dock === 'home') {
+    $('#browse-view').style.display = 'block';
+    if (loadContent) loadCatTab(curCatTab);
+  } else if (dock === 'search') {
+    openSearchOverlay();
+  } else if (dock === 'library') {
+    $('#library-view').style.display = 'block';
+    renderLibraryTab(curLibTab);
+  } else if (dock === 'profile') {
+    $('#profile-hub-view').style.display = 'block';
+    refreshProfileHub();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function refreshProfileHub() {
-  const p = curP(); if (!p) return;
+  const p = curP();
+  if (!p) return;
   $('#hub-avatar').src = p.photo || AVS[0];
   $('#hub-avatar').onerror = () => { $('#hub-avatar').src = AVS[0]; };
   $('#hub-name').textContent = p.name;
-  const modeTxt = appMode === 'anime' ? 'Animes' : 'Filmes & Séries';
-  $('#hub-status').textContent = `${p.isKids ? 'Modo Infantil' : 'Perfil Adulto'} • ${modeTxt}${window.FlowFB?.user ? ' • Nuvem Conectada' : ''}`;
+  $('#hub-status').textContent = `${p.isKids ? 'Modo Infantil' : 'Perfil Adulto'} • ${appMode === 'anime' ? 'Animes' : 'Filmes & Séries'}${window.FlowFB?.user ? ' • Nuvem Google Conectada' : ''}`;
 }
 
 async function renderLibraryTab(tab) {
@@ -394,7 +386,10 @@ function openSearchOverlay() {
   else setTimeout(() => $('#s-in').focus(), 80);
 }
 
-function closeSearchOverlay() { if ($('#search-overlay').style.display !== 'none') switchDock('home', false); }
+function closeSearchOverlay() {
+  if ($('#search-overlay').style.display === 'none') return;
+  switchDock('home', false);
+}
 
 /* =========================================================
    FUNIL, ORDENAÇÃO & ALEATÓRIO
@@ -430,8 +425,7 @@ async function pickRandomTitle() {
   let pool = currentCatalogPool.filter(isAllowedItem);
   if (!pool.length) {
     toast('Sorteando um título...');
-    pool = appMode === 'anime' ? await fetchAniList({ sort: ['TRENDING_DESC'] }).catch(() => []) : await smartCat('/movies/trending', 'movie', 'movie', 'top').catch(() => []);
-    pool = pool.filter(isAllowedItem);
+    pool = (appMode === 'anime' ? await fetchAniList({ sort: ['TRENDING_DESC'] }).catch(() => []) : await smartCat('/movies/trending', 'movie', 'movie', 'top').catch(() => [])).filter(isAllowedItem);
   }
   if (!pool.length) return toast('Nenhum título disponível.');
   const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -690,7 +684,7 @@ async function resolveAniMap(item) {
 }
 
 /* =========================================================
-   HERO & CATÁLOGO
+   HERO CINEMATOGRÁFICO (LOGO + PÍLULAS + BOTÕES REDONDOS)
 ========================================================= */
 async function renderHero(items) {
   clearInterval(hTm); const sl = $('#hero-slot');
@@ -735,11 +729,14 @@ function paintHero(i, idx) {
     const a = togList('watchlist', i);
     e.currentTarget.classList.toggle('active', a);
     e.currentTarget.innerHTML = `<i class="fas ${a ? 'fa-check' : 'fa-plus'}"></i>`;
-    toast(a ? 'Salvo na Minha Lista!' : 'Removido.');
+    toast(a ? 'Salvo na Minha Lista!' : 'Removido da lista.');
   };
   sl.querySelectorAll('.h-dots button').forEach((b) => { b.onclick = () => { hIdx = +b.dataset.i; paintHero(hItems[hIdx], hIdx); }; });
 }
 
+/* =========================================================
+   ABAS DE CATEGORIA, SEÇÕES & CARDS (WIDESCREEN CW + POSTERS)
+========================================================= */
 function selectCatTab(ct) {
   if (ct === 'filter') {
     const bar = $('#funnel-bar');
@@ -759,7 +756,6 @@ function showCatalogLoading(el, label = 'Carregando títulos...') {
 
 async function loadCatTab(ct) {
   const m = $('#main'), hs = $('#hero-slot');
-
   if (ct === 'liked') {
     hs.innerHTML = ''; clearInterval(hTm); showCatalogLoading(m, 'Mais Curtidos');
     try {
@@ -852,7 +848,12 @@ async function loadCatTab(ct) {
 function addCWRow(c, items) {
   if (!items.length) return;
   const s = document.createElement('section');
-  s.innerHTML = `<div class="sec-head-bar"><div class="sec-title-wrap"><span class="sec-bar-accent"></span><h2>Continuar Assistindo</h2></div><button class="sec-action-link" id="cw-clear-inline">Limpar</button></div><div class="cw-row"></div>`;
+  s.innerHTML = `
+    <div class="sec-head-bar">
+      <div class="sec-title-wrap"><span class="sec-bar-accent"></span><h2>Continuar Assistindo</h2></div>
+      <button class="sec-action-link" id="cw-clear-inline">Limpar</button>
+    </div>
+    <div class="cw-row"></div>`;
   const r = s.querySelector('.cw-row');
   items.forEach((it) => r.appendChild(mkCWCard(it)));
   s.querySelector('#cw-clear-inline').onclick = clearAllCW;
@@ -876,17 +877,21 @@ function mkCWCard(i) {
 
   const im = c.querySelector('img');
   im.onerror = () => { im.src = i.poster || PH_WIDE; };
-  if (i.type !== 'anime' && i.imdbId && !i.backdrop) fMeta(i.imdbId, i.type).then((m) => { if (m?.backdrop) { im.src = m.backdrop; i.backdrop = m.backdrop; } });
+  if (i.type !== 'anime' && i.imdbId && !i.backdrop) {
+    fMeta(i.imdbId, i.type).then((m) => { if (m?.backdrop) { im.src = m.backdrop; i.backdrop = m.backdrop; } });
+  }
   c.onclick = (e) => { if (!e.target.closest('.cw-del-b')) openWatchView(i, true); };
   c.onkeydown = (e) => { if (e.key === 'Enter') openWatchView(i, true); };
-  c.querySelector('.cw-del-b').onclick = (e) => { e.stopPropagation(); removeCW(i); c.remove(); toast('Removido.'); };
+  c.querySelector('.cw-del-b').onclick = (e) => { e.stopPropagation(); removeCW(i); c.remove(); toast('Removido de Continuar Assistindo.'); };
   return c;
 }
 
 function addRow(c, tit, its, t10 = false) {
   if (!its.length) return;
   const s = document.createElement('section');
-  s.innerHTML = `<div class="sec-head-bar"><div class="sec-title-wrap"><span class="sec-bar-accent"></span><h2>${esc(tit)}</h2></div></div><div class="c-wrap"><button class="c-arr prev"><i class="fas fa-chevron-left"></i></button><div class="c-row${catalogLoader === 'fade' ? ' fade-stagger' : ''}"></div><button class="c-arr next"><i class="fas fa-chevron-right"></i></button></div>`;
+  s.innerHTML = `
+    <div class="sec-head-bar"><div class="sec-title-wrap"><span class="sec-bar-accent"></span><h2>${esc(tit)}</h2></div></div>
+    <div class="c-wrap"><button class="c-arr prev"><i class="fas fa-chevron-left"></i></button><div class="c-row${catalogLoader === 'fade' ? ' fade-stagger' : ''}"></div><button class="c-arr next"><i class="fas fa-chevron-right"></i></button></div>`;
   const r = s.querySelector('.c-row');
   its.forEach((it, idx) => {
     const cd = mkCard(it);
