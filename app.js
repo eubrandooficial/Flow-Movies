@@ -384,7 +384,6 @@ function paintCastList(castItems) {
 }
 
 async function loadCastSection(fi) {
-  if (fi.type === 'tv') { $('#watch-cast-wrap').style.display = 'none'; return; }
   if (fi.type === 'anime') { paintCastList(fi.castList || []); return; }
   const names = Array.isArray(fi.cast) ? fi.cast.slice(0, 12) : [];
   if (!names.length) { $('#watch-cast-wrap').style.display = 'none'; return; }
@@ -536,34 +535,31 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
   $('#watch-view').style.display = 'flex';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  const isLiveTV = item.type === 'tv';
   $('#watch-crumb').textContent = `Carregando ${item.title}...`;
   $('#watch-cert-pill').style.display = 'none';
-  $('#watch-quality-pill').textContent = isLiveTV ? 'AO VIVO' : item.type === 'anime' ? 'ANIME HD' : '4K / 1080P';
+  $('#watch-quality-pill').textContent = item.type === 'anime' ? 'ANIME HD' : '4K / 1080P';
   $('#watch-title').textContent = item.title || 'Carregando...';
   $('#watch-poster').src = item.poster || PH;
   $('#watch-plot').textContent = item.overview || 'Buscando detalhes completos...';
   $('#watch-plot').className = 'watch-plot' + (antiSpoilerEnabled ? ' anti-spoiler' : '');
   $('#watch-meta').innerHTML = ''; $('#watch-credits').innerHTML = '';
   $('#watch-cast-wrap').style.display = 'none'; $('#watch-episodes-card').style.display = 'none';
-  $('#watch-trailer-btn').style.display = isLiveTV ? 'none' : 'inline-flex';
-  $('#ctrl-bookmark-time').style.display = isLiveTV ? 'none' : 'inline-flex';
+  $('#watch-trailer-btn').style.display = 'inline-flex';
+  $('#ctrl-bookmark-time').style.display = 'inline-flex';
   $('#source-categories').innerHTML = '<div style="color:var(--mut);padding:12px;">Carregando fontes 4K / 1080p...</div>';
   $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   $('#player-loader').classList.remove('hide');
-  $('#loader-status').textContent = coopRole === 'guest' ? 'Aguardando transmissão do Anfitrião...' : isLiveTV ? 'Sintonizando canal ao vivo...' : 'Carregando detalhes e fontes...';
+  $('#loader-status').textContent = coopRole === 'guest' ? 'Aguardando transmissão do Anfitrião...' : 'Carregando detalhes e fontes...';
   $('#loader-sub').textContent = item.title;
 
   let fi = { ...item };
-  if (!isLiveTV) {
-    if (fi.type === 'anime') fi = await resolveAniMap(fi);
-    else {
-      if (fi.imdbId) {
-        const meta = await fMeta(fi.imdbId, fi.type);
-        if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId, certification: fi.certification || meta.certification };
-      }
-      if (fi.imdbId && (!fi.tmdbId || !fi.cast?.length || !fi.certification)) fi = await enrichFromTrakt(fi);
+  if (fi.type === 'anime') fi = await resolveAniMap(fi);
+  else {
+    if (fi.imdbId) {
+      const meta = await fMeta(fi.imdbId, fi.type);
+      if (meta) fi = { ...fi, ...meta, tmdbId: fi.tmdbId || meta.tmdbId, certification: fi.certification || meta.certification };
     }
+    if (fi.imdbId && (!fi.tmdbId || !fi.cast?.length || !fi.certification)) fi = await enrichFromTrakt(fi);
   }
 
   if (!isAllowedItem(fi) && coopRole !== 'guest') { toast('Bloqueado pela Classificação Indicativa.'); closeWatchView(); return; }
@@ -585,25 +581,20 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
     if (total > 1) { watchState.seasonsMap.set(1, list); watchState.seasonNumbers = [1]; }
   }
 
-  $('#watch-poster').src = fi.poster || (isLiveTV ? PH_WIDE : PH);
-  $('#watch-poster').onerror = () => { $('#watch-poster').src = isLiveTV ? PH_WIDE : PH; };
+  $('#watch-poster').src = fi.poster || PH;
+  $('#watch-poster').onerror = () => { $('#watch-poster').src = PH; };
   $('#watch-title').textContent = fi.title;
-  $('#watch-plot').textContent = fi.overview || (isLiveTV ? 'Sintonize para assistir ao vivo.' : 'Sinopse indisponível.');
+  $('#watch-plot').textContent = fi.overview || 'Sinopse indisponível.';
 
   const cert = parseCert(fi.certification);
   if (cert) { const cp = $('#watch-cert-pill'); cp.className = `cert-pill ${cert.cls}`; cp.textContent = cert.code; cp.style.display = 'inline-flex'; }
 
   const metaBits = [];
-  if (isLiveTV) {
-    metaBits.push('<span class="h-pill" style="color:#ef4444;"><i class="fas fa-circle" style="font-size:0.55rem;"></i> AO VIVO</span>');
-    if (fi.groupLabel) metaBits.push(`<span class="pill">${esc(fi.groupLabel)}</span>`);
-  } else {
-    if (fi.year) metaBits.push(`<span>${esc(fi.year)}</span>`);
-    if (fi.rating) metaBits.push(`<span style="color:#fbbf24;font-weight:700;"><i class="fas fa-star"></i> ${esc(fi.rating)}</span>`);
-    if (fi.runtime) metaBits.push(`<span><i class="far fa-clock"></i> ${esc(fi.runtime)}</span>`);
-    if (fi.studio) metaBits.push(`<span class="pill">${esc(fi.studio)}</span>`);
-    (fi.genres || []).slice(0, 4).forEach((g) => metaBits.push(`<span class="pill">${esc(g)}</span>`));
-  }
+  if (fi.year) metaBits.push(`<span>${esc(fi.year)}</span>`);
+  if (fi.rating) metaBits.push(`<span style="color:#fbbf24;font-weight:700;"><i class="fas fa-star"></i> ${esc(fi.rating)}</span>`);
+  if (fi.runtime) metaBits.push(`<span><i class="far fa-clock"></i> ${esc(fi.runtime)}</span>`);
+  if (fi.studio) metaBits.push(`<span class="pill">${esc(fi.studio)}</span>`);
+  (fi.genres || []).slice(0, 4).forEach((g) => metaBits.push(`<span class="pill">${esc(g)}</span>`));
   $('#watch-meta').innerHTML = metaBits.join('');
   $('#watch-credits').innerHTML = Array.isArray(fi.director) && fi.director.length ? `<strong>Direção:</strong> ${esc(fi.director.join(', '))}` : '';
 
@@ -616,7 +607,7 @@ async function openWatchView(item, autoPlay = true, skipCoopClear = false) {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
   $('#watch-share-btn').onclick = async () => {
-    const idParam = isLiveTV ? fi.uid : fi.type === 'anime' ? fi.anilistId : (fi.imdbId || fi.tmdbId);
+    const idParam = fi.type === 'anime' ? fi.anilistId : (fi.imdbId || fi.tmdbId);
     const shareUrl = idParam ? `${location.origin}${location.pathname}?watch=${fi.type}:${idParam}` : location.href;
     if (navigator.share) { try { await navigator.share({ title: fi.title, text: `Assista ${fi.title} no Flow Movies!`, url: shareUrl }); return; } catch (_) {} }
     navigator.clipboard?.writeText(shareUrl).then(() => toast('Link copiado!'), () => toast(shareUrl));
@@ -696,7 +687,7 @@ function setupSeasonAndEpisodes() {
   const card = $('#watch-episodes-card'), { item, seasonNumbers } = watchState, isEp = seasonNumbers.length > 0;
   $('#ctrl-prev-ep').style.display = isEp ? 'inline-flex' : 'none';
   $('#ctrl-next-ep').style.display = isEp ? 'inline-flex' : 'none';
-  if (!isEp || item.type === 'tv') { card.style.display = 'none'; return; }
+  if (!isEp) { card.style.display = 'none'; return; }
   card.style.display = 'block';
   const tabsWrap = $('#watch-season-tabs'), sel = $('#watch-season-select');
   tabsWrap.innerHTML = ''; sel.innerHTML = '';
@@ -762,25 +753,11 @@ function stepEpisode(delta) {
 }
 
 function getCategoriesForItem(item) {
-  if (item.type === 'tv') {
-    const srcs = (item.streams || []).map((s, idx) => ({
-      n: s.n || `Sinal ${idx + 1}`,
-      q: 'HD',
-      cf: false,
-      kind: s.kind || (s.url.includes('.m3u8') ? 'hls' : 'iframe'),
-      u: () => s.url
-    }));
-    return [{ id: 'live', title: 'Sinais de Transmissão Ao Vivo', icon: 'fa-broadcast-tower', sources: srcs }];
-  }
   return item.type === 'anime' ? ANIME_CATEGORIES : STREAM_CATEGORIES;
 }
 
 function pickDefaultSource(item, season, episode) {
   const cats = getCategoriesForItem(item);
-  if (item.type === 'tv') {
-    const first = cats[0]?.sources?.[0];
-    return first ? { catId: 'live', src: first } : null;
-  }
   const targetCatId = item.type === 'anime' ? (prefLang === 'dub' ? 'dub' : prefLang === 'es' ? 'es' : 'leg') : prefLang;
   const ordered = [...cats.filter((c) => c.id === targetCatId), ...cats.filter((c) => c.id !== targetCatId)];
   for (const cat of ordered) {
@@ -832,22 +809,21 @@ function loadEmbedIntoPlayer(url, srcObj) {
   watchState.currentUrl = url;
   $('#screen-lock-btn').style.display = 'inline-flex';
 
-  const isLiveTV = item.type === 'tv';
-  const epBadge = isLiveTV ? ' • AO VIVO' : item.type === 'anime' ? ` • Episódio ${episode}` : item.type === 'series' ? ` • T${season} : E${episode}` : '';
-  const qual = srcObj?.q || (isLiveTV ? 'AO VIVO' : '1080p');
+  const epBadge = item.type === 'anime' ? ` • Episódio ${episode}` : item.type === 'series' ? ` • T${season} : E${episode}` : '';
+  const qual = srcObj?.q || '1080p';
   $('#watch-crumb').textContent = `${item.title}${epBadge}`;
-  $('#watch-quality-pill').textContent = isLiveTV ? 'AO VIVO' : qual === '4K' ? '4K ULTRA HD' : qual === '1080p' ? '1080P' : '720P';
+  $('#watch-quality-pill').textContent = qual === '4K' ? '4K ULTRA HD' : qual === '1080p' ? '1080P' : '720P';
   $('#ctrl-srv-badge').textContent = `${srcObj?.n || 'Sinal Transmitido'}${epBadge}`;
 
   const totalEps = (seasonsMap.get(season) || []).length;
-  $('#ctrl-track-fill').style.width = isLiveTV ? '100%' : `${Math.max(12, totalEps > 1 ? Math.round((episode / totalEps) * 100) : 100)}%`;
+  $('#ctrl-track-fill').style.width = `${Math.max(12, totalEps > 1 ? Math.round((episode / totalEps) * 100) : 100)}%`;
 
   renderSourceCategories();
 
   const loader = $('#player-loader'), ifr = $('#player-iframe'), video = $('#tv-video-player');
   $('#loader-anim-stage').innerHTML = getLoaderMarkup(playerLoaderStyle);
   loader.classList.remove('hide');
-  $('#loader-status').textContent = coopRole === 'guest' ? `Assistindo sinal do Anfitrião (${srcObj?.n || 'Compartilhado'})...` : isLiveTV ? `Sintonizando ${srcObj?.n || 'Canal'}...` : `Conectando a ${srcObj?.n || 'Servidor'}...`;
+  $('#loader-status').textContent = coopRole === 'guest' ? `Assistindo sinal do Anfitrião (${srcObj?.n || 'Compartilhado'})...` : `Conectando a ${srcObj?.n || 'Servidor'}...`;
   $('#loader-sub').textContent = `${item.title}${epBadge}`;
 
   clearTimeout(pTm);
@@ -875,7 +851,7 @@ function loadEmbedIntoPlayer(url, srcObj) {
       hls.on(window.Hls.Events.ERROR, (_, data) => {
         if (data.fatal) {
           loader.classList.remove('hide');
-          $('#loader-status').textContent = 'Sinal offline ou bloqueado por CORS. Tente outro canal/fonte.';
+          $('#loader-status').textContent = 'Sinal offline ou bloqueado por CORS. Tente outra fonte.';
         }
       });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -965,7 +941,7 @@ function setupCoopHandlers() {
     $('#coop-pane-join').classList.toggle('active', defaultTab === 'join');
     $('#coop-create-desc').textContent = watchState.item
       ? `Transmitir "${watchState.item.title}" para seus amigos assistirem exatamente a mesma tela.`
-      : 'Abra qualquer filme, série, anime ou canal primeiro para transmitir, ou vá em ENTRAR com o código do seu amigo.';
+      : 'Abra qualquer filme, série ou anime primeiro para transmitir, ou vá em ENTRAR com o código do seu amigo.';
     $('#coop-modal').classList.add('open');
   };
 
@@ -1120,7 +1096,7 @@ function setupWatchControls() {
   $$('.sleep-opt').forEach((b) => { b.onclick = () => { setSleepTimer(Number(b.dataset.min)); $('#sleep-modal').classList.remove('open'); }; });
 
   $('#ctrl-bookmark-time').onclick = () => {
-    if (!watchState.item || watchState.item.type === 'tv') return;
+    if (!watchState.item) return;
     const entry = getCWEntry(watchState.item);
     $('#resume-time-input').value = entry?.resumeTime || ''; $('#resume-note-input').value = entry?.resumeNote || '';
     $('#resume-modal').classList.add('open');
@@ -1128,7 +1104,7 @@ function setupWatchControls() {
   $('#resume-close').onclick = () => $('#resume-modal').classList.remove('open');
   $$('.time-preset').forEach((b) => { b.onclick = () => { $('#resume-time-input').value = b.dataset.time; }; });
   $('#resume-save-btn').onclick = () => {
-    if (!watchState.item || watchState.item.type === 'tv') return;
+    if (!watchState.item) return;
     const tm = $('#resume-time-input').value.trim(), nt = $('#resume-note-input').value.trim();
     if (!tm) return toast('Digite ou escolha um minuto!');
     const extra = watchState.item.type === 'anime' ? { episode: watchState.episode } : watchState.item.type === 'series' ? { season: watchState.season, episode: watchState.episode } : {};
@@ -1223,6 +1199,9 @@ function initApp() {
   $('#opt-embed-con').value = String(embedCon);
   $('#opt-embed-bri').value = String(embedBri);
 
+  // Safety: se o modo salvo era "tv" (removido nesta versão), cai para streaming
+  try { if (typeof appMode === 'string' && appMode === 'tv') { appMode = 'streaming'; localStorage.removeItem('flow_app_mode'); } } catch (_) {}
+
   loadP(); renderP(); applyMode(appMode, false);
   setupWatchControls(); setupCoopHandlers(); setupContactLinks(); setupTVNavigation();
 
@@ -1301,7 +1280,12 @@ function initApp() {
   $('#pin-close').onclick = () => { pendingPinProfile = null; $('#pin-modal').classList.remove('open'); };
 
   $$('.mode-btn').forEach((b) => {
-    b.onclick = () => { if (appMode !== b.dataset.mode) { applyMode(b.dataset.mode, true); toast(b.dataset.mode === 'tv' ? 'TV Ao Vivo ativada!' : b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!'); } };
+    b.onclick = () => {
+      if (appMode !== b.dataset.mode) {
+        applyMode(b.dataset.mode, true);
+        toast(b.dataset.mode === 'anime' ? 'Modo Anime ativado!' : 'Modo Streaming ativado!');
+      }
+    };
   });
 
   $$('#bottom-dock button').forEach((b) => { b.onclick = () => switchDock(b.dataset.dock); });
@@ -1387,10 +1371,8 @@ function initApp() {
   $('#btn-save-m3u').onclick = () => {
     const val = $('#custom-m3u-url').value.trim();
     localStorage.setItem('flow_custom_m3u', val);
-    tvChannelsCache = null;
     toast('Lista M3U salva!');
     scheduleCloudSave();
-    if (appMode === 'tv') loadCatTab(curCatTab);
   };
 
   $('#tgl-tv-mode').onchange = (e) => setTvMode(e.target.checked);

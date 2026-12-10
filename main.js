@@ -12,14 +12,6 @@ const PH = 'https://placehold.co/300x450/08080a/888?text=Sem+Capa';
 const PH_WIDE = 'https://placehold.co/480x300/08080a/888?text=Flow+Movies';
 const APP_VERSION = '2.8.0';
 
-const TV_SOURCES = {
-  plutoBr: 'https://raw.githubusercontent.com/BuddyChewChew/pluto/refs/heads/main/pluto_br.m3u',
-  iptvBr: 'https://iptv-org.github.io/iptv/countries/br.m3u',
-  iptvKids: 'https://iptv-org.github.io/iptv/categories/kids.m3u',
-  iptvAnim: 'https://iptv-org.github.io/iptv/categories/animation.m3u',
-  iptvSports: 'https://iptv-org.github.io/iptv/categories/sports.m3u'
-};
-
 const AVS = [
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowMono&backgroundColor=18181b',
   'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=FlowGold&backgroundColor=d4af37',
@@ -56,18 +48,7 @@ const ANIME_GENRES = [
   { id: 'Romance', label: 'Romance', ani: 'Romance' }
 ];
 
-const TV_GENRES = [
-  { id: 'all', label: 'Todos' },
-  { id: 'abertos', label: 'Abertos BR' },
-  { id: 'desenhos', label: 'Desenhos & Kids' },
-  { id: 'esportes', label: 'Esportes' },
-  { id: 'filmes', label: 'Filmes & Séries' },
-  { id: 'noticias', label: 'Notícias' },
-  { id: 'musica', label: 'Música & Variedades' },
-  { id: 'custom', label: 'Minha Lista M3U' }
-];
-
-const KIDS_SAFE_GENRES = new Set(['Animation', 'Family', 'Kids', 'Animação', 'Família', 'Adventure', 'Comedy', 'Fantasy', 'Sports', 'desenhos']);
+const KIDS_SAFE_GENRES = new Set(['Animation', 'Family', 'Kids', 'Animação', 'Família', 'Adventure', 'Comedy', 'Fantasy', 'Sports']);
 const KIDS_BLOCK_GENRES = new Set(['Horror', 'Crime', 'Thriller', 'Ecchi', 'Hentai', 'Psychological', 'War', 'Terror', 'Mystery']);
 const KIDS_MATURE_TITLE_RE = /south park|family guy|uma fam[ií]lia da pesada|rick and morty|rick & morty|bojack|american dad|archer|big mouth|hazbin|helluva|invincible|invenc[ií]vel|futurama|robot chicken|sausage party|festa da salsicha|castlevania|arcane|cyberpunk|vox machina|love, death|f is for family|disenchantment|smiling friends|velma|harley quinn|aqua teen|beavis|butt-head|celebrity deathmatch|happy tree|drawn together|boondocks|primal|metalocalypse|venture bros|mr\. pickles|superjail|moral orel|pantheon|scavengers reign|blue eye samurai|devilman|chainsaw man|attack on titan|shingeki|berserk|tokyo ghoul|jujutsu|elfen lied|higurashi|goblin slayer|high school dxd|ecchi|hentai|simpsons/i;
 
@@ -93,6 +74,8 @@ let curCatTab = 'all';
 let curLibTab = 'watchlist';
 let curDock = 'home';
 let appMode = localStorage.getItem('flow_mode') || 'streaming';
+// Safety: se o modo salvo era "tv" (removido nesta versão), reseta para streaming
+if (appMode === 'tv') { appMode = 'streaming'; localStorage.setItem('flow_mode', 'streaming'); }
 let prefLang = localStorage.getItem('flow_lang') || 'dub';
 let targetResPref = localStorage.getItem('flow_target_res') || '1080p';
 let catalogLoader = localStorage.getItem('flow_cat_loader') || 'skeleton';
@@ -102,7 +85,6 @@ let xmasModeEnabled = localStorage.getItem('flow_xmas') !== '0';
 let selectedGenre = 'all';
 let sortBy = 'default';
 let currentCatalogPool = [];
-let tvChannelsCache = null;
 let pendingDeepLink = new URLSearchParams(location.search).get('watch');
 let sTm = null;
 let cloudSaveTm = null;
@@ -174,7 +156,7 @@ function playClickSound() {
 }
 
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('button, a, .card, .cw-card, .tv-card, .p-card, .ep, .cast-item, .actor-film-card, select, .tgl, .mode-btn')) {
+  if (e.target.closest('button, a, .card, .cw-card, .p-card, .ep, .cast-item, .actor-film-card, select, .tgl, .mode-btn')) {
     playClickSound();
   }
 }, { passive: true });
@@ -195,7 +177,7 @@ function getFocusableElements() {
   const activeView = ['#search-overlay', '#library-view', '#profile-hub-view', '#watch-view']
     .map((s) => $(s)).find((el) => el && el.style.display !== 'none');
   const root = openModal || activeView || ($('#app').classList.contains('active') ? $('#app') : $('#prof-scr'));
-  const sel = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), .card, .cw-card, .tv-card, .p-card, .ep, .cast-item, .actor-film-card, .cur-av, [tabindex="0"]';
+  const sel = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), .card, .cw-card, .p-card, .ep, .cast-item, .actor-film-card, .cur-av, [tabindex="0"]';
   return [...root.querySelectorAll(sel)].filter((el) => {
     if (el.offsetParent === null) return false;
     const r = el.getBoundingClientRect();
@@ -302,13 +284,7 @@ function applyMode(mode, reload = true) {
   appMode = mode; selectedGenre = 'all'; localStorage.setItem('flow_mode', mode); document.body.dataset.mode = mode;
   $$('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
 
-  if (mode === 'tv') {
-    if ($('#ct-movies')) $('#ct-movies').textContent = 'Abertos';
-    if ($('#ct-shows')) $('#ct-shows').textContent = 'Desenhos';
-    if ($('#ct-popular')) $('#ct-popular').textContent = 'Esportes';
-    if ($('#ct-liked')) $('#ct-liked').textContent = 'Filmes TV';
-    $('#s-in').placeholder = 'Buscar canais de TV...';
-  } else if (mode === 'anime') {
+  if (mode === 'anime') {
     if ($('#ct-movies')) $('#ct-movies').textContent = 'Em Alta';
     if ($('#ct-shows')) $('#ct-shows').textContent = 'Lançando';
     if ($('#ct-popular')) $('#ct-popular').textContent = 'Populares';
@@ -355,7 +331,7 @@ function refreshProfileHub() {
   $('#hub-avatar').src = p.photo || AVS[0];
   $('#hub-avatar').onerror = () => { $('#hub-avatar').src = AVS[0]; };
   $('#hub-name').textContent = p.name;
-  const modeTxt = appMode === 'tv' ? 'TV Ao Vivo' : appMode === 'anime' ? 'Animes' : 'Filmes & Séries';
+  const modeTxt = appMode === 'anime' ? 'Animes' : 'Filmes & Séries';
   $('#hub-status').textContent = `${p.isKids ? 'Modo Infantil' : 'Perfil Adulto'} • ${modeTxt}${window.FlowFB?.user ? ' • Nuvem Conectada' : ''}`;
 }
 
@@ -405,7 +381,7 @@ function buildVirtualKeyboard() {
       $('#s-clr').classList.toggle('show', inp.value.length > 0);
       clearTimeout(sTm);
       if (inp.value.trim().length >= 2) sTm = setTimeout(() => doSearch(inp.value.trim()), 350);
-      else $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar títulos ou canais.</div>';
+      else $('#search-results-area').innerHTML = '<div class="so-hint">Digite ou toque nas letras para buscar títulos.</div>';
     };
   });
 }
@@ -433,7 +409,7 @@ function sortItems(items) {
 
 function renderFunnelPills() {
   const wrap = $('#genre-pills'); if (!wrap) return;
-  let list = appMode === 'tv' ? TV_GENRES : appMode === 'anime' ? ANIME_GENRES : STREAM_GENRES;
+  let list = appMode === 'anime' ? ANIME_GENRES : STREAM_GENRES;
   if (isKidsMode()) list = list.filter((g) => g.id === 'all' || KIDS_SAFE_GENRES.has(g.id));
   wrap.innerHTML = '';
   list.forEach((g) => {
@@ -454,7 +430,7 @@ async function pickRandomTitle() {
   let pool = currentCatalogPool.filter(isAllowedItem);
   if (!pool.length) {
     toast('Sorteando um título...');
-    pool = appMode === 'tv' ? await fetchLiveTVChannels().catch(() => []) : appMode === 'anime' ? await fetchAniList({ sort: ['TRENDING_DESC'] }).catch(() => []) : await smartCat('/movies/trending', 'movie', 'movie', 'top').catch(() => []);
+    pool = appMode === 'anime' ? await fetchAniList({ sort: ['TRENDING_DESC'] }).catch(() => []) : await smartCat('/movies/trending', 'movie', 'movie', 'top').catch(() => []);
     pool = pool.filter(isAllowedItem);
   }
   if (!pool.length) return toast('Nenhum título disponível.');
@@ -483,7 +459,6 @@ function isAllowedItem(item) {
   const maxAge = isKidsMode() ? 10 : (RATING_LIMIT_AGE[maxRatingPref] ?? 18);
   if (cert && cert.age > maxAge) return false;
   if (isKidsMode()) {
-    if (item.type === 'tv') return item.category === 'desenhos';
     if (KIDS_MATURE_TITLE_RE.test(title)) return false;
     if (genres.some((g) => KIDS_BLOCK_GENRES.has(g))) return false;
     if (item.type === 'anime') return true;
@@ -500,7 +475,7 @@ function togList(key, item) {
   if (exists) p[key] = p[key].filter((e) => (typeof e === 'object' && e ? uid(e) !== uid(item) : e !== item.tmdbId));
   else p[key].unshift({
     uid: uid(item), imdbId: item.imdbId || null, tmdbId: item.tmdbId || null, anilistId: item.anilistId || null, malId: item.malId || null,
-    type: item.type || 'movie', format: item.format || '', episodes: item.episodes || null, streams: item.streams || null, category: item.category || '',
+    type: item.type || 'movie', format: item.format || '', episodes: item.episodes || null,
     title: item.title, year: item.year || '', poster: item.poster || PH, backdrop: item.backdrop || '', logo: item.logo || null,
     rating: item.rating || '', overview: item.overview || '', genres: item.genres || [], certification: item.certification || ''
   });
@@ -510,7 +485,6 @@ function togList(key, item) {
 function getCWEntry(item) { const p = curP(); return p ? p.continueWatching.find((e) => uid(e) === uid(item)) || null : null; }
 
 function addCW(item, extra = {}) {
-  if (item.type === 'tv') return;
   const p = curP(); if (!p) return;
   const prev = getCWEntry(item) || {};
   p.continueWatching = p.continueWatching.filter((e) => uid(e) !== uid(item));
@@ -539,7 +513,7 @@ async function processDeepLinkIfNeeded() {
       const q = `query($id:Int){Media(id:$id,type:ANIME){id idMal format episodes seasonYear averageScore bannerImage description(asHtml:false) genres title{romaji english} coverImage{extraLarge large} trailer{id site} nextAiringEpisode{episode} studios(isMain:true){nodes{name}} characters(sort:[ROLE,FAVOURITES_DESC],perPage:12){edges{role node{name{full} image{medium}}}}}}`;
       const m = (await (await fetch(ANILIST, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q, variables: { id: Number(id) } }) })).json()).data?.Media;
       if (m) { const it = normAni(m); if (isAllowedItem(it)) openWatchView(it, true); }
-    } else if (tp !== 'tv') {
+    } else {
       const m = await fMeta(id, tp === 'series' ? 'series' : 'movie');
       if (m && isAllowedItem(m)) openWatchView(m, true);
     }
@@ -607,105 +581,6 @@ function openPE(id) {
     w.appendChild(b);
   });
   $('#pe-mod').classList.add('open');
-}
-
-/* =========================================================
-   ENGINE DE TV AO VIVO (M3U / PLUTO / IPTV-ORG / CUSTOM)
-========================================================= */
-function mapTVCategory(groupRaw = '', nameRaw = '', forceCat = null) {
-  if (forceCat) return forceCat;
-  const txt = `${groupRaw} ${nameRaw}`.toLowerCase();
-  if (/kids|infantil|desenho|cartoon|nick|disney|gloob|discovery kids|anim|anime|turma|bob esponja|naruto|one piece|dora|peppa/.test(txt)) return 'desenhos';
-  if (/sport|esport|futebol|nba|ufc|combat|luta|fifa|race|automobilismo|caz[eé]|bandsports|espn|premiere/.test(txt)) return 'esportes';
-  if (/movie|filme|cine|series|s[eé]rie|action|a[cç][aã]o|terror|horror|com[eé]dia|comedy|drama|suspense|novela|western|sci-fi/.test(txt)) return 'filmes';
-  if (/news|not[ií]cia|jornal|cnn|record news|jovem pan|bandnews|globonews|bbc|bloomberg|nbc/.test(txt)) return 'noticias';
-  if (/music|m[uú]sica|mtv|rádio|radio|hits|pop|rock|sertanejo/.test(txt)) return 'musica';
-  return 'abertos';
-}
-
-function toYouTubeEmbedIfNeeded(url) {
-  const m1 = url.match(/youtube\.com\/watch\?v=([a-zA-Z0-9_-]+)/);
-  if (m1) return `https://www.youtube.com/embed/${m1[1]}?autoplay=1`;
-  const m2 = url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/);
-  if (m2) return `https://www.youtube.com/embed/${m2[1]}?autoplay=1`;
-  const m3 = url.match(/youtube\.com\/channel\/([a-zA-Z0-9_-]+)/);
-  if (m3) return `https://www.youtube.com/embed/live_stream?channel=${m3[1]}&autoplay=1`;
-  return null;
-}
-
-function parseM3U(text, sourceName, forceCat = null, limit = 140) {
-  const lines = String(text || '').split(/\r?\n/);
-  const items = [];
-  let cur = null;
-
-  for (let i = 0; i < lines.length && items.length < limit; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
-    if (line.startsWith('#EXTINF:')) {
-      const logoM = line.match(/tvg-logo="([^"]*)"/i);
-      const grpM = line.match(/group-title="([^"]*)"/i);
-      const commaIdx = line.lastIndexOf(',');
-      let name = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'Canal Ao Vivo';
-      name = name.replace(/\[.*?\]|\(.*?\)/g, '').trim() || name;
-      cur = { name, logo: logoM?.[1] || '', group: grpM?.[1] || '' };
-    } else if (!line.startsWith('#') && /^https?:\/\//i.test(line) && cur) {
-      const ytEmbed = toYouTubeEmbedIfNeeded(line);
-      const isEmbed = Boolean(ytEmbed) || /embed|player|\.html/i.test(line);
-      const finalUrl = ytEmbed || line;
-      const cat = mapTVCategory(cur.group, cur.name, forceCat);
-      items.push({
-        uid: `tv-${cur.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
-        type: 'tv',
-        title: cur.name,
-        category: cat,
-        groupLabel: cur.group || sourceName,
-        poster: cur.logo || '',
-        backdrop: cur.logo || '',
-        overview: `Transmissão ao vivo (${cur.group || sourceName}).`,
-        streams: [{ n: sourceName, url: finalUrl, kind: isEmbed ? 'iframe' : 'hls' }]
-      });
-      cur = null;
-    }
-  }
-  return items;
-}
-
-async function fetchLiveTVChannels(forceRefresh = false) {
-  if (tvChannelsCache && !forceRefresh) return tvChannelsCache;
-  const customM3u = (localStorage.getItem('flow_custom_m3u') || '').trim();
-
-  const tasks = [
-    fetch(TV_SOURCES.plutoBr).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Pluto TV BR', null, 120)).catch(() => []),
-    fetch(TV_SOURCES.iptvBr).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'IPTV-org BR', null, 120)).catch(() => []),
-    fetch(TV_SOURCES.iptvKids).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Kids Global', 'desenhos', 35)).catch(() => []),
-    fetch(TV_SOURCES.iptvAnim).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Animação Global', 'desenhos', 30)).catch(() => []),
-    fetch(TV_SOURCES.iptvSports).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Esportes Global', 'esportes', 40)).catch(() => [])
-  ];
-  if (customM3u) {
-    tasks.push(fetch(customM3u).then((r) => r.ok ? r.text() : '').then((t) => parseM3U(t, 'Minha Lista M3U', 'custom', 200)).catch(() => []));
-  }
-
-  const results = await Promise.all(tasks);
-  const map = new Map();
-
-  results.flat().forEach((ch) => {
-    const existing = map.get(ch.uid);
-    if (existing) {
-      if (!existing.poster && ch.poster) existing.poster = ch.poster;
-      if (!existing.streams.some((s) => s.url === ch.streams[0].url)) {
-        existing.streams.push(ch.streams[0]);
-      }
-    } else {
-      map.set(ch.uid, ch);
-    }
-  });
-
-  tvChannelsCache = [...map.values()].sort((a, b) => {
-    const aHttps = a.streams.some((s) => s.url.startsWith('https://')) ? 1 : 0;
-    const bHttps = b.streams.some((s) => s.url.startsWith('https://')) ? 1 : 0;
-    return (bHttps - aHttps) || (Boolean(b.poster) - Boolean(a.poster));
-  });
-  return tvChannelsCache;
 }
 
 /* =========================================================
@@ -885,46 +760,6 @@ function showCatalogLoading(el, label = 'Carregando títulos...') {
 async function loadCatTab(ct) {
   const m = $('#main'), hs = $('#hero-slot');
 
-  if (appMode === 'tv') {
-    hs.innerHTML = ''; clearInterval(hTm);
-    showCatalogLoading(m, 'Carregando Canais Ao Vivo');
-    try {
-      const allCh = (await fetchLiveTVChannels()).filter(isAllowedItem);
-      currentCatalogPool = allCh;
-
-      if (selectedGenre !== 'all') {
-        const filtered = sortItems(allCh.filter((c) => c.category === selectedGenre));
-        const lbl = TV_GENRES.find((x) => x.id === selectedGenre)?.label || 'Canais';
-        renderTVGrid(filtered, m, `TV: ${lbl}`);
-        return;
-      }
-
-      if (ct === 'all' && sortBy === 'default') {
-        m.innerHTML = '';
-        if (isKidsMode()) {
-          const kidsCh = allCh.filter((c) => c.category === 'desenhos');
-          renderTVGrid(kidsCh, m, 'Canais de Desenhos & Infantil');
-          return;
-        }
-        const customCh = allCh.filter((c) => c.category === 'custom');
-        if (customCh.length) addTVRow(m, 'Minha Lista M3U', customCh);
-        addTVRow(m, 'Canais Abertos Brasil', allCh.filter((c) => c.category === 'abertos').slice(0, 24));
-        addTVRow(m, 'Desenhos & Infantil', allCh.filter((c) => c.category === 'desenhos').slice(0, 24));
-        addTVRow(m, 'Esportes Ao Vivo', allCh.filter((c) => c.category === 'esportes').slice(0, 24));
-        addTVRow(m, 'Filmes & Séries 24h', allCh.filter((c) => c.category === 'filmes').slice(0, 24));
-        addTVRow(m, 'Notícias & Jornalismo', allCh.filter((c) => c.category === 'noticias').slice(0, 20));
-        addTVRow(m, 'Música & Variedades', allCh.filter((c) => c.category === 'musica').slice(0, 20));
-      } else {
-        const map = { movies: ['abertos', 'Canais Abertos Brasil'], shows: ['desenhos', 'Desenhos & Infantil'], popular: ['esportes', 'Esportes Ao Vivo'], liked: ['filmes', 'Filmes & Séries 24h'] }[ct];
-        const filtered = sortItems(map ? allCh.filter((c) => c.category === map[0]) : allCh);
-        renderTVGrid(filtered, m, map ? map[1] : 'Todos os Canais');
-      }
-    } catch (_) {
-      m.innerHTML = '<div class="empty">Não foi possível carregar os canais ao vivo agora.</div>';
-    }
-    return;
-  }
-
   if (ct === 'liked') {
     hs.innerHTML = ''; clearInterval(hTm); showCatalogLoading(m, 'Mais Curtidos');
     try {
@@ -1014,40 +849,6 @@ async function loadCatTab(ct) {
   } catch (_) { hs.innerHTML = ''; m.innerHTML = '<div class="empty">Erro ao carregar catálogo.</div>'; }
 }
 
-function addTVRow(c, tit, channels) {
-  if (!channels.length) return;
-  const s = document.createElement('section');
-  s.innerHTML = `<div class="sec-head-bar"><div class="sec-title-wrap"><span class="sec-bar-accent"></span><h2>${esc(tit)}</h2></div></div><div class="tv-row"></div>`;
-  const r = s.querySelector('.tv-row');
-  channels.forEach((ch) => r.appendChild(mkTvCard(ch)));
-  c.appendChild(s);
-}
-
-function renderTVGrid(channels, c, tit) {
-  c.innerHTML = `<div class="sec-head-bar"><div class="sec-title-wrap"><span class="sec-bar-accent"></span><h2>${esc(tit)}</h2></div></div><div class="tv-grid fade-in"></div>`;
-  const g = c.querySelector('.tv-grid');
-  if (!channels.length) { g.innerHTML = '<div class="empty">Nenhum canal encontrado nesta categoria.</div>'; return; }
-  channels.forEach((ch) => g.appendChild(mkTvCard(ch)));
-}
-
-function mkTvCard(ch) {
-  const c = document.createElement('div'); c.className = 'tv-card'; c.tabIndex = 0;
-  c.innerHTML = `
-    <div class="tv-card-top">
-      <span class="live-dot-badge"><i></i> AO VIVO</span>
-      <span class="tv-cat-tag">${esc(ch.groupLabel || ch.category)}</span>
-    </div>
-    <div class="tv-logo-box">
-      ${ch.poster ? `<img src="${esc(ch.poster)}" alt="${esc(ch.title)}" loading="lazy">` : '<i class="fas fa-tv tv-logo-fallback"></i>'}
-    </div>
-    <div class="tv-name">${esc(ch.title)}</div>`;
-  const im = c.querySelector('img');
-  if (im) im.onerror = () => { im.replaceWith(Object.assign(document.createElement('i'), { className: 'fas fa-tv tv-logo-fallback' })); };
-  c.onclick = () => openWatchView(ch, true);
-  c.onkeydown = (e) => { if (e.key === 'Enter') openWatchView(ch, true); };
-  return c;
-}
-
 function addCWRow(c, items) {
   if (!items.length) return;
   const s = document.createElement('section');
@@ -1111,7 +912,6 @@ function renderGrid(its, c, tit, isSubArea = false) {
 }
 
 function mkCard(i) {
-  if (i.type === 'tv') return mkTvCard(i);
   const c = document.createElement('div'); c.className = 'card'; c.tabIndex = 0;
   const fav = curP() ? inList(curP().favorites, i) : false;
   const cert = parseCert(i.certification);
@@ -1156,10 +956,6 @@ async function doSearch(q) {
   showCatalogLoading(area, `Buscando: "${q}"`);
 
   try {
-    if (appMode === 'tv') {
-      const chs = (await fetchLiveTVChannels()).filter((c) => isAllowedItem(c) && c.title.toLowerCase().includes(q.toLowerCase()));
-      return renderTVGrid(chs, area, `Canais: "${q}"`);
-    }
     if (appMode === 'anime') {
       const res = await fetchAniList({ search: q, sort: ['POPULARITY_DESC'] });
       return renderGrid(res.filter(isAllowedItem), area, `Animes: "${q}"`, true);
