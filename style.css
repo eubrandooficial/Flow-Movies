@@ -783,7 +783,7 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
   }
 
   /* vidro: uma receita só para todos os controles */
-  html:not(.tv-mode) :is(.mode-switch, #main-header .ic-btn, .cat-tab, .btn-hs, .btn-h-circle, .lib-pill, .hub-tile, .hub-card, .s-bar input, .virtual-kb, #watch-view .btn-pill, #watch-view .btn-ic) {
+  html:not(.tv-mode) :is(.mode-switch, .ic-btn, .btn-hs, .btn-h-circle, .lib-pill, .hub-tile, .hub-card, .virtual-kb) {
     background: var(--lg-fill);
     border: 1px solid var(--lg-edge);
     box-shadow: var(--lg-shine);
@@ -917,4 +917,50 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
   html:not(.tv-mode) #watch-view :is(#watch-back-btn, .btn-ic) { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
   html:not(.tv-mode) #watch-back-btn { font-size: 0; } html:not(.tv-mode) #watch-back-btn i { font-size: 1rem; }
   html:not(.tv-mode) .uc-btn { min-width: 44px; height: 44px; border-radius: 99px; justify-content: center; }
+}
+
+/* ===== Mobile estilo Nuvio: correções ===== */
+@media (max-width: 680px) {
+  /* início */
+  html:not(.tv-mode) .hero-in { text-align: center; padding-bottom: 4px; }
+  html:not(.tv-mode) .hero-logo-img { margin-inline: auto; max-width: 72vw; }
+  html:not(.tv-mode) .hero-pills { justify-content: center; gap: 0; }
+  html:not(.tv-mode) .hero-pills > * { border: 0; background: none; padding: 0; font-size: .8rem; color: #ddd; }
+  html:not(.tv-mode) .hero-pills > * + *::before { content: "•"; margin: 0 8px; color: #888; }
+  html:not(.tv-mode) .h-btns { gap: 10px; }
+  html:not(.tv-mode) .btn-hp { flex: 0 1 220px; }
+  html:not(.tv-mode) .btn-hs { width: 48px; padding: 0; font-size: 0; }
+  html:not(.tv-mode) .btn-hs i { font-size: 1.1rem; }
+  html:not(.tv-mode) .h-dots button { width: 6px; height: 6px; } html:not(.tv-mode) .h-dots button.active { width: 20px; }
+  html:not(.tv-mode) .cat-tabs-strip { justify-content: flex-start; gap: 24px; padding: 14px 18px 0; }
+  html:not(.tv-mode) .cat-tab { font-size: .9rem; }
+  html:not(.tv-mode) .cat-tab.active { font-size: .9rem; }
+  html:not(.tv-mode) .sec-bar-accent { display: none; }
+  html:not(.tv-mode) :is(.sec-head-bar h2, .sec-t)::after { content: ""; display: block; width: 36px; height: 4px; margin-top: 6px; border-radius: 9px; background: var(--txt); }
+
+  /* dock legível sobre qualquer imagem */
+  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav { background: rgba(18,18,22,.86); }
+  html[data-theme="light"]:not(.tv-mode):not([data-nav="fixed"]) .b-nav { background: rgba(255,255,255,.9); }
+
+  /* tela do player */
+  html:not(.tv-mode) body.in-watch #main-header { display: none; }
+  html:not(.tv-mode) .watch-view { padding: calc(env(safe-area-inset-top) + 12px) 14px 40px; gap: 14px; }
+  html:not(.tv-mode) .watch-topbar { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 12px; align-items: center; }
+  html:not(.tv-mode) #watch-back-btn { display: grid; place-items: center; }
+  html:not(.tv-mode) .watch-crumb { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html:not(.tv-mode) .watch-top-acts { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 8px; scrollbar-width: none; }
+  html:not(.tv-mode) .watch-top-acts > * { flex-shrink: 0; }
+  html:not(.tv-mode) #watch-quality-pill { display: none; }
+  html:not(.tv-mode) .player-shell { margin: 0 -14px; width: calc(100% + 28px); border: 0; box-shadow: none; background: #000; }
+  html:not(.tv-mode) .ambient-glow { display: none; }
+  html:not(.tv-mode) .unified-controls { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 10px 14px; border: 0; background: none; scrollbar-width: none; }
+  html:not(.tv-mode) :is(.uc-left, .uc-right) { display: contents; }
+  html:not(.tv-mode) .uc-center { display: none; }
+  html:not(.tv-mode) .unified-controls .uc-btn { flex: 0 0 44px; width: 44px; padding: 0; background: rgba(255,255,255,.09) !important; border: 1px solid rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: none; }
+  html[data-theme="light"]:not(.tv-mode) .unified-controls .uc-btn { background: var(--surf) !important; color: var(--txt) !important; }
+  html:not(.tv-mode) .screen-lock-btn { top: 8px; bottom: auto; left: 8px; transform: none; width: 36px; height: 36px; padding: 0; justify-content: center; }
+  html:not(.tv-mode) .screen-lock-btn .lock-btn-txt { display: none; }
+  html:not(.tv-mode) :is(.watch-info-card, .watch-episodes-card, .watch-sources-card) { background: none; border: 0; box-shadow: none; padding: 4px 0; }
+  html:not(.tv-mode) .watch-poster { display: none; }
+  html:not(.tv-mode) .watch-title { font-size: 1.5rem; }
 }
