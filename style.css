@@ -763,3 +763,105 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
   .t10 .card { flex: 0 0 116px; }
   .t10-n { font-size: 4.3rem; }
 }
+/* =========================================================
+   MOBILE LIQUID GLASS (só celular; Modo TV e desktop intactos)
+========================================================= */
+@media (max-width: 680px) {
+  html:not(.tv-mode) {
+    --lg-fill: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 55%, rgba(255,255,255,.09));
+    --lg-edge: rgba(255,255,255,.16);
+    --lg-shine: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08);
+    --lg-blur: blur(24px) saturate(180%);
+    --lg-on: rgba(255,255,255,.18);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-theme="light"]:not(.tv-mode) {
+    --lg-fill: linear-gradient(160deg, rgba(255,255,255,.82), rgba(255,255,255,.55));
+    --lg-edge: rgba(15,23,42,.1);
+    --lg-shine: inset 0 1px 0 #fff;
+    --lg-on: rgba(15,23,42,.09);
+  }
+
+  /* vidro: uma receita só para todos os controles */
+  html:not(.tv-mode) :is(.mode-switch, #main-header .ic-btn, .cat-tab, .btn-hs, .btn-h-circle, .lib-pill, .hub-tile, .hub-card, .s-bar input, .virtual-kb, #watch-view .btn-pill, #watch-view .btn-ic) {
+    background: var(--lg-fill);
+    border: 1px solid var(--lg-edge);
+    box-shadow: var(--lg-shine);
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
+  }
+
+  /* cabeçalho leve */
+  html:not(.tv-mode) #main-header { height: auto; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; }
+  html:not(.tv-mode) #main-header.scrolled {
+    background: linear-gradient(to bottom, var(--bg) 25%, transparent);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  html:not(.tv-mode) #main-header :is(.xmas-chip, #coop-header-btn) { display: none; }
+  html:not(.tv-mode) .brand-spaced { font-size: .74rem; letter-spacing: .14em; white-space: nowrap; }
+  html:not(.tv-mode) .mode-btn { padding: 7px 12px; }
+  html:not(.tv-mode) .mode-btn.active { background: var(--lg-on); color: var(--txt); box-shadow: var(--lg-shine); }
+  html:not(.tv-mode) .cur-av { width: 34px; height: 34px; border-width: 1px; }
+
+  /* destaque alto e centralizado */
+  html:not(.tv-mode) .hero { min-height: 72svh; max-height: none; }
+  html:not(.tv-mode) .hero-scrim { background: linear-gradient(to top, var(--bg) 2%, rgba(0,0,0,.55) 30%, transparent 62%, rgba(0,0,0,.45)); }
+  html:not(.tv-mode) .hero-in { padding: 90px 20px 8px; text-align: center; }
+  html:not(.tv-mode) .hero-logo-img { margin: 0 auto 10px; max-height: 110px; }
+  html:not(.tv-mode) .h-title { font-size: 2rem; letter-spacing: -.03em; margin-bottom: 10px; }
+  html:not(.tv-mode) .hero-pills { justify-content: center; gap: 14px; margin-bottom: 16px; }
+  html:not(.tv-mode) .h-pill { background: none; border: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--txt2); font-weight: 600; }
+  html:not(.tv-mode) .h-btns { justify-content: center; margin-bottom: 14px; }
+  html:not(.tv-mode) .btn-hp { flex: 0 1 180px; height: 48px; }
+  html:not(.tv-mode) .btn-hs { flex: 0 0 auto; height: 48px; padding: 0 18px; }
+  html:not(.tv-mode) .btn-h-circle { width: 48px; height: 48px; }
+  html[data-theme="light"]:not(.tv-mode) .hero :is(.btn-hs, .btn-h-circle:not(.active)) { color: var(--txt); }
+
+  /* filtros em cápsulas */
+  html:not(.tv-mode) .cat-tabs-strip { gap: 8px; padding: 10px 16px 6px; }
+  html:not(.tv-mode) .cat-tab { padding: 8px 16px; border-radius: 99px; font-size: .8rem; }
+  html:not(.tv-mode) .cat-tab.active { background: var(--txt); color: var(--bg); border-color: transparent; }
+  html:not(.tv-mode) .cat-tab.active::after { display: none; }
+
+  /* fileiras e pôsteres limpos */
+  html:not(.tv-mode) #main { padding: 0 16px 24px; }
+  html:not(.tv-mode) .sec-bar-accent { display: none; }
+  html:not(.tv-mode) .sec-head-bar { margin: 24px 0 10px; }
+  html:not(.tv-mode) :is(.sec-head-bar h2, .sec-t) { font-size: 1.15rem; letter-spacing: -.025em; }
+  html:not(.tv-mode) :is(.c-row, .cw-row) { gap: 10px; margin: 0 -16px; padding: 2px 16px 8px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+  html:not(.tv-mode) :is(.c-row > *, .cw-card) { scroll-snap-align: start; }
+  html:not(.tv-mode) .c-row .card { flex: 0 0 29vw; }
+  html:not(.tv-mode) .t10 .card { flex: 0 0 27vw; }
+  html:not(.tv-mode) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  html:not(.tv-mode) .card { box-shadow: none; border-color: var(--lg-edge); }
+  html:not(.tv-mode) .card:active, html:not(.tv-mode) .cw-card:active { transform: scale(.96); }
+  html:not(.tv-mode) .card:hover .c-play { opacity: 0; }
+  html:not(.tv-mode) .c-badge { display: none; }
+  html:not(.tv-mode) .c-ov { padding: 26px 7px 7px; }
+  html:not(.tv-mode) .c-tit { font-size: .7rem; }
+  html:not(.tv-mode) .c-sub { display: none; }
+  html:not(.tv-mode) .cw-card { flex: 0 0 68vw; }
+  html:not(.tv-mode) .cw-thumb-wrap { aspect-ratio: 16/9; box-shadow: none; }
+
+  /* dock flutuante */
+  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav {
+    bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(calc(100% - 48px), 360px); height: 62px; padding: 5px;
+    background: var(--lg-fill); border-color: var(--lg-edge);
+    box-shadow: var(--lg-shine), 0 12px 32px rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(20px) saturate(200%); backdrop-filter: blur(20px) saturate(200%);
+  }
+  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav button { font-size: .62rem; }
+  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav button.active { background: var(--lg-on); color: var(--txt); box-shadow: var(--lg-shine); }
+  html:not(.tv-mode) .floating-coffee-btn, html:not(.tv-mode) .scroll-top-btn { display: none; }
+
+  /* biblioteca, perfil, busca e janelas */
+  html:not(.tv-mode) :is(.page-view, .search-overlay) { padding: calc(env(safe-area-inset-top) + 72px) 16px 110px; }
+  html:not(.tv-mode) .lib-pill.active { background: var(--txt); color: var(--bg); }
+  html:not(.tv-mode) .hub-card { padding: 16px; border-radius: 28px; }
+  html:not(.tv-mode) .hub-actions-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  html:not(.tv-mode) .hub-tile { border-radius: 20px; min-width: 0; overflow-wrap: anywhere; }
+  html:not(.tv-mode) .s-bar input { border-radius: 99px; font-size: 16px; }
+  html:not(.tv-mode) #search-close-btn { font-size: 0; }
+  html:not(.tv-mode) #search-close-btn i { font-size: 1rem; }
+  html:not(.tv-mode) :is(.s-box, .s-box-lg) { border-radius: 30px 30px 0 0; -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); padding-bottom: calc(env(safe-area-inset-bottom) + 18px); }
+}
