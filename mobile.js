@@ -24,6 +24,7 @@ async function titleExtras(item) {
     i.overview = i.overview || m.description;
     i.runtime = i.runtime || m.runtime;
     i.genres = i.genres?.length ? i.genres : m.genres;
+    i.cast = m.cast;
   } catch (_) {}
   return i;
 }
@@ -33,7 +34,7 @@ function closeTitle() {
   document.getElementById('tt')?.remove();
   document.body.style.overflow = '';
 }
-window.addEventListener('popstate', closeTitle);
+
 
 async function openTitle(item) {
   if (!isMobileUI()) return openWatchView(item, true);
@@ -52,7 +53,7 @@ async function openTitle(item) {
     if (run === titleRun && i.logo) el.querySelector('.tt-intro').innerHTML = brand(i);
     return i;
   });
-  const [i] = await Promise.all([data, wait]);
+  const [i] = await Promise.all([Promise.race([data, new Promise((r) => setTimeout(r, 6000, item))]), wait]);
   if (run !== titleRun) return;
 
   const src = i.yt ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(i.yt)}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1` : '';
@@ -69,7 +70,18 @@ async function openTitle(item) {
       <button class="tt-play" data-a="play"><i class="fas fa-play"></i> Assistir</button>
       <div class="tt-acts">${act('watchlist', 'bookmark', 'Minha Lista')}${act('favorites', 'heart', 'Favoritar')}${src ? act('sound', 'volume-up', 'Som') : ''}</div>
       <p class="tt-plot">${esc(i.overview || 'Sinopse indisponível.')}</p>
+      ${i.cast?.length ? `<h3 class="tt-h">Elenco</h3><p class="tt-meta">${i.cast.slice(0, 6).map(esc).join(' · ')}</p>` : ''}
+      <h3 class="tt-h">Parecidos</h3><div class="tt-sim"></div>
     </div>`;
+  const near = (currentCatalogPool || []).filter((x) => x.title !== i.title && x.type === i.type && isAllowedItem(x));
+  const score = (x) => (x.genres || []).filter((g) => (i.genres || []).includes(g)).length;
+  near.sort((a, b) => score(b) - score(a)).slice(0, 9).forEach((x) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<img src="${esc(x.poster || PH)}" alt="${esc(x.title)}" loading="lazy">`;
+    b.onclick = () => openTitle(x);
+    el.querySelector('.tt-sim').append(b);
+  });
+  if (!near.length) el.querySelector('.tt-sim').previousElementSibling.remove();
   if (curP()) ['watchlist', 'favorites'].forEach((k) => el.querySelector(`[data-a="${k}"]`).classList.toggle('on', inList(curP()[k], i)));
   el.onclick = (e) => {
     const b = e.target.closest('[data-a]');
@@ -98,3 +110,30 @@ document.addEventListener('click', (e) => {
     area.append(b);
   });
 });
+
+/* Botão "voltar" do Android: fecha a tela atual em vez de sair do site */
+const VIEWS = ['watch-view', 'search-overlay', 'library-view', 'profile-hub-view'];
+const openView = () => VIEWS.find((id) => document.getElementById(id).style.display !== 'none');
+window.addEventListener('popstate', () => {
+  if (document.getElementById('tt')) return closeTitle();
+  const v = openView();
+  if (v) document.querySelector(v === 'watch-view' ? '#watch-back-btn' : '[data-dock="home"]').click();
+});
+const viewWatcher = new MutationObserver(() => {
+  if (openView() && !history.state) history.pushState({ view: 1 }, '');
+});
+VIEWS.forEach((id) => viewWatcher.observe(document.getElementById(id), { attributes: true, attributeFilter: ['style'] }));
+
+/* Deslizar o destaque para os lados */
+let swipeX = null;
+const hero = document.getElementById('hero-slot');
+hero.addEventListener('touchstart', (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
+hero.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].clientX - swipeX;
+  const dots = [...hero.querySelectorAll('.h-dots button')];
+  if (Math.abs(dx) < 50 || !dots.length) return;
+  const n = dots.findIndex((d) => d.classList.contains('active'));
+  dots[(n + (dx < 0 ? 1 : -1) + dots.length) % dots.length].click();
+}, { passive: true });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

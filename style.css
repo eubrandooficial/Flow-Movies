@@ -964,3 +964,14 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
   html:not(.tv-mode) .watch-poster { display: none; }
   html:not(.tv-mode) .watch-title { font-size: 1.5rem; }
 }
+
+/* ===== Acabamento geral ===== */
+button, a, select { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+button:active { opacity: .8; }
+.tt-h { font-size: 1rem; margin: 22px 0 8px; }
+.tt-sim { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.tt-sim button { padding: 0; border: 0; background: none; }
+.tt-sim img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; display: block; }
+@media (max-width: 680px) { input, select, textarea { font-size: 16px !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
