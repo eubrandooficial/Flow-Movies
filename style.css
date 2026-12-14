@@ -865,3 +865,56 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
   html:not(.tv-mode) #search-close-btn i { font-size: 1rem; }
   html:not(.tv-mode) :is(.s-box, .s-box-lg) { border-radius: 30px 30px 0 0; -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); padding-bottom: calc(env(safe-area-inset-bottom) + 18px); }
 }
+
+/* ===== Ajustes pelos prints de referência ===== */
+#tt { position: fixed; inset: 0; z-index: 2000; background: #000; color: #fff; overflow-y: auto; }
+.tt-intro { height: 100%; display: grid; place-items: center; padding: 40px; text-align: center; font-size: 1.8rem; animation: ttIn 2s ease both; }
+.tt-intro img { max-width: 76vw; max-height: 30vh; }
+@keyframes ttIn { 0% { opacity: 0; transform: scale(.9); } 25%, 85% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05); } }
+.tt-video { margin-top: calc(env(safe-area-inset-top) + 64px); aspect-ratio: 16/9; position: relative; }
+.tt-video :is(iframe, img) { width: 100%; height: 100%; border: 0; object-fit: cover; }
+.tt-video p { position: absolute; bottom: 8px; width: 100%; text-align: center; text-shadow: 0 2px 8px #000; }
+.tt-back { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 16px; width: 44px; height: 44px; border-radius: 50%; }
+.tt-body { padding: 18px 16px 40px; }
+.tt-logo img { max-width: 62vw; max-height: 90px; }
+.tt-logo b { font-size: 1.7rem; }
+.tt-meta { color: #999; font-size: .8rem; margin: 8px 0; }
+.tt-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+#tt :is(.tt-tags span, .tt-back, .tt-acts i) { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.28); color: #fff; }
+.tt-tags span { padding: 6px 12px; border-radius: 10px; font-size: .75rem; font-weight: 700; }
+.tt-play { width: 100%; height: 52px; border: 0; border-radius: 99px; background: #fff; color: #000; font: 700 1rem var(--font); box-shadow: 0 0 24px rgba(255,255,255,.18); }
+.tt-acts { display: flex; justify-content: space-around; margin: 18px 0; }
+.tt-acts button { background: none; border: 0; color: #aaa; display: grid; justify-items: center; gap: 8px; font: 500 .7rem var(--font); }
+.tt-acts i { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; font-size: 1.05rem; }
+#tt .tt-acts .on i { background: #fff; color: #000; }
+.tt-plot { color: #bbb; line-height: 1.55; font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tt-plot.open { -webkit-line-clamp: unset; }
+.tr-h { color: #888; font-size: .9rem; padding-bottom: 10px; }
+.tr-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--bdr); color: var(--txt); text-align: left; font-family: var(--font); }
+.tr-row em { font-style: normal; font-size: 1.4rem; font-weight: 700; color: var(--mut); width: 34px; }
+.tr-row img { width: 46px; height: 68px; border-radius: 9px; object-fit: cover; }
+.tr-row span { display: grid; gap: 3px; min-width: 0; }
+.tr-row small { color: var(--mut); }
+
+@media (max-width: 680px) {
+  html:not(.tv-mode) .hero-in { text-align: left; }
+  html:not(.tv-mode) .hero-logo-img { margin-left: 0; }
+  html:not(.tv-mode) .hero-pills { justify-content: flex-start; gap: 8px; }
+  html:not(.tv-mode) .h-pill { border: 1px solid var(--lg-edge); border-radius: 10px; padding: 6px 10px; background: rgba(0,0,0,.35); color: #fff; }
+  html:not(.tv-mode) .btn-hp { flex: 1; }
+  html:not(.tv-mode) .h-dots button { width: 18px; } html:not(.tv-mode) .h-dots button.active { width: 32px; }
+  html:not(.tv-mode) .cat-tabs-strip { gap: 40px; padding: 18px 24px 6px; }
+  html:not(.tv-mode) .cat-tab, html:not(.tv-mode) .cat-tab.active { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--mut); padding: 4px 2px 12px; font-size: .95rem; }
+  html:not(.tv-mode) .cat-tab.active { color: var(--txt); font-size: 1.2rem; }
+  html:not(.tv-mode) .cat-tab.active::after { display: block; }
+  html:not(.tv-mode) .sec-bar-accent { display: block; }
+  html:not(.tv-mode) .cw-card { flex-basis: 80vw; }
+  html:not(.tv-mode) .search-overlay .so-top { flex-wrap: wrap; }
+  html:not(.tv-mode) .search-overlay .so-top::before { content: "Encontre\A algo."; white-space: pre; width: 100%; font-size: 2.6rem; line-height: 1.15; font-weight: 800; }
+  html:not(.tv-mode) .search-overlay .s-bar { flex-basis: 100%; }
+  html:not(.tv-mode) .search-overlay .s-bar input { height: 56px; border-radius: 22px; }
+  html:not(.tv-mode) :is(#search-close-btn, #vk-toggle-btn, .virtual-kb) { display: none; }
+  html:not(.tv-mode) #watch-view :is(#watch-back-btn, .btn-ic) { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+  html:not(.tv-mode) #watch-back-btn { font-size: 0; } html:not(.tv-mode) #watch-back-btn i { font-size: 1rem; }
+  html:not(.tv-mode) .uc-btn { min-width: 44px; height: 44px; border-radius: 99px; justify-content: center; }
+}
