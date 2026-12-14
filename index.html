@@ -2,16 +2,10 @@
 <html lang="pt-BR" class="xmas-mode" data-theme="bw" data-palette="mono" data-density="normal" data-radius="smooth" data-font="jakarta" data-glass="max" data-gap="normal" data-hdr="glass" data-nav="island">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>FLOW MOVIES — Cinema &amp; Anime</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="favicon.ico">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Flow Movies: filmes, séries e animes com trailers, listas e cinema compartilhado.">
-  <link rel="preconnect" href="https://v3-cinemeta.strem.io">
-  <link rel="preconnect" href="https://images.metahub.space">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +16,7 @@
   <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
   <div class="xmas-snow" id="xmas-snow" aria-hidden="true"></div>
 
-  <!-- INTRO CINEMATOGRÁFICA COM FADE SUAVE CENTRALIZADO -->
+  <!-- INTRO -->
   <div id="intro">
     <div class="intro-stage">
       <img src="logobg.png" alt="Flow Movies" class="intro-logo" id="intro-logo" onerror="this.style.display='none';document.getElementById('intro-fallback').style.display='block'">
@@ -50,7 +44,7 @@
 
   <!-- APP PRINCIPAL -->
   <div id="app">
-    <!-- TOPO FLUTUANTE -->
+    <!-- TOPO FLUTUANTE TRANSPARENTE ESTILO REFERÊNCIA -->
     <header id="main-header">
       <div class="brand-wrap" id="logo-home" title="Início">
         <span class="brand-spaced">FLOW MOVIES</span>
@@ -76,7 +70,7 @@
 
       <section id="hero-slot"></section>
 
-      <!-- ABAS MINIMALISTAS -->
+      <!-- ABAS MINIMALISTAS ESTILO REFERÊNCIA (All •  Filmes  Séries...) -->
       <div class="cat-tabs-strip" id="cat-tabs-strip">
         <button class="cat-tab active" data-ct="all">Todos</button>
         <button class="cat-tab" data-ct="movies" id="ct-movies">Filmes</button>
@@ -126,7 +120,7 @@
       </div>
     </section>
 
-    <!-- ABA 3: BIBLIOTECA -->
+    <!-- ABA 3: BIBLIOTECA (MINHA LISTA, FAVORITOS, CURTIDOS, HISTÓRICO) -->
     <section id="library-view" class="page-view" style="display:none;">
       <div class="pv-header">
         <div class="sec-head-bar"><span class="sec-bar-accent"></span><h2>Sua Biblioteca</h2></div>
@@ -164,7 +158,7 @@
     <!-- TELA DEDICADA DO PLAYER -->
     <section id="watch-view" class="watch-view" style="display:none;">
       <div class="watch-topbar">
-        <button class="btn-pill" id="watch-back-btn"><i class="fas fa-arrow-left"></i> <span>Voltar</span></button>
+        <button class="btn-pill" id="watch-back-btn"><i class="fas fa-arrow-left"></i> Voltar</button>
         <div class="watch-crumb" id="watch-crumb">Carregando...</div>
         <div class="watch-top-acts">
           <span class="cert-pill" id="watch-cert-pill" style="display:none;">L</span>
@@ -269,15 +263,15 @@
       <!-- INFORMAÇÕES + ELENCO -->
       <div class="watch-info-card" id="watch-info-card">
         <div class="watch-info-main">
-          <img class="watch-poster" id="watch-poster" src="" alt="Pôster">
+          <img class="watch-poster" id="watch-poster" src="" alt="">
           <div class="watch-info-body">
             <h1 class="watch-title" id="watch-title">Título</h1>
             <div class="watch-meta" id="watch-meta"></div>
             <p class="watch-plot" id="watch-plot">Sinopse...</p>
             <div class="watch-credits" id="watch-credits"></div>
-            <div class="watch-actions-bar">
-              <button class="btn-hp-watch" id="watch-play-now-btn"><i class="fas fa-play"></i> Carregar Vídeo</button>
-              <button class="btn-hs-watch" id="watch-trailer-btn"><i class="fab fa-youtube"></i> Ver Trailer</button>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-pill" id="watch-play-now-btn"><i class="fas fa-play"></i> Carregar Vídeo</button>
+              <button class="btn-pill" id="watch-trailer-btn"><i class="fab fa-youtube"></i> Ver Trailer</button>
             </div>
           </div>
         </div>
@@ -307,17 +301,6 @@
           <span class="sources-tip" id="sources-mode-tip">No Cinema - Compartilhado apenas o Anfitrião altera a fonte.</span>
         </div>
         <div class="source-categories" id="source-categories"></div>
-      </div>
-
-      <!-- TÍTULOS SEMELHANTES REAIS & RELACIONADOS (NOVO & INTELIGENTE) -->
-      <div class="watch-similar-card" id="watch-similar-card">
-        <div class="sources-head">
-          <h3><i class="fas fa-clone" style="color:var(--acc)"></i> Títulos Semelhantes</h3>
-          <span class="sources-tip" id="similar-count-tip">Baseado na mesma saga e gênero</span>
-        </div>
-        <div class="c-wrap">
-          <div class="c-row" id="watch-similar-grid"></div>
-        </div>
       </div>
 
       <!-- COMENTÁRIOS -->
@@ -350,7 +333,7 @@
     <button class="scroll-top-btn" id="scroll-top-btn" title="Voltar ao topo" style="display:none;"><i class="fas fa-arrow-up"></i></button>
     <button class="floating-coffee-btn" id="floating-coffee-btn" title="Apoie o Flow Movies (Pix)"><i class="fas fa-mug-hot"></i></button>
 
-    <!-- DOCK INFERIOR FLUTUANTE LIQUID GLASS -->
+    <!-- DOCK INFERIOR FLUTUANTE LIQUID GLASS (4 ITENS IGUAL À FOTO) -->
     <nav class="b-nav" id="bottom-dock">
       <button class="active" data-dock="home"><i class="fas fa-home"></i><span>Início</span></button>
       <button data-dock="search"><i class="fas fa-search"></i><span>Buscar</span></button>
@@ -673,186 +656,5 @@
   <script type="module" src="fb.js"></script>
   <script src="main.js"></script>
   <script src="app.js"></script>
-  <script src="mobile.js"></script>
-
-  <!-- MOTOR DE RECOMENDAÇÃO INTELIGENTE (TÍTULOS SEMELHANTES REAIS) -->
-  <script>
-    (function () {
-      const franchiseMap = [
-        { test: /aranha|spider[- ]?man/i, search: "Spider-Man", fallback: ["tt10872600", "tt9362722", "tt6320628", "tt0145487", "tt2250912"] },
-        { test: /batman|dark knight|coringa|joker/i, search: "Batman", fallback: ["tt1877830", "tt0468569", "tt7286456", "tt1345836"] },
-        { test: /vingadores|avengers|iron man|capitão américa|thor/i, search: "Avengers", fallback: ["tt4154796", "tt4154756", "tt0848228", "tt2395427"] },
-        { test: /deadpool|wolverine|x-men/i, search: "Deadpool", fallback: ["tt6263850", "tt5463162", "tt1431045"] },
-        { test: /harry potter|animais fantásticos|fantastic beasts/i, search: "Harry Potter", fallback: ["tt0241527", "tt0295297", "tt0304141", "tt3183660"] },
-        { test: /star wars|mandalorian|guerra nas estrelas/i, search: "Star Wars", fallback: ["tt0076759", "tt2527338", "tt8111088"] },
-        { test: /velozes|fast & furious|furiosos/i, search: "Fast & Furious", fallback: ["tt5433138", "tt4630562", "tt10137520"] },
-        { test: /senhor dos anéis|lord of the rings|hobbit/i, search: "Lord of the Rings", fallback: ["tt0120737", "tt0167260", "tt0903624"] },
-        { test: /naruto|boruto/i, search: "Naruto", fallback: ["tt0409591", "tt0988824", "tt6342474"] },
-        { test: /dragon ball/i, search: "Dragon Ball", fallback: ["tt8242984", "tt15410940", "tt0281436"] },
-        { test: /one piece/i, search: "One Piece", fallback: ["tt0388629", "tt11737520", "tt16183464"] },
-        { test: /shrek|gato de botas/i, search: "Shrek", fallback: ["tt0126029", "tt0298148", "tt3915174"] },
-        { test: /divertida mente|inside out|soul|elementos/i, search: "Inside Out", fallback: ["tt2096673", "tt14539740", "tt2948356"] },
-        { test: /john wick/i, search: "John Wick", fallback: ["tt2911666", "tt4425200", "tt6146586", "tt10366206"] },
-        { test: /invocação do mal|conjuring|annabelle|insidious/i, search: "The Conjuring", fallback: ["tt1457767", "tt3065204", "tt3322940"] },
-        { test: /pânico|scream/i, search: "Scream", fallback: ["tt0117570", "tt11245972", "tt17663992"] },
-        { test: /toy story/i, search: "Toy Story", fallback: ["tt0114709", "tt0435761", "tt1979376"] },
-        { test: /duna|dune/i, search: "Dune", fallback: ["tt1160419", "tt15239678"] },
-        { test: /transformers/i, search: "Transformers", fallback: ["tt0418279", "tt5090568", "tt7097896"] },
-        { test: /jogos vorazes|hunger games/i, search: "The Hunger Games", fallback: ["tt1392170", "tt1951264", "tt10545296"] }
-      ];
-
-      const simCache = new Map();
-      let lastLoadedTitle = "";
-
-      async function fetchSimilarFromCinemeta(searchTerm, type = "movie") {
-        const cacheKey = `${type}:${searchTerm}`;
-        if (simCache.has(cacheKey)) return simCache.get(cacheKey);
-        try {
-          const res = await fetch(`https://v3-cinemeta.strem.io/catalog/${type}/top/search=${encodeURIComponent(searchTerm)}.json`);
-          if (!res.ok) throw new Error("Falha na busca");
-          const data = await res.json();
-          const metas = (data && data.metas) ? data.metas : [];
-          simCache.set(cacheKey, metas);
-          return metas;
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function renderSimilarCards(items, currentName) {
-        const grid = document.getElementById("watch-similar-grid");
-        const ttSim = document.querySelector(".tt-sim");
-        if (!grid && !ttSim) return;
-
-        const cleanCurrent = (currentName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-        const filtered = items.filter(it => {
-          if (!it || !it.poster) return false;
-          const cleanIt = (it.name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-          return cleanIt !== cleanCurrent;
-        }).slice(0, 14);
-
-        if (filtered.length === 0) {
-          const emptyHtml = `<div class="empty" style="padding:16px 8px;font-size:0.8rem;grid-column:1/-1;">Buscando mais títulos parecidos...</div>`;
-          if (grid) grid.innerHTML = emptyHtml;
-          return;
-        }
-
-        const buildCard = (it) => {
-          const card = document.createElement("div");
-          card.className = "card";
-          card.setAttribute("data-id", it.id || "");
-          card.tabIndex = 0;
-          card.innerHTML = `
-            <img src="${it.poster}" alt="${it.name || ''}" loading="lazy" onerror="this.src='icon-192.png'">
-            <div class="c-play"><span><i class="fas fa-play"></i></span></div>
-            <div class="c-ov">
-              <div class="c-tit">${it.name || 'Título'}</div>
-              <div class="c-sub">
-                <span>${it.year || ''}</span>
-                <span class="imdb-tag"><i class="fas fa-star" style="font-size:0.55rem;margin-right:2px;"></i>${it.imdbRating || 'HD'}</span>
-              </div>
-            </div>
-          `;
-          card.onclick = () => launchTitle(it);
-          return card;
-        };
-
-        if (grid) {
-          grid.innerHTML = "";
-          filtered.forEach(it => grid.appendChild(buildCard(it)));
-        }
-
-        if (ttSim) {
-          ttSim.innerHTML = "";
-          filtered.slice(0, 6).forEach(it => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.innerHTML = `<img src="${it.poster}" alt="${it.name || ''}" loading="lazy">`;
-            btn.onclick = () => launchTitle(it);
-            ttSim.appendChild(btn);
-          });
-        }
-      }
-
-      function launchTitle(item) {
-        if (!item) return;
-        const domCard = document.querySelector(`.card[data-id="${item.id}"]`);
-        if (domCard) {
-          domCard.click();
-          return;
-        }
-        if (typeof window.openTitle === "function") { window.openTitle(item); return; }
-        if (typeof window.openWatch === "function") { window.openWatch(item); return; }
-        if (typeof window.loadTitle === "function") { window.loadTitle(item); return; }
-        if (typeof window.loadWatch === "function") { window.loadWatch(item); return; }
-
-        const sIn = document.getElementById("s-in");
-        if (sIn && typeof window.doSearch === "function") {
-          sIn.value = item.name;
-          window.doSearch(item.name);
-          const watchView = document.getElementById("watch-view");
-          if (watchView) watchView.style.display = "none";
-          const browse = document.getElementById("browse-view");
-          if (browse) browse.style.display = "block";
-        }
-      }
-
-      async function updateSimilarForCurrentTitle() {
-        const titleEl = document.getElementById("watch-title");
-        if (!titleEl) return;
-        const rawTitle = (titleEl.textContent || "").trim();
-        if (!rawTitle || rawTitle === "Título" || rawTitle === lastLoadedTitle) return;
-
-        lastLoadedTitle = rawTitle;
-        let query = "";
-        let type = "movie";
-
-        for (const entry of franchiseMap) {
-          if (entry.test.test(rawTitle)) {
-            query = entry.search;
-            break;
-          }
-        }
-
-        if (!query) {
-          const parts = rawTitle.split(/[:\-\–]/)[0].trim();
-          query = parts.length > 2 ? parts : rawTitle;
-        }
-
-        const tip = document.getElementById("similar-count-tip");
-        if (tip) tip.textContent = `Títulos relacionados a "${query}"`;
-
-        let results = await fetchSimilarFromCinemeta(query, type);
-        if ((!results || results.length < 3) && type === "movie") {
-          const seriesResults = await fetchSimilarFromCinemeta(query, "series");
-          results = (results || []).concat(seriesResults || []);
-        }
-
-        renderSimilarCards(results, rawTitle);
-      }
-
-      const observer = new MutationObserver(() => {
-        const watchView = document.getElementById("watch-view");
-        if (watchView && watchView.style.display !== "none") {
-          updateSimilarForCurrentTitle();
-        }
-      });
-
-      window.addEventListener("DOMContentLoaded", () => {
-        const watchTitle = document.getElementById("watch-title");
-        const watchView = document.getElementById("watch-view");
-        if (watchTitle) observer.observe(watchTitle, { childList: true, characterData: true, subtree: true });
-        if (watchView) observer.observe(watchView, { attributes: true, attributeFilter: ["style", "class"] });
-
-        const skipBtn = document.getElementById("skip-intro");
-        if (skipBtn) {
-          skipBtn.addEventListener("click", () => {
-            const intro = document.getElementById("intro");
-            if (intro) intro.classList.add("hide");
-          });
-        }
-      });
-    })();
-  </script>
 </body>
 </html>

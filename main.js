@@ -724,7 +724,7 @@ function paintHero(i, idx) {
       </div>
     </div>`;
   sl.querySelector('#hp').onclick = () => openWatchView(i, true);
-  sl.querySelector('#hd').onclick = () => openTitle(i);
+  sl.querySelector('#hd').onclick = () => openWatchView(i, false);
   sl.querySelector('#hl').onclick = (e) => {
     const a = togList('watchlist', i);
     e.currentTarget.classList.toggle('active', a);
@@ -943,8 +943,8 @@ function mkCard(i) {
       if (m.rating && !i.rating) i.rating = m.rating;
     });
   }
-  c.onclick = (e) => { if (!e.target.closest('.fav-b')) openTitle(i); };
-  c.onkeydown = (e) => { if (e.key === 'Enter') openTitle(i); };
+  c.onclick = (e) => { if (!e.target.closest('.fav-b')) openWatchView(i, true); };
+  c.onkeydown = (e) => { if (e.key === 'Enter') openWatchView(i, true); };
   c.querySelector('.fav-b').onclick = (e) => {
     e.stopPropagation();
     const a = togList('favorites', i);
