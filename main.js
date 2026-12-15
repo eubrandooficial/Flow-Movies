@@ -723,8 +723,8 @@ function paintHero(i, idx) {
         <div class="h-dots">${hItems.map((_, n) => `<button class="${n === idx ? 'active' : ''}" data-i="${n}"></button>`).join('')}</div>
       </div>
     </div>`;
-  sl.querySelector('#hp').onclick = () => openWatchView(i, true);
-  sl.querySelector('#hd').onclick = () => openWatchView(i, false);
+  sl.querySelector('#hp').onclick = () => openWatchView({ ...i }, true);
+  sl.querySelector('#hd').onclick = () => openWatchView({ ...i }, false);
   sl.querySelector('#hl').onclick = (e) => {
     const a = togList('watchlist', i);
     e.currentTarget.classList.toggle('active', a);
@@ -880,8 +880,8 @@ function mkCWCard(i) {
   if (i.type !== 'anime' && i.imdbId && !i.backdrop) {
     fMeta(i.imdbId, i.type).then((m) => { if (m?.backdrop) { im.src = m.backdrop; i.backdrop = m.backdrop; } });
   }
-  c.onclick = (e) => { if (!e.target.closest('.cw-del-b')) openWatchView(i, true); };
-  c.onkeydown = (e) => { if (e.key === 'Enter') openWatchView(i, true); };
+  c.onclick = (e) => { if (!e.target.closest('.cw-del-b')) openWatchView({ ...i }, true); };
+  c.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWatchView({ ...i }, true); } };
   c.querySelector('.cw-del-b').onclick = (e) => { e.stopPropagation(); removeCW(i); c.remove(); toast('Removido de Continuar Assistindo.'); };
   return c;
 }
@@ -917,37 +917,47 @@ function renderGrid(its, c, tit, isSubArea = false) {
 }
 
 function mkCard(i) {
+  const itemCopy = { ...i };
   const c = document.createElement('div'); c.className = 'card'; c.tabIndex = 0;
-  const fav = curP() ? inList(curP().favorites, i) : false;
-  const cert = parseCert(i.certification);
-  const badge = i.likesCount ? `${i.likesCount} curtidas` : i.type === 'anime' ? 'Anime' : i.type === 'series' ? 'Série' : '';
+  const fav = curP() ? inList(curP().favorites, itemCopy) : false;
+  const cert = parseCert(itemCopy.certification);
+  const badge = itemCopy.likesCount ? `${itemCopy.likesCount} curtidas` : itemCopy.type === 'anime' ? 'Anime' : itemCopy.type === 'series' ? 'Série' : '';
 
   c.innerHTML = `
-    <img src="${esc(i.poster || PH)}" alt="${esc(i.title)}" loading="lazy">
-    ${badge ? `<span class="c-badge ${i.type === 'anime' ? 'ani' : ''}">${esc(badge)}</span>` : ''}
-    <button class="fav-b ${fav ? 'active' : ''}" title="Favoritar"><i class="fas fa-heart"></i></button>
+    <img src="${esc(itemCopy.poster || PH)}" alt="${esc(itemCopy.title)}" loading="lazy">
+    ${badge ? `<span class="c-badge ${itemCopy.type === 'anime' ? 'ani' : ''}">${esc(badge)}</span>` : ''}
+    <button class="fav-b ${fav ? 'active' : ''}" type="button" title="Favoritar"><i class="fas fa-heart"></i></button>
     <div class="c-play"><span><i class="fas fa-play"></i></span></div>
     <div class="c-ov">
-      <div class="c-tit">${esc(i.title)}</div>
-      <div class="c-sub"><span>${esc(i.year)}</span><span style="display:inline-flex;align-items:center;gap:5px;">${cert ? `<span class="cert-badge ${cert.cls}">${cert.code}</span>` : ''}${i.rating ? `<span class="rating-mini" style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(i.rating)}</span>` : ''}</span></div>
+      <div class="c-tit">${esc(itemCopy.title)}</div>
+      <div class="c-sub"><span>${esc(itemCopy.year)}</span><span style="display:inline-flex;align-items:center;gap:5px;">${cert ? `<span class="cert-badge ${cert.cls}">${cert.code}</span>` : ''}${itemCopy.rating ? `<span class="rating-mini" style="color:#fbbf24"><i class="fas fa-star"></i> ${esc(itemCopy.rating)}</span>` : ''}</span></div>
     </div>`;
 
   const im = c.querySelector('img'); im.onerror = () => { im.src = PH; };
-  if (i.type !== 'anime' && i.imdbId && (!i.poster || !i.overview)) {
-    fMeta(i.imdbId, i.type).then((m) => {
+  if (itemCopy.type !== 'anime' && itemCopy.imdbId && (!itemCopy.poster || !itemCopy.overview)) {
+    fMeta(itemCopy.imdbId, itemCopy.type).then((m) => {
       if (!m) return;
-      if (m.poster) { im.src = m.poster; i.poster = m.poster; }
-      if (m.backdrop) i.backdrop = m.backdrop;
-      if (m.logo) i.logo = m.logo;
-      if (m.overview) i.overview = m.overview;
-      if (m.rating && !i.rating) i.rating = m.rating;
+      if (m.poster) { im.src = m.poster; itemCopy.poster = m.poster; }
+      if (m.backdrop) itemCopy.backdrop = m.backdrop;
+      if (m.logo) itemCopy.logo = m.logo;
+      if (m.overview) itemCopy.overview = m.overview;
+      if (m.rating && !itemCopy.rating) itemCopy.rating = m.rating;
     });
   }
-  c.onclick = (e) => { if (!e.target.closest('.fav-b')) openWatchView(i, true); };
-  c.onkeydown = (e) => { if (e.key === 'Enter') openWatchView(i, true); };
+
+  const handleOpen = (e) => {
+    if (e.target.closest('.fav-b')) return;
+    e.preventDefault();
+    openWatchView({ ...itemCopy }, true);
+  };
+  c.onclick = handleOpen;
+  c.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') handleOpen(e);
+  };
+
   c.querySelector('.fav-b').onclick = (e) => {
     e.stopPropagation();
-    const a = togList('favorites', i);
+    const a = togList('favorites', itemCopy);
     e.currentTarget.classList.toggle('active', a);
     toast(a ? 'Favoritado!' : 'Removido.');
     if (curDock === 'library') renderLibraryTab(curLibTab);
