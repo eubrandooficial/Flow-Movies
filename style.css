@@ -865,3 +865,20 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
   html:not(.tv-mode) #search-close-btn i { font-size: 1rem; }
   html:not(.tv-mode) :is(.s-box, .s-box-lg) { border-radius: 30px 30px 0 0; -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); padding-bottom: calc(env(safe-area-inset-bottom) + 18px); }
 }
+
+/* DNS PRIVADA */
+.dns-open-btn { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px; text-align: left; background: var(--surf); color: var(--txt); border: 1px solid var(--bdr-hi); border-radius: 12px; font-family: inherit; cursor: pointer; }
+.dns-open-btn:hover { border-color: var(--acc); }
+.dns-open-btn div { flex: 1; }
+.dns-open-btn b { display: block; font-size: 0.84rem; }
+.dns-open-btn small, .dns-info small { display: block; font-size: 0.72rem; color: var(--mut); }
+.dns-open-btn > i:first-child { color: var(--acc); font-size: 1.1rem; }
+.dns-steps { padding-left: 20px; font-size: 0.82rem; line-height: 1.7; }
+.dns-note { font-size: 0.74rem; color: var(--mut); line-height: 1.5; margin-top: 10px; }
+.dns-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 10px 12px; background: var(--surf); border: 1px solid var(--bdr); border-radius: 12px; }
+.dns-info { min-width: 0; }
+.dns-info b { font-size: 0.82rem; }
+.dns-info code { display: block; margin-top: 4px; font-size: 0.8rem; word-break: break-all; user-select: all; }
+.dns-copy { flex-shrink: 0; padding: 8px 12px; border: none; border-radius: 9px; background: var(--acc); color: var(--acc-txt); font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+.dns-thanks { margin-top: 14px; padding: 12px; border: 1px solid var(--bdr-hi); border-radius: 12px; font-size: 0.8rem; line-height: 1.5; }
+.dns-thanks i { color: var(--acc); margin-right: 4px; }
