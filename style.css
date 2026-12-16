@@ -763,109 +763,6 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
   .t10 .card { flex: 0 0 116px; }
   .t10-n { font-size: 4.3rem; }
 }
-/* =========================================================
-   MOBILE LIQUID GLASS (só celular; Modo TV e desktop intactos)
-========================================================= */
-@media (max-width: 680px) {
-  html:not(.tv-mode) {
-    --lg-fill: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 55%, rgba(255,255,255,.09));
-    --lg-edge: rgba(255,255,255,.16);
-    --lg-shine: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08);
-    --lg-blur: blur(24px) saturate(180%);
-    --lg-on: rgba(255,255,255,.18);
-    -webkit-tap-highlight-color: transparent;
-  }
-  html[data-theme="light"]:not(.tv-mode) {
-    --lg-fill: linear-gradient(160deg, rgba(255,255,255,.82), rgba(255,255,255,.55));
-    --lg-edge: rgba(15,23,42,.1);
-    --lg-shine: inset 0 1px 0 #fff;
-    --lg-on: rgba(15,23,42,.09);
-  }
-
-  /* vidro: uma receita só para todos os controles */
-  html:not(.tv-mode) :is(.mode-switch, #main-header .ic-btn, .cat-tab, .btn-hs, .btn-h-circle, .lib-pill, .hub-tile, .hub-card, .s-bar input, .virtual-kb, #watch-view .btn-pill, #watch-view .btn-ic) {
-    background: var(--lg-fill);
-    border: 1px solid var(--lg-edge);
-    box-shadow: var(--lg-shine);
-    -webkit-backdrop-filter: var(--lg-blur);
-    backdrop-filter: var(--lg-blur);
-  }
-
-  /* cabeçalho leve */
-  html:not(.tv-mode) #main-header { height: auto; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; }
-  html:not(.tv-mode) #main-header.scrolled {
-    background: linear-gradient(to bottom, var(--bg) 25%, transparent);
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-  }
-  html:not(.tv-mode) #main-header :is(.xmas-chip, #coop-header-btn) { display: none; }
-  html:not(.tv-mode) .brand-spaced { font-size: .74rem; letter-spacing: .14em; white-space: nowrap; }
-  html:not(.tv-mode) .mode-btn { padding: 7px 12px; }
-  html:not(.tv-mode) .mode-btn.active { background: var(--lg-on); color: var(--txt); box-shadow: var(--lg-shine); }
-  html:not(.tv-mode) .cur-av { width: 34px; height: 34px; border-width: 1px; }
-
-  /* destaque alto e centralizado */
-  html:not(.tv-mode) .hero { min-height: 72svh; max-height: none; }
-  html:not(.tv-mode) .hero-scrim { background: linear-gradient(to top, var(--bg) 2%, rgba(0,0,0,.55) 30%, transparent 62%, rgba(0,0,0,.45)); }
-  html:not(.tv-mode) .hero-in { padding: 90px 20px 8px; text-align: center; }
-  html:not(.tv-mode) .hero-logo-img { margin: 0 auto 10px; max-height: 110px; }
-  html:not(.tv-mode) .h-title { font-size: 2rem; letter-spacing: -.03em; margin-bottom: 10px; }
-  html:not(.tv-mode) .hero-pills { justify-content: center; gap: 14px; margin-bottom: 16px; }
-  html:not(.tv-mode) .h-pill { background: none; border: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--txt2); font-weight: 600; }
-  html:not(.tv-mode) .h-btns { justify-content: center; margin-bottom: 14px; }
-  html:not(.tv-mode) .btn-hp { flex: 0 1 180px; height: 48px; }
-  html:not(.tv-mode) .btn-hs { flex: 0 0 auto; height: 48px; padding: 0 18px; }
-  html:not(.tv-mode) .btn-h-circle { width: 48px; height: 48px; }
-  html[data-theme="light"]:not(.tv-mode) .hero :is(.btn-hs, .btn-h-circle:not(.active)) { color: var(--txt); }
-
-  /* filtros em cápsulas */
-  html:not(.tv-mode) .cat-tabs-strip { gap: 8px; padding: 10px 16px 6px; }
-  html:not(.tv-mode) .cat-tab { padding: 8px 16px; border-radius: 99px; font-size: .8rem; }
-  html:not(.tv-mode) .cat-tab.active { background: var(--txt); color: var(--bg); border-color: transparent; }
-  html:not(.tv-mode) .cat-tab.active::after { display: none; }
-
-  /* fileiras e pôsteres limpos */
-  html:not(.tv-mode) #main { padding: 0 16px 24px; }
-  html:not(.tv-mode) .sec-bar-accent { display: none; }
-  html:not(.tv-mode) .sec-head-bar { margin: 24px 0 10px; }
-  html:not(.tv-mode) :is(.sec-head-bar h2, .sec-t) { font-size: 1.15rem; letter-spacing: -.025em; }
-  html:not(.tv-mode) :is(.c-row, .cw-row) { gap: 10px; margin: 0 -16px; padding: 2px 16px 8px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
-  html:not(.tv-mode) :is(.c-row > *, .cw-card) { scroll-snap-align: start; }
-  html:not(.tv-mode) .c-row .card { flex: 0 0 29vw; }
-  html:not(.tv-mode) .t10 .card { flex: 0 0 27vw; }
-  html:not(.tv-mode) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  html:not(.tv-mode) .card { box-shadow: none; border-color: var(--lg-edge); }
-  html:not(.tv-mode) .card:active, html:not(.tv-mode) .cw-card:active { transform: scale(.96); }
-  html:not(.tv-mode) .card:hover .c-play { opacity: 0; }
-  html:not(.tv-mode) .c-badge { display: none; }
-  html:not(.tv-mode) .c-ov { padding: 26px 7px 7px; }
-  html:not(.tv-mode) .c-tit { font-size: .7rem; }
-  html:not(.tv-mode) .c-sub { display: none; }
-  html:not(.tv-mode) .cw-card { flex: 0 0 68vw; }
-  html:not(.tv-mode) .cw-thumb-wrap { aspect-ratio: 16/9; box-shadow: none; }
-
-  /* dock flutuante */
-  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav {
-    bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(calc(100% - 48px), 360px); height: 62px; padding: 5px;
-    background: var(--lg-fill); border-color: var(--lg-edge);
-    box-shadow: var(--lg-shine), 0 12px 32px rgba(0,0,0,.45);
-    -webkit-backdrop-filter: blur(20px) saturate(200%); backdrop-filter: blur(20px) saturate(200%);
-  }
-  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav button { font-size: .62rem; }
-  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav button.active { background: var(--lg-on); color: var(--txt); box-shadow: var(--lg-shine); }
-  html:not(.tv-mode) .floating-coffee-btn, html:not(.tv-mode) .scroll-top-btn { display: none; }
-
-  /* biblioteca, perfil, busca e janelas */
-  html:not(.tv-mode) :is(.page-view, .search-overlay) { padding: calc(env(safe-area-inset-top) + 72px) 16px 110px; }
-  html:not(.tv-mode) .lib-pill.active { background: var(--txt); color: var(--bg); }
-  html:not(.tv-mode) .hub-card { padding: 16px; border-radius: 28px; }
-  html:not(.tv-mode) .hub-actions-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  html:not(.tv-mode) .hub-tile { border-radius: 20px; min-width: 0; overflow-wrap: anywhere; }
-  html:not(.tv-mode) .s-bar input { border-radius: 99px; font-size: 16px; }
-  html:not(.tv-mode) #search-close-btn { font-size: 0; }
-  html:not(.tv-mode) #search-close-btn i { font-size: 1rem; }
-  html:not(.tv-mode) :is(.s-box, .s-box-lg) { border-radius: 30px 30px 0 0; -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); padding-bottom: calc(env(safe-area-inset-bottom) + 18px); }
-}
-
 /* DNS PRIVADA */
 .dns-open-btn { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px; text-align: left; background: var(--surf); color: var(--txt); border: 1px solid var(--bdr-hi); border-radius: 12px; font-family: inherit; cursor: pointer; }
 .dns-open-btn:hover { border-color: var(--acc); }
@@ -882,3 +779,218 @@ html[data-palette="mono"] .tgl:checked::after, html[data-palette="gold"] .tgl:ch
 .dns-copy { flex-shrink: 0; padding: 8px 12px; border: none; border-radius: 9px; background: var(--acc); color: var(--acc-txt); font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
 .dns-thanks { margin-top: 14px; padding: 12px; border: 1px solid var(--bdr-hi); border-radius: 12px; font-size: 0.8rem; line-height: 1.5; }
 .dns-thanks i { color: var(--acc); margin-right: 4px; }
+
+/* =========================================================
+   MOBILE LIQUID GLASS (só celular; Modo TV e desktop intactos)
+========================================================= */
+@media (max-width: 680px) {
+  html:not(.tv-mode) {
+    --lg-fill: linear-gradient(165deg, rgba(255,255,255,.13), rgba(255,255,255,.055) 45%, rgba(255,255,255,.085));
+    --lg-float: linear-gradient(165deg, rgba(58,58,70,.66), rgba(24,24,32,.54));
+    --lg-sheet: linear-gradient(180deg, rgba(36,36,46,.86), rgba(14,14,20,.92));
+    --lg-edge: rgba(255,255,255,.13);
+    --lg-shine: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.05);
+    --lg-blur: blur(24px) saturate(180%);
+    --lg-on: rgba(255,255,255,.17);
+    --lg-tint: color-mix(in srgb, var(--acc) 16%, transparent);
+  }
+  html[data-theme="light"]:not(.tv-mode) {
+    --lg-fill: linear-gradient(165deg, rgba(255,255,255,.88), rgba(255,255,255,.62));
+    --lg-float: linear-gradient(165deg, rgba(255,255,255,.82), rgba(255,255,255,.62));
+    --lg-sheet: linear-gradient(180deg, rgba(250,251,254,.92), rgba(241,243,248,.96));
+    --lg-edge: rgba(15,23,42,.09);
+    --lg-shine: inset 0 1px 0 #fff;
+    --lg-on: rgba(15,23,42,.09);
+  }
+
+  /* luz ambiente: dá ao vidro algo para refletir no fundo preto */
+  html:not(.tv-mode):not([data-theme="glass"]) body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(90% 45% at 0% 8%, var(--lg-tint), transparent 70%),
+      radial-gradient(80% 45% at 100% 55%, rgba(99,102,241,.13), transparent 70%),
+      radial-gradient(90% 40% at 20% 100%, rgba(56,189,248,.09), transparent 70%);
+  }
+  html:not(.tv-mode) .orb { animation: none; filter: blur(70px); }
+
+  html:not(.tv-mode) body { overscroll-behavior-y: none; }
+  html:not(.tv-mode) button, html:not(.tv-mode) .card, html:not(.tv-mode) .cw-card { touch-action: manipulation; }
+
+  /* vidro estático (sem desfoque, para rolar liso) */
+  html:not(.tv-mode) :is(.cat-tab, .lib-pill, .hub-card, .watch-info-card, .watch-episodes-card, .watch-sources-card, .watch-comments-card, .coop-room-card, .src-cat-block, .sw-row, .dns-item, .dns-open-btn, .cl-item, .ep, .comment-item, .account-box, .coffee-settings-card, .pix-box) {
+    background: var(--lg-fill); border-color: var(--lg-edge); box-shadow: var(--lg-shine);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  /* vidro com desfoque real: só no que flutua sobre imagem */
+  html:not(.tv-mode) :is(.mode-switch, #main-header .ic-btn, .btn-hs, .btn-h-circle, .s-bar input, .virtual-kb, #watch-view .btn-pill, #watch-view .btn-ic) {
+    background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-shine);
+    -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  }
+
+  /* resposta ao toque */
+  html:not(.tv-mode) :is(button, .hub-tile, .ep, .cast-item) { transition: transform .16s var(--ease), background-color .2s; }
+  html:not(.tv-mode) :is(.ic-btn, .btn-pill, .btn-ic, .btn-hp, .btn-hs, .btn-h-circle, .cat-tab, .lib-pill, .hub-tile, .uc-btn, .src-btn, .dns-copy, .dns-open-btn, .ep):active { transform: scale(.95); }
+  html:not(.tv-mode) :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  /* cabeçalho */
+  html:not(.tv-mode) #main-header { height: auto; padding: calc(env(safe-area-inset-top) + 10px) 14px 14px; }
+  html:not(.tv-mode) #main-header.scrolled {
+    background: linear-gradient(to bottom, var(--bg) 40%, transparent);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  html:not(.tv-mode) #main-header :is(.xmas-chip, #coop-header-btn) { display: none; }
+  html:not(.tv-mode) .brand-spaced { font-size: .74rem; letter-spacing: .14em; }
+  html:not(.tv-mode) .mode-switch { padding: 3px; }
+  html:not(.tv-mode) .mode-btn { padding: 9px 13px; font-size: .72rem; }
+  html:not(.tv-mode) .mode-btn.active { background: var(--lg-on); color: var(--txt); box-shadow: var(--lg-shine); }
+  html:not(.tv-mode) .cur-av { width: 40px; height: 40px; border-width: 1px; }
+  html:not(.tv-mode) .p-top .ic-btn { width: 42px; height: 42px; }
+
+  /* destaque */
+  html:not(.tv-mode) .hero { min-height: 72svh; max-height: none; }
+  html:not(.tv-mode) .hero-scrim { background: linear-gradient(to top, var(--bg) 1%, rgba(0,0,0,.55) 30%, transparent 62%, rgba(0,0,0,.45)); }
+  html:not(.tv-mode) .hero-in { padding: 90px 16px 8px; text-align: center; }
+  html:not(.tv-mode) .hero-logo-img { margin: 0 auto 10px; max-height: 110px; }
+  html:not(.tv-mode) .h-title { font-size: 2rem; letter-spacing: -.03em; margin-bottom: 10px; }
+  html:not(.tv-mode) .hero-pills { justify-content: center; gap: 6px 14px; margin-bottom: 16px; }
+  html:not(.tv-mode) .h-pill { background: none; border: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--txt2); font-weight: 600; }
+  html:not(.tv-mode) .h-btns { justify-content: center; gap: 8px; margin-bottom: 14px; }
+  html:not(.tv-mode) .btn-hp { flex: 1 1 0; max-width: 200px; height: 50px; }
+  html:not(.tv-mode) .btn-hs { flex: 0 0 auto; height: 50px; padding: 0 18px; }
+  html:not(.tv-mode) .btn-h-circle { width: 50px; height: 50px; }
+  html:not(.tv-mode) .btn-h-circle.active { background: var(--acc); color: var(--acc-txt); }
+  html[data-theme="light"]:not(.tv-mode) .hero :is(.btn-hs, .btn-h-circle:not(.active)) { color: var(--txt); }
+
+  /* filtros em cápsulas */
+  html:not(.tv-mode) .cat-tabs-strip { gap: 8px; padding: 12px 16px 4px; }
+  html:not(.tv-mode) .cat-tab { padding: 10px 17px; border: 1px solid var(--lg-edge); border-radius: 99px; font-size: .8rem; }
+  html:not(.tv-mode) .cat-tab.active { background: var(--txt); color: var(--bg); border-color: transparent; }
+  html:not(.tv-mode) .cat-tab.active::after { display: none; }
+  html:not(.tv-mode) .genre-pill { padding: 9px 15px; }
+
+  /* fileiras e pôsteres */
+  html:not(.tv-mode) #main { padding: 0 16px 24px; }
+  html:not(.tv-mode) .sec-bar-accent { display: none; }
+  html:not(.tv-mode) .sec-head-bar { margin: 24px 0 10px; }
+  html:not(.tv-mode) :is(.sec-head-bar h2, .sec-t) { font-size: 1.15rem; letter-spacing: -.025em; }
+  html:not(.tv-mode) :is(.c-row, .cw-row) { gap: 10px; margin: 0 -16px; padding: 2px 16px 8px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+  html:not(.tv-mode) :is(.c-row > *, .cw-card) { scroll-snap-align: start; }
+  html:not(.tv-mode) .c-row .card { flex: 0 0 29vw; }
+  html:not(.tv-mode) .t10 .card { flex: 0 0 27vw; }
+  html:not(.tv-mode) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  html:not(.tv-mode) .card { box-shadow: none; border-color: var(--lg-edge); }
+  html:not(.tv-mode) .card:active, html:not(.tv-mode) .cw-card:active { transform: scale(.96); }
+  html:not(.tv-mode) .card:hover .c-play { opacity: 0; }
+  html:not(.tv-mode) .c-badge { display: none; }
+  html:not(.tv-mode) .c-ov { padding: 26px 7px 7px; }
+  html:not(.tv-mode) .c-tit { font-size: .72rem; }
+  html:not(.tv-mode) .c-sub { display: none; }
+  html:not(.tv-mode) .fav-b { width: 32px; height: 32px; }
+  html:not(.tv-mode) .cw-card { flex: 0 0 68vw; }
+  html:not(.tv-mode) .cw-thumb-wrap { aspect-ratio: 16/9; box-shadow: none; }
+  html:not(.tv-mode) .cw-del-b { width: 32px; height: 32px; }
+
+  /* dock flutuante */
+  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav {
+    bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(calc(100% - 32px), 380px); height: 66px; padding: 5px;
+    background: var(--lg-float); border-color: var(--lg-edge);
+    box-shadow: var(--lg-shine), 0 14px 36px rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(22px) saturate(200%); backdrop-filter: blur(22px) saturate(200%);
+  }
+  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav button { font-size: .64rem; }
+  html:not(.tv-mode):not([data-nav="fixed"]) .b-nav button.active { background: var(--lg-on); color: var(--txt); box-shadow: var(--lg-shine); }
+  html:not(.tv-mode) .floating-coffee-btn, html:not(.tv-mode) .scroll-top-btn { display: none; }
+  html:not(.tv-mode) .toast { bottom: calc(env(safe-area-inset-bottom) + 90px); }
+
+  /* biblioteca e busca */
+  html:not(.tv-mode) :is(.page-view, .search-overlay) { padding: calc(env(safe-area-inset-top) + 74px) 16px 110px; }
+  html:not(.tv-mode) .lib-pill { padding: 10px 17px; }
+  html:not(.tv-mode) .lib-pill.active { background: var(--txt); color: var(--bg); }
+  html:not(.tv-mode) .s-bar input { border-radius: 99px; font-size: 16px; height: 46px; }
+  html:not(.tv-mode) #vk-toggle-btn { width: 44px; height: 44px; }
+  html:not(.tv-mode) #search-close-btn { font-size: 0; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  html:not(.tv-mode) #search-close-btn i { font-size: 1rem; }
+
+  /* central do perfil em lista agrupada */
+  html:not(.tv-mode) .hub-card { padding: 0; border: 0; background: none; box-shadow: none; }
+  html:not(.tv-mode) .hub-user { margin: 0 4px 16px; padding: 0; border: 0; }
+  html:not(.tv-mode) .hub-actions-grid { display: flex; flex-direction: column; gap: 0; border-radius: 22px; overflow: hidden; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-shine); }
+  html:not(.tv-mode) .hub-tile {
+    display: grid; grid-template-columns: 38px minmax(0, 1fr) 8px; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px;
+    align-items: center; padding: 13px 16px; background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  html:not(.tv-mode) .hub-tile + .hub-tile { border-top: 1px solid var(--lg-edge); }
+  html:not(.tv-mode) .hub-tile:hover { transform: none; }
+  html:not(.tv-mode) .hub-tile:active { transform: none; background: var(--lg-on); }
+  html:not(.tv-mode) .hub-tile i { grid-row: 1 / 3; width: 38px; height: 38px; margin: 0; border-radius: 11px; background: var(--lg-on); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  html:not(.tv-mode) .hub-tile :is(b, span) { grid-column: 2; overflow-wrap: anywhere; }
+  html:not(.tv-mode) .hub-tile::after { content: ""; grid-column: 3; grid-row: 1 / 3; width: 7px; height: 7px; border: solid var(--mut); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+
+  /* janelas em folha (bottom sheet) */
+  html:not(.tv-mode) .modal { padding: 0; align-items: flex-end !important; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  html:not(.tv-mode) :is(.s-box, .s-box-lg) {
+    margin: 0; max-width: 100% !important; max-height: 90vh; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 26px 16px calc(22px + env(safe-area-inset-bottom));
+    background: var(--lg-sheet); border: 0; border-top: 1px solid var(--lg-edge); border-radius: 30px 30px 0 0; box-shadow: var(--lg-shine);
+    -webkit-backdrop-filter: blur(34px) saturate(180%); backdrop-filter: blur(34px) saturate(180%);
+  }
+  html:not(.tv-mode) .s-box::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 99px; background: var(--mut); opacity: .45; }
+  /* botão fechar continua visível ao rolar */
+  html:not(.tv-mode) .x-btn { position: sticky; top: 0; float: right; margin: -10px -4px 0 10px; z-index: 5; width: 40px; height: 40px; background: var(--lg-float); border-color: var(--lg-edge); color: var(--txt); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); }
+  /* título fixo nas folhas longas, para o conteúdo não passar por baixo do fechar */
+  html:not(.tv-mode) :is(#set-mod, #dns-modal) h3 { position: sticky; top: -26px; z-index: 4; margin: -26px -16px 8px; padding: 26px 64px 14px 16px; background: var(--bg); border-bottom: 1px solid var(--lg-edge); }
+  html:not(.tv-mode) :is(#set-mod, #dns-modal) .s-box::before { z-index: 6; }
+  html:not(.tv-mode) .changelog-list { max-height: none; overflow: visible; }
+
+  /* controles de formulário */
+  html:not(.tv-mode) .set-tabs { flex-wrap: nowrap; gap: 2px; border-radius: 99px; background: var(--lg-fill); border-color: var(--lg-edge); }
+  html:not(.tv-mode) .set-tab { min-width: 0; padding: 11px 4px; border-radius: 99px; white-space: nowrap; }
+  html:not(.tv-mode) .set-tab i { display: none; }
+  html:not(.tv-mode) .set-tab.active { background: var(--txt); color: var(--bg); }
+  html:not(.tv-mode) .sw-row { min-height: 54px; border-radius: 16px; }
+  html:not(.tv-mode) :is(.f-in, .sel-inp) { font-size: 16px; border-color: var(--lg-edge); border-radius: 12px; }
+  html:not(.tv-mode) .f-in { padding: 12px; }
+  html:not(.tv-mode) .sel-inp { min-height: 38px; }
+  html:not(.tv-mode) .tgl { width: 50px; height: 30px; }
+  html:not(.tv-mode) .tgl::after { width: 24px; height: 24px; }
+  html:not(.tv-mode) .tgl:checked::after { transform: translateX(20px); }
+  html:not(.tv-mode) input[type="range"] { height: 32px; }
+  html:not(.tv-mode) .ed-acts button { min-height: 48px; border-radius: 99px; }
+  html:not(.tv-mode) :is(.t-opt, .pal-btn, .l-choice) { border-radius: 16px; min-height: 48px; }
+  html:not(.tv-mode) .t-grid { grid-template-columns: repeat(2, 1fr); }
+  html:not(.tv-mode) .palette-grid { grid-template-columns: repeat(2, 1fr); }
+  html:not(.tv-mode) .loader-choices { grid-template-columns: 1fr; }
+
+  /* DNS */
+  html:not(.tv-mode) .dns-open-btn, html:not(.tv-mode) .dns-item { border-radius: 18px; }
+  html:not(.tv-mode) .dns-copy { min-height: 44px; min-width: 84px; border-radius: 99px; }
+
+  /* player e detalhes */
+  html:not(.tv-mode) .watch-view { padding: calc(env(safe-area-inset-top) + 68px) 12px calc(30px + env(safe-area-inset-bottom)); }
+  html:not(.tv-mode) .btn-ic { width: 42px; height: 42px; }
+  html:not(.tv-mode) #watch-view .btn-pill { min-height: 42px; }
+  html:not(.tv-mode) .uc-btn { min-width: 44px; min-height: 44px; justify-content: center; border-radius: 14px; }
+  html:not(.tv-mode) .src-btn { min-height: 44px; border-radius: 14px; }
+  html:not(.tv-mode) :is(.watch-info-card, .watch-episodes-card, .watch-sources-card, .watch-comments-card) { border-radius: 24px; }
+  html:not(.tv-mode) .ep-list { grid-template-columns: 1fr; max-height: 420px; }
+  html:not(.tv-mode) .ep { border-radius: 16px; }
+  html:not(.tv-mode) .star-picker button { width: 34px; height: 40px; }
+}
+
+@media (max-width: 370px) {
+  html:not(.tv-mode) .brand-spaced { font-size: .64rem; letter-spacing: .08em; }
+  html:not(.tv-mode) .mode-btn { padding: 8px 9px; }
+  html:not(.tv-mode) .btn-hs { padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .xmas-snow, .xmas-chip { animation: none !important; }
+  .xmas-snow { display: none !important; }
+}
+/* legibilidade quando o desfoque não existe ou o usuário prefere menos transparência */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .s-box, .b-nav { background: var(--surf) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .s-box, .b-nav { background: var(--surf) !important; }
+}
