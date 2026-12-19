@@ -90,3 +90,65 @@
 @media (prefers-reduced-motion: reduce) {
   .hv, #tt, .tt-intro img, .tt-intro b, .card img, .cw-thumb-wrap img { animation: none !important; }
 }
+
+/* =========================================================
+   TEMA "MAN, O DOOMSDAY" — verde-armadura, aço escuro e ouro
+   (data-theme="doom"; carregado depois do style.css, então vence as paletas)
+========================================================= */
+.t-grid { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+
+html[data-theme="doom"] {
+  --bg: #030705; --bg2: #08100b; --surf: #0f1a13;
+  --txt: #e9f1ea; --txt2: #c7d6ca; --mut: #86a08f;
+  --bdr: rgba(120, 200, 150, 0.16); --bdr-hi: rgba(120, 200, 150, 0.42);
+  --red-bar: #c9a227;
+  --shd: 0 20px 50px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(160, 230, 190, 0.05);
+}
+/* a cor de destaque só é imposta na paleta padrão; as outras paletas continuam valendo */
+html[data-theme="doom"][data-palette="mono"] {
+  --acc: #3fbf6b; --acc-txt: #03140a; --glow: rgba(63, 191, 107, 0.38);
+}
+html[data-theme="doom"] body {
+  background:
+    radial-gradient(70% 38% at 50% -6%, rgba(63, 191, 107, 0.16), transparent 70%),
+    radial-gradient(60% 30% at 100% 100%, rgba(201, 162, 39, 0.07), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+html[data-theme="doom"] .brand-spaced {
+  background: linear-gradient(90deg, #d8f0df, #3fbf6b 55%, #c9a227);
+  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 0 8px rgba(63, 191, 107, 0.45));
+}
+html[data-theme="doom"] .sec-bar-accent { background: linear-gradient(to bottom, #e0bd45, #8a6d12); box-shadow: 0 0 10px rgba(201, 162, 39, 0.5); }
+html[data-theme="doom"] #main-header.scrolled { background: rgba(3, 7, 5, 0.88); border-bottom: 1px solid var(--bdr); }
+
+/* botões que eram brancos fixos passam a usar o verde */
+html[data-theme="doom"] .btn-hp { background: var(--acc); color: var(--acc-txt); box-shadow: 0 8px 26px var(--glow); }
+html[data-theme="doom"] .mode-btn.active,
+html[data-theme="doom"] .b-nav button.active { background: var(--acc); color: var(--acc-txt); box-shadow: 0 4px 18px var(--glow); }
+html[data-theme="doom"] .tt-play { background: var(--acc); color: var(--acc-txt); }
+html[data-theme="doom"] .hv-btns .hv-play { background: var(--acc); color: var(--acc-txt); border-color: var(--acc); }
+html[data-theme="doom"] .h-dots button.active { background: var(--acc); }
+html[data-theme="doom"] .cat-tab.active::after { background: var(--acc); box-shadow: 0 0 8px var(--glow); }
+
+/* bordas de metal e brilho verde nos cartões */
+html[data-theme="doom"] .card,
+html[data-theme="doom"] .cw-thumb-wrap { border-color: var(--bdr); }
+html[data-theme="doom"] .card:hover { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 14px 38px var(--glow); }
+html[data-theme="doom"] .watch-info-card,
+html[data-theme="doom"] .watch-episodes-card,
+html[data-theme="doom"] .watch-sources-card,
+html[data-theme="doom"] .watch-comments-card,
+html[data-theme="doom"] .hub-card,
+html[data-theme="doom"] .s-box { background: linear-gradient(180deg, #0b1610, var(--bg2)); border-color: var(--bdr-hi); }
+html[data-theme="doom"] .b-nav { background: rgba(8, 16, 11, 0.8); border-color: var(--bdr-hi); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(160, 230, 190, 0.14); }
+html[data-theme="doom"] .player-shell { border-color: var(--bdr-hi); }
+html[data-theme="doom"] .ambient-glow { opacity: 0.6; }
+html[data-theme="doom"] .intro-fallback, html[data-theme="doom"] .tfl-word { color: #d8f0df; text-shadow: 0 0 22px var(--glow); }
+html[data-theme="doom"] .hero-scrim {
+  background:
+    linear-gradient(to top, var(--bg) 5%, rgba(3, 12, 7, 0.72) 42%, rgba(3, 12, 7, 0.14) 76%, rgba(3, 12, 7, 0.5) 100%),
+    linear-gradient(to right, rgba(3, 14, 8, 0.6), transparent 65%);
+}
+html[data-theme="doom"] .xmas-chip { box-shadow: 0 0 10px rgba(63, 191, 107, 0.5); }
