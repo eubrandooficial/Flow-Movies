@@ -152,3 +152,65 @@ html[data-theme="doom"] .hero-scrim {
     linear-gradient(to right, rgba(3, 14, 8, 0.6), transparent 65%);
 }
 html[data-theme="doom"] .xmas-chip { box-shadow: 0 0 10px rgba(63, 191, 107, 0.5); }
+
+/* =========================================================
+   SELETOR DE FOTO DE PERFIL (personagens, animes, desenhos...)
+========================================================= */
+html.avp-lock { overflow: hidden; }
+.avp { display: none; position: fixed; inset: 0; z-index: 3300; background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.avp.open { display: block; animation: imgIn 0.25s ease both; }
+.avp-box { max-width: 1000px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 14px) 14px 0; color: var(--txt); }
+.avp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.avp-head h3 { font-size: 1.05rem; font-weight: 800; display: flex; gap: 9px; align-items: center; }
+.avp-head h3 i { color: var(--acc); }
+.avp-x { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--bdr-hi); background: var(--surf); color: var(--txt); font-size: 1.3rem; cursor: pointer; }
+.avp-recent { display: none; gap: 8px; align-items: center; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+.avp-recent span { font-size: 0.72rem; font-weight: 700; color: var(--mut); flex: none; }
+.avp-recent button { flex: none; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 2px solid var(--bdr-hi); padding: 0; background: var(--surf); cursor: pointer; }
+.avp-recent img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.avp-tabs { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.avp-tabs button, .avp-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--bdr-hi); background: var(--surf); color: var(--txt2); font: 700 0.78rem var(--font); cursor: pointer; transition: 0.2s; }
+.avp-tabs button.on, .avp-chip.on { background: var(--acc); color: var(--acc-txt); border-color: var(--acc); }
+.avp-sbar { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 44px; border-radius: 12px; background: var(--surf); border: 1px solid var(--bdr-hi); margin-bottom: 10px; }
+.avp-sbar i { color: var(--mut); }
+.avp-sbar input { flex: 1; background: none; border: 0; outline: 0; color: var(--txt); font: 600 0.9rem var(--font); min-width: 0; }
+.avp-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 130px; }
+.avp-h { font-size: 1rem; font-weight: 800; margin: 14px 0 8px; }
+.avp-load, .avp-empty { text-align: center; color: var(--mut); padding: 60px 20px; font-size: 0.9rem; line-height: 1.5; }
+.avp-load i { font-size: 1.6rem; color: var(--acc); }
+.avp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.avp-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.avp-row .avp-t { flex: none; width: 112px; }
+.avp-t { display: flex; flex-direction: column; gap: 3px; text-align: left; background: none; border: 0; padding: 0; color: var(--txt); font-family: inherit; cursor: pointer; }
+.avp-t img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: var(--surf); border: 1px solid var(--bdr); transition: 0.2s; }
+.avp-t:hover img { border-color: var(--acc); transform: translateY(-3px); }
+.avp-t b { font-size: 0.76rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.avp-t small { color: var(--mut); font-size: 0.68rem; }
+.avp-c { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 0; color: var(--txt); font-family: inherit; cursor: pointer; text-align: center; }
+.avp-c img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center top; border-radius: 50%; background: var(--surf); border: 2px solid var(--bdr-hi); transition: 0.2s; }
+.avp-c:hover img { border-color: var(--acc); transform: scale(1.05); }
+.avp-c.sel img { border-color: var(--acc); box-shadow: 0 0 0 3px var(--glow, rgba(255, 255, 255, 0.3)); }
+.avp-c b { font-size: 0.72rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.avp-c small { color: var(--mut); font-size: 0.64rem; }
+.avp-bar { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; flex-wrap: wrap; }
+.avp-bar b { font-size: 0.95rem; }
+.avp-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+.avp-bgs { display: flex; gap: 7px; }
+.avp-bgs button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.avp-bgs button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--acc); }
+.avp-more { display: flex; margin: 16px auto 0; }
+.avp-foot { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; align-items: center; gap: 14px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg2); border-top: 1px solid var(--bdr-hi); box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.7); }
+.avp-foot.show { display: flex; animation: fadeUpSoft 0.25s var(--ease); }
+.avp-prev { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; object-position: center top; border: 3px solid #fff; flex: none; background: var(--surf); }
+.avp-fi { flex: 1; min-width: 0; }
+.avp-fi b, .avp-fi small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.avp-fi small { color: var(--mut); font-size: 0.72rem; }
+.avp-foot button { flex: none; height: 46px; padding: 0 20px; border-radius: 99px; border: 0; background: var(--acc); color: var(--acc-txt); font: 800 0.88rem var(--font); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+@media (min-width: 900px) { .avp-foot { left: 50%; right: auto; width: 1000px; transform: translateX(-50%); border-radius: 18px 18px 0 0; } .avp-foot.show { animation: none; } }
+
+/* botões injetados no perfil */
+.hub-av-wrap { position: relative; flex: none; width: 64px; height: 64px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.hub-av-cam { position: absolute; right: -3px; bottom: -3px; width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: var(--acc-txt); display: flex; align-items: center; justify-content: center; font-size: 0.66rem; border: 2px solid var(--bg2); }
+.pe-browse { width: 100%; margin-top: 6px; padding: 11px 14px; border-radius: 12px; border: 1px dashed var(--acc); background: transparent; color: var(--acc); font: 700 0.82rem var(--font); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pe-browse:hover { background: var(--surf); }
+html[data-theme="doom"] .avp-foot button, html[data-theme="doom"] .avp-tabs button.on { box-shadow: 0 4px 18px var(--glow); }
